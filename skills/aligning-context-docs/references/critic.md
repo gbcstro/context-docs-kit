@@ -97,6 +97,17 @@ binding constraint that is not stated explicitly, is a finding.
 - §5 explicitly defines language/framework target versions, authoritative documentation sources, linter/typechecker strictness, modern idioms, and banned antipatterns.
 - §7 defines explicit testing tiers (unit, integration, manual), mocking boundaries (mocking external I/O only; testing real logic directly), edge case expectations, and runnable verification commands.
 
+### 7a. FEATURES.md proof discipline
+
+`FEATURES.md` only:
+- Every feature has an entry point, a spec pointer, a code home that exists in `ARCHITECTURE.md` §3.2, an acceptance proof, and at least one proof kind from the fixed set (`static`, `test`, `runtime`, `property`, `model`, `proof`, `review`).
+- Every invariant is a plain-language rule that traces to `PRODUCT.md` §4, `SCHEMA.md` or an approved answer. An invariant with no source is an invented specific.
+- `review` used for anything a check could catch is a finding.
+- `model` or `proof` on a feature with no risk class from `references/verification.md` §3, or naming a tool `ARCHITECTURE.md` does not confirm, is a finding. So is a `model` invariant with no paired implementation check.
+- Index rows and `###` sections list the same IDs; no ID is duplicated.
+
+`RULES.md` §2.4 must be verbatim, and §11 must list every rule with a real rung and mechanism. A rule held only by prose that an existing tool could hold as a check is a finding (`references/verification.md` §1).
+
 ### 8. Doc contract violations
 
 - Header present and correct: `**Project version:** vN`, `**Revision:** N`, `**Last updated:**`, `**Depends on:**` (absent only for `PRODUCT.md`)
@@ -108,6 +119,7 @@ binding constraint that is not stated explicitly, is a finding.
 - `## Out of Scope for <version>` present where the doc type calls for it, titled with the real current version
 - No empty or placeholder sections; no `TBD`, `TODO`, or `<fill this in>` in the body
 - Section numbering contiguous after any dropped sections
+- If Node is available, run `node context/check-context.mjs` (or this skill's `scripts/check-context.mjs --root <repo>`) and include every error it reports. It catches the mechanical half of this list without reading.
 
 ### 9. Unfalsifiable content
 

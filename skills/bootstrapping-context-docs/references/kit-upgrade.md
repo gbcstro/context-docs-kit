@@ -19,6 +19,11 @@ the template when any of these holds:
   below: a missing table row, a reworded scenario, no **Auto-invoke `grill-me`**
   paragraph.
 - The eleven operating rules are not under `### 2.3 Operating Rules`.
+- §2 has no `### 2.4 Alignment & Verification (Mandatory)`, or its text differs
+  from the canonical block in §4.
+- `RULES.md` has no `## 11. Enforcement Map`, `context/FEATURES.md` does not
+  exist, or `context/check-context.mjs` is missing or carries an older
+  `context-docs-kit:check-context` version line (§7).
 - The agent file's `context-docs-kit:rules` marker block does not match
   `RULES.md` §2 (only on hosts without `@file` import; see `references/hosts.md`).
 
@@ -53,16 +58,18 @@ On yes:
    are. Their wording was adapted to this project and approved; the upgrade does
    not re-adapt them. If one of the eleven is missing entirely, that is a
    separate finding, not part of this one.
-3. **Bump `Revision` and `Last updated`** in `RULES.md`. `Project version` does not move.
-4. **Log the reason in `context/PROGRESS/v<current>/changelog/`**, never in the doc:
+3. **Insert §2.4 verbatim**, from §4 below, directly after the §2.3 rules, and
+   add the feature map, Enforcement Map and checker (§7).
+4. **Bump `Revision` and `Last updated`** in `RULES.md`. `Project version` does not move.
+5. **Log the reason in `context/PROGRESS/v<current>/changelog/`**, never in the doc:
    `context-docs-kit template upgrade: RULES.md §2 adds 2.1 Skill Usage and 2.2 Output Style; existing rules moved to 2.3 unchanged.`
-5. **Refresh the agent file** (`aligning-context-docs` Step 7,
+6. **Refresh the agent file** (`aligning-context-docs` Step 7,
    `references/agent-file.md`): replace the text between the
    `context-docs-kit:rules` markers with the new §2. Never append a second copy.
-6. **Run the companion preflight** (`references/dependencies.md`) if it has not
+7. **Run the companion preflight** (`references/dependencies.md`) if it has not
    run this session. §2.1 now names those skills.
-7. **Migrate the layout** (§5) if the project still uses the old one.
-8. **Stamp the kit version** (§6), last.
+8. **Migrate the layout** (§5) if the project still uses the old one.
+9. **Stamp the kit version** (§6), last.
 
 On no: change nothing, say once that the project stays on the older template,
 and do not raise it again this session.
@@ -108,6 +115,30 @@ Never create `docs/superpowers/`. `.superpowers/` (SDD workspaces, brainstorm mo
 AI chat output uses `caveman` mode: terse, no filler, technical terms exact, code blocks and quoted errors unchanged. Exceptions: security warnings, irreversible-action confirmations, clarification requests. Committed docs, code comments, and commit messages stay in normal prose.
 ```
 
+Then, directly after the project's `### 2.3 Operating Rules`, insert exactly this:
+
+```markdown
+### 2.4 Alignment & Verification (Mandatory)
+
+**Speak in feature IDs.** `context/FEATURES.md` is the shared vocabulary. Name every feature a request touches by its ID (`F-<AREA>-<NN>`). Resolve a vague reference ("the thing in the sidebar") to an ID and confirm it. A request that maps to no feature is new scope: ask first (rule 4).
+
+**Align before acting.** Before any non-trivial change, post this brief and wait for a yes:
+
+    Touches:      <feature IDs and names>
+    Governed by:  <doc sections>
+    Will prove:   <invariants and acceptance criteria, each with its proof kind>
+    Out:          <what this change leaves alone>
+    Assumptions:  <none, or each one as a yes/no question>
+
+Skip it only for the changes `grill-me` skips. If the work has to depart from the brief or from a doc, stop and say so before continuing.
+
+**Proof, not claims.** A task is done when the evidence the brief promised exists: the verification commands and their result, the tests or checks it named, and for UI a screenshot or recording from `webapp-testing`. Put it on the changelog entry's **Evidence** line. "It should work" is not evidence.
+
+**Corrections become checks.** When the user corrects you, or a mistake repeats, put the fix on the highest rung that can hold it, and say which: (1) codebase — an API or structure in which the mistake cannot be written; (2) static check — a lint rule, type, boundary rule or CI test whose error message says how to fix it; (3) runtime or formal verification — a test, property, model or proof (`FEATURES.md` §5); (4) prose in `RULES.md`, only for judgment calls no check can make. Clean up old examples of the mistake in the same change, record the rule in §11 Enforcement Map, and log it as `Correction → check`. Never leave a workaround, or a comment justifying one, for the next agent to copy.
+
+**Spend tokens on verification, not search.** Navigate by the Context Docs Map and the `FEATURES.md` code homes, and open only the doc sections the brief names. Run `node context/check-context.mjs` before declaring any change to `context/` done, and fix every error it reports.
+```
+
 ## 5. Layout migration
 
 Older projects keep flat files in `context/PROGRESS/` and let superpowers write
@@ -134,10 +165,33 @@ After every other upgrade step is applied, write the kit version into the agent
 file, directly under its `# ` title, replacing any older stamp:
 
 ```markdown
-<!-- context-docs-kit:version 2.2.0 -->
+<!-- context-docs-kit:version 2.3.0 -->
 ```
 
 The version is the newest entry in `references/kit-changelog.md`. Stamp last:
 the stamp claims the project is on that template, so a partial upgrade is never
 stamped. `bootstrapping-context-docs` writes the stamp when it creates the agent
 file.
+
+## 7. Feature map, Enforcement Map and checker (2.3.0)
+
+Offered inside the same kit-upgrade finding, as three items the user can drop
+one by one:
+
+1. **`context/FEATURES.md`.** A new doc, so it is grilled, not generated: hand
+   off to `bootstrapping-context-docs`, which resumes at the first missing doc and
+   runs only the FEATURES.md pass (`references/features.md`). Then add
+   `Features:` lines to the open `CHECKLIST.md` items, proposed to the user as one
+   list, and add the doc to the Context Docs Map.
+2. **`RULES.md` §11 Enforcement Map.** Build it from what the rules already
+   name: one row per rule with its rung (`references/verification.md` §1) and the
+   lint rule, CI job, test or review step that holds it. A rule with no
+   enforcement path is listed as `prose` with nothing invented. Renumber `Next
+   Steps` to §12 if it is not already.
+3. **`context/check-context.mjs`.** Copy `scripts/check-context.mjs` from this
+   skill's folder to `context/check-context.mjs`, replacing an older copy (its
+   second line carries the version). Run it once and report the result. Running it
+   in CI or a pre-commit hook is a separate question: ask, and record the answer
+   in §11.
+
+Each item gets its own line in the one changelog entry for the upgrade.

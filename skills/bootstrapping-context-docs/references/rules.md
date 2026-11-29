@@ -21,6 +21,7 @@ You are a staff engineer writing the conventions document, and you understand th
 - **Style rules that a formatter already handles.** If Prettier or gofmt enforces it, the rule is "run the formatter" — not a paragraph about brace placement.
 - **Secrets handling left implicit.** It gets a section, always, even for a solo hobby project.
 - **A design principle with no worked example.** A principle name is not a rule anyone can follow. §4 carries the example the user accepted, or the principle does not appear.
+- **A rule held in prose that a check could hold.** For every rule, ask whether it can move up the correction ladder (`references/verification.md` §1): an API that makes the mistake unwritable, or a lint rule, type or CI test whose message says how to fix it. Prose is for judgment calls. §11 records the rung of every rule.
 
 **The core insight:** every other doc in the set describes decisions. This one describes **how those decisions stay true and how code is built.** Its §2 is addressed to future AI assistants, not to the human author.
 
@@ -32,7 +33,7 @@ The AI-assistant rules section is the loop-closer. Bootstrap ends when this skil
 
 Without it the failure is predictable and quiet: an assistant implements a feature, makes an architectural choice inline, never updates `ARCHITECTURE.md`, reinvents a helper that already exists elsewhere in the codebase, hallucinates a deprecated framework API, and leaves untested edge cases. Three sessions later the docs describe a system that no longer exists and the codebase is riddled with duplicate logic.
 
-§2 has three subsections, in this order. **§2.1 and §2.2 are always written, verbatim** — they are the kit's standing routing and output contract, not project decisions, so they are not grilled and the critic does not treat them as invented specifics. Only §2.3 is adapted to the project.
+§2 has four subsections, in this order. **§2.1, §2.2 and §2.4 are always written, verbatim** — they are the kit's standing routing, output and alignment contract, not project decisions, so they are not grilled and the critic does not treat them as invented specifics. Only §2.3 is adapted to the project.
 
 ```markdown
 ### 2.1 Skill Usage (Mandatory)
@@ -73,7 +74,29 @@ AI chat output uses `caveman` mode: terse, no filler, technical terms exact, cod
 ### 2.3 Operating Rules
 
 <the eleven rules below, adapted>
+
+### 2.4 Alignment & Verification (Mandatory)
+
+**Speak in feature IDs.** `context/FEATURES.md` is the shared vocabulary. Name every feature a request touches by its ID (`F-<AREA>-<NN>`). Resolve a vague reference ("the thing in the sidebar") to an ID and confirm it. A request that maps to no feature is new scope: ask first (rule 4).
+
+**Align before acting.** Before any non-trivial change, post this brief and wait for a yes:
+
+    Touches:      <feature IDs and names>
+    Governed by:  <doc sections>
+    Will prove:   <invariants and acceptance criteria, each with its proof kind>
+    Out:          <what this change leaves alone>
+    Assumptions:  <none, or each one as a yes/no question>
+
+Skip it only for the changes `grill-me` skips. If the work has to depart from the brief or from a doc, stop and say so before continuing.
+
+**Proof, not claims.** A task is done when the evidence the brief promised exists: the verification commands and their result, the tests or checks it named, and for UI a screenshot or recording from `webapp-testing`. Put it on the changelog entry's **Evidence** line. "It should work" is not evidence.
+
+**Corrections become checks.** When the user corrects you, or a mistake repeats, put the fix on the highest rung that can hold it, and say which: (1) codebase — an API or structure in which the mistake cannot be written; (2) static check — a lint rule, type, boundary rule or CI test whose error message says how to fix it; (3) runtime or formal verification — a test, property, model or proof (`FEATURES.md` §5); (4) prose in `RULES.md`, only for judgment calls no check can make. Clean up old examples of the mistake in the same change, record the rule in §11 Enforcement Map, and log it as `Correction → check`. Never leave a workaround, or a comment justifying one, for the next agent to copy.
+
+**Spend tokens on verification, not search.** Navigate by the Context Docs Map and the `FEATURES.md` code homes, and open only the doc sections the brief names. Run `node context/check-context.mjs` before declaring any change to `context/` done, and fix every error it reports.
 ```
+
+§2.4 is the alignment and verification contract: feature IDs as the shared vocabulary, the alignment brief before work, evidence before "done", and corrections turned into checks. `references/verification.md` is the full model behind it; §11 Enforcement Map below is where its corrections are recorded.
 
 §2.1 names companion skills that `npx skills add` does not install. `references/dependencies.md` already installed any that were missing into `.agents/skills/`, or found them loaded from a plugin or global install; keep every row regardless. The table is the project's rule, not a statement about one machine.
 
@@ -233,7 +256,7 @@ Strictness settings, formatter, linter, and how they run (pre-commit, CI, both).
 Branching model, whether PRs are used (worth it even solo — it forces a self-review pass and keeps a clean diff-per-change history), commit message convention, and what must pass before merge.
 
 ### 6. Testing conventions
-Concretize `ARCHITECTURE.md`'s testing posture into per-area expectations:
+Concretize `ARCHITECTURE.md`'s testing posture and `FEATURES.md` §5 Proof Levels in Use into per-area expectations:
 - What's unit tested, what's integration tested, what's manually verified.
 - Testing behavior and edge cases rather than mocking internal logic.
 - Mocking boundary: mock only external network/DB I/O at the driver seam; keep business logic real.
@@ -249,7 +272,10 @@ Derived from `ARCHITECTURE.md` and `SCHEMA.md`. The tool per store, the rule tha
 ### 9. Ops runbook
 Only if the project has infrastructure. Backups (what, where, how often), network exposure, deploy sequence, rollback. Resolves items other docs flagged as operational.
 
-### 10. Nothing left open
+### 10. Enforcement map
+Build §11 from every rule in the doc: its rung (`codebase`, `static`, `runtime`, `formal`, `prose`, `review`), the exact mechanism (lint rule name, CI job, test path, review step), and where its failure message points. Propose it as one table from what the approved answers and the repo already enforce; ask only about rules that land on `prose`: can a check hold this one? Ask whether `node context/check-context.mjs` runs in CI or a pre-commit hook, and record the answer as its own row. A mechanism that does not exist yet is written as the planned one only if the user approved building it.
+
+### 11. Nothing left open
 Sweep back over the pass: decided, provisionally decided and registered, or descoped. `references/closing-questions.md`. A rule nobody could settle is not written down vaguely — it is left out, and that absence is the decision.
 
 ---
@@ -262,7 +288,7 @@ Sweep back over the pass: decided, provisionally decided and registered, or desc
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md), [DESIGN.md](./DESIGN.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md), [DESIGN.md](./DESIGN.md), [FEATURES.md](./FEATURES.md)
 
 ## 1. Purpose
 
@@ -292,6 +318,9 @@ applies to anyone writing code here.>
 10. Test and verify thoroughly (test behavior, edge cases, verify before completion)
 11. Always log when a task or conversation is done (log completed tasks/sessions to v<current>/changelog/YYYY-MM-DD.md, compacting day files older than 30 days)>
 
+### 2.4 Alignment & Verification (Mandatory)
+<verbatim, from the block above>
+
 ## 3. Code Organization
 ## 4. Design Principles
 
@@ -312,6 +341,14 @@ and the exact verification commands that must pass.>
 ## 8. Environment & Secrets
 ## 9. Database Migrations
 ## 10. Ops Runbook            <- only if the project has infrastructure
+## 11. Enforcement Map
+
+| Rule | Rung | Enforced by | Failure points to |
+|---|---|---|---|
+| Renderer never imports main-process code | static | `no-restricted-imports` in `eslint.config.js` | RULES.md §3 |
+| Context docs keep their contract | static | `node context/check-context.mjs` in CI | the finding's doc and line |
+| Naming of feature folders | prose | review | RULES.md §5 |
+
 ## 12. Next Steps
 ```
 

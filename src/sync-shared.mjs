@@ -24,15 +24,22 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILLS = path.join(ROOT, 'skills');
 
-/** Source directory -> the subdirectory of every skill it is copied into. */
+/**
+ * Source directory -> the subdirectory of every skill it is copied into.
+ * `only` limits a source to named files; otherwise every .md file is copied.
+ * The project checker is code, not a reference, but it ships the same way so a
+ * skill installed on its own can still copy it into a project.
+ */
 const SOURCES = [
   { src: path.join(ROOT, 'shared', 'references'), sub: 'references' },
   { src: path.join(ROOT, 'agents'), sub: 'agents' },
+  { src: path.join(ROOT, 'src'), sub: 'scripts', only: ['check-context.mjs'] },
 ];
 
-function mdFiles(dir) {
+function sourceFiles(dir, only) {
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort();
+  const names = fs.readdirSync(dir);
+  return (only ? names.filter((f) => only.includes(f)) : names.filter((f) => f.endsWith('.md'))).sort();
 }
 
 function skillDirs() {
@@ -50,7 +57,7 @@ export function sync({ check = false } = {}) {
   const drifted = [];
   let copied = 0;
 
-  for (const source of SOURCES) for (const file of mdFiles(source.src)) files.push({ ...source, file });
+  for (const source of SOURCES) for (const file of sourceFiles(source.src, source.only)) files.push({ ...source, file });
 
   for (const skill of skills) {
     for (const { src: srcDir, sub, file } of files) {

@@ -31,6 +31,8 @@ A doc carrying the legacy `**Status:** Draft vN` header gets migrated per `refer
 
 Then start the per-doc pass at **the first doc in the set that has no file**. Treat existing approved docs as fixed input, not as drafts to revisit. If an existing doc contradicts something the user says now, surface the contradiction and ask which wins — never silently overwrite an approved doc.
 
+A set written before kit 2.3.0 has every doc but `FEATURES.md`. Resume runs that one pass, with the other docs as fixed input; the `RULES.md` §2.4 and §11 changes that go with it belong to `upgrading-context-docs` (`references/kit-upgrade.md` §7), not to a re-draft of `RULES.md`.
+
 Say where you're resuming from and why, in one line, before the first question.
 
 ---
@@ -107,7 +109,7 @@ table lists only docs that exist), and the binding constraint from
 
 The last two files, in this order. Full spec in `references/history-discipline.md`.
 
-**`context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 scope: the shippable slices, each with acceptance criteria and a pointer to the doc section it came from, all unchecked. Then the explicit out-of-scope list, the §4 register of provisional decisions, and the exit criteria.
+**`context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 scope: the shippable slices, each with acceptance criteria, the `FEATURES.md` IDs it delivers on a `Features:` line, and a pointer to the doc section it came from, all unchecked. Each acceptance criterion names the invariant or acceptance proof that will evidence it, so "done" is decided now, not at the end. Then the explicit out-of-scope list, the §4 register of provisional decisions, and the exit criteria.
 
 This is a gate like any other doc. Present it, take corrections, and get approval. It is the file that decides when v1 is done, so a checklist the user has not agreed to is worse than none.
 
@@ -118,14 +120,18 @@ Two failure modes to avoid:
 
 **`context/PROGRESS/v1/` folders** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`. Add `.superpowers/` to `.gitignore`. A first draft is not a revision of anything, so initial bootstrap logs nothing yet. From now on every completed task, conversation and in-version change is logged to `changelog/YYYY-MM-DD.md`, day files older than 30 days roll up into `YYYY-MM.md`, and superpowers specs, plans and finished SDD ledgers go to `specs/`, `plans/` and `sdd/` (`references/history-discipline.md`).
 
+**`context/check-context.mjs`** — copy `scripts/check-context.mjs` from this skill's folder, then run `node context/check-context.mjs`. Fix every error before the hand-off; mention warnings. Offer once to run it in CI or a pre-commit hook, and record the answer in `RULES.md` §11 (`references/verification.md` §5).
+
 Always `v1`. Even if the project has shipped before, what shipped was never tracked here.
 
 ### Then hand off
 
 Tell the user, in two lines, what the other two skills are for:
 
-> Changes inside v1 — a decision reversed, a doc that no longer matches the
-> code — go through `aligning-context-docs`, which rewrites the doc and puts the
+> Every non-trivial change starts with an alignment brief naming the feature
+> IDs it touches and the proof it will produce (`RULES.md` §2.4), and ends with
+> that evidence. Changes inside v1 — a decision reversed, a doc that disagrees
+> with the code — go through `aligning-context-docs`, which rewrites the doc and puts the
 > reason in `v1/changelog/`. Whenever tasks or conversations finish, log them there too.
 > When every box in `v1/CHECKLIST.md` is checked and you say v1 is done, `versioning-context-docs`
 > closes it and opens v2.

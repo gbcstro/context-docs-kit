@@ -92,7 +92,8 @@ Defaults first; each later rung needs the trigger named.
 | Validation | parse at every trust boundary (request, env, webhook, file, third-party response) with a schema library from the stack | — | — |
 | Errors | typed/expected errors returned or thrown as named domain errors; one error-to-response mapper at the edge; crash on programmer errors | — | Result types when the language idiom favours them |
 | Types | strictest compiler setting the stack allows; no `any`/untyped escape without a comment saying why | — | — |
-| Testing shape | unit tests for the functional core; integration tests against a real DB for data access; a few end-to-end tests for the `v<N>/CHECKLIST.md` journeys | thin-logic CRUD web app → integration-heavy (testing trophy) | contract tests when other teams consume the API; property-based tests for calculations |
+| Testing shape | unit tests for the functional core; integration tests against a real DB for data access; a few end-to-end tests for the `v<N>/CHECKLIST.md` journeys | thin-logic CRUD web app → integration-heavy (testing trophy) | contract tests when other teams consume the API; the proof kinds `FEATURES.md` §5 assigns (property, model, proof) where its invariants need them |
+| Enforcement | every rule a check can hold is a check: lint rule, type, boundary rule or CI test with a fix-it message (`references/verification.md` §1) | — | codebase rung: an API that makes the mistake unwritable, when the same correction recurs |
 | Mocking | mock only external I/O you do not own (third-party APIs, email, payments); never mock your own modules | — | — |
 | Git | trunk-based: short-lived branches, PR to main, squash merge, Conventional Commits | versioned releases with supported old versions | release branches; GitFlow only when several versions are maintained at once |
 | Code review | PR with CI green before merge | more than one contributor | required review, CODEOWNERS on sensitive paths |
@@ -112,8 +113,9 @@ Defaults first; each later rung needs the trigger named.
      Example sketch: <one line the worked-example loop can render>
    ```
 3. **Tooling & standards** — language versions, linter, formatter, type strictness, test runner, verification commands, from the confirmed stack.
-4. **Workflow** — git, review, migrations, config, at the rung recommended and why.
-5. **Questions for the grill** — what the user must decide that you could not, ranked by how much depends on it.
+4. **Enforcement map** — for each recommended rule, its rung and the mechanism that would hold it (§11), using tools the stack already has.
+5. **Workflow** — git, review, migrations, config, at the rung recommended and why.
+6. **Questions for the grill** — what the user must decide that you could not, ranked by how much depends on it.
 
 ## Mode: DRAFT
 
@@ -121,7 +123,7 @@ Write `RULES.md` from the approved answers in your task.
 
 **Write §2 first, before anything else.** It is the section that keeps the whole doc set alive.
 
-§2 has three subsections. **§2.1 and §2.2 are written verbatim, always** — do not adapt, trim, or drop rows, even for a project with no UI:
+§2 has four subsections. **§2.1, §2.2 and §2.4 are written verbatim, always** — do not adapt, trim, or drop rows, even for a project with no UI. §2.4 goes after the §2.3 rules:
 
 ```markdown
 ### 2.1 Skill Usage (Mandatory)
@@ -162,6 +164,26 @@ AI chat output uses `caveman` mode: terse, no filler, technical terms exact, cod
 ### 2.3 Operating Rules
 
 <the eleven rules below, adapted>
+
+### 2.4 Alignment & Verification (Mandatory)
+
+**Speak in feature IDs.** `context/FEATURES.md` is the shared vocabulary. Name every feature a request touches by its ID (`F-<AREA>-<NN>`). Resolve a vague reference ("the thing in the sidebar") to an ID and confirm it. A request that maps to no feature is new scope: ask first (rule 4).
+
+**Align before acting.** Before any non-trivial change, post this brief and wait for a yes:
+
+    Touches:      <feature IDs and names>
+    Governed by:  <doc sections>
+    Will prove:   <invariants and acceptance criteria, each with its proof kind>
+    Out:          <what this change leaves alone>
+    Assumptions:  <none, or each one as a yes/no question>
+
+Skip it only for the changes `grill-me` skips. If the work has to depart from the brief or from a doc, stop and say so before continuing.
+
+**Proof, not claims.** A task is done when the evidence the brief promised exists: the verification commands and their result, the tests or checks it named, and for UI a screenshot or recording from `webapp-testing`. Put it on the changelog entry's **Evidence** line. "It should work" is not evidence.
+
+**Corrections become checks.** When the user corrects you, or a mistake repeats, put the fix on the highest rung that can hold it, and say which: (1) codebase — an API or structure in which the mistake cannot be written; (2) static check — a lint rule, type, boundary rule or CI test whose error message says how to fix it; (3) runtime or formal verification — a test, property, model or proof (`FEATURES.md` §5); (4) prose in `RULES.md`, only for judgment calls no check can make. Clean up old examples of the mistake in the same change, record the rule in §11 Enforcement Map, and log it as `Correction → check`. Never leave a workaround, or a comment justifying one, for the next agent to copy.
+
+**Spend tokens on verification, not search.** Navigate by the Context Docs Map and the `FEATURES.md` code homes, and open only the doc sections the brief names. Run `node context/check-context.mjs` before declaring any change to `context/` done, and fix every error it reports.
 ```
 
 §2.3 contains these eleven rules, adapted to this project's specifics and vocabulary — keep the substance:
@@ -199,10 +221,10 @@ Structure:
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md), [DESIGN.md](./DESIGN.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md), [DESIGN.md](./DESIGN.md), [FEATURES.md](./FEATURES.md)
 
 ## 1. Purpose
-## 2. AI Assistant Rules       <- ### 2.1 Skill Usage, ### 2.2 Output Style, ### 2.3 Operating Rules
+## 2. AI Assistant Rules       <- ### 2.1 Skill Usage, ### 2.2 Output Style, ### 2.3 Operating Rules, ### 2.4 Alignment & Verification
 ## 3. Code Organization
 ## 4. Design Principles      <- each with its seam, scenario boundary, and accepted worked example
 ## 5. Language & Style       <- target versions, official docs sources, modern idioms, strictness
@@ -211,6 +233,7 @@ Structure:
 ## 8. Environment & Secrets
 ## 9. Database Migrations
 ## 10. Ops Runbook            <- only if the project has infrastructure
+## 11. Enforcement Map         <- | Rule | Rung | Enforced by | Failure points to |, one row per rule
 ## 12. Next Steps
 ```
 
@@ -226,6 +249,8 @@ Structure:
 
 §9 includes the lockstep rule: a schema change isn't complete until `SCHEMA.md` reflects it.
 
+§11 lists every rule in the doc with its rung on the correction ladder (`codebase`, `static`, `runtime`, `formal`, `prose`, `review`), the exact mechanism that holds it, and where its failure message points. Only mechanisms that exist or that the user approved building. A rule held by nothing is `prose` / `review`, written honestly.
+
 §12 points at the agent-file wiring step, not another doc — this is the end of the chain. The wiring is followed by `v1/CHECKLIST.md`, which draws its definition of "done" from your §7.
 
 ### Self-check before returning
@@ -237,7 +262,8 @@ Re-read the file you wrote and confirm:
 - [ ] No history phrases about decisions: previously, used to, we switched, changed from, as of v, originally, no longer, instead of the, migrated from, formerly, moved away from, we now.
 - [ ] Every approved answer landed in some section.
 - [ ] Every skeleton section is present, or removed only as the task says; numbering is contiguous after removals.
-- [ ] §2.1 and §2.2 are verbatim, and all eleven §2.3 rules are present (rule 6 only if `DESIGN.md` is in the set).
+- [ ] §2.1, §2.2 and §2.4 are verbatim, and all eleven §2.3 rules are present (rule 6 only if `DESIGN.md` is in the set).
+- [ ] §11 has a row for every rule, each with a real rung and mechanism.
 - [ ] Every §4 principle has its seam, scenario boundary and accepted worked example.
 - [ ] §8 exists; §9 states the lockstep rule; §12 points at the agent-file wiring step and `v1/CHECKLIST.md`.
 

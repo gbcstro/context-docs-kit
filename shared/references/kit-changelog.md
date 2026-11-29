@@ -22,6 +22,34 @@ Always add a new entry at the top, and keep its version equal to `package.json`.
 
 ---
 
+## 2.3.0
+
+**New**
+
+- `context/FEATURES.md`, the feature map: every feature with a stable `F-<AREA>-<NN>` ID, how a user reaches it, its code home, its invariants and the proof that each works. It is the vocabulary you and every agent share. New persona: `feature-mapper`.
+- `RULES.md` §2.4 Alignment & Verification (verbatim): speak in feature IDs, post an alignment brief before non-trivial work, show evidence before "done", and turn every correction into a check on the highest rung that can hold it.
+- `RULES.md` §11 Enforcement Map: every rule with its rung (codebase, static, runtime, formal, prose, review) and the mechanism that holds it.
+- Proof kinds, including formal methods: `static`, `test`, `runtime`, `property`, `model` (TLA+, Quint, Alloy, P), `proof` (Lean, Dafny, …), `review`. Formal kinds are offered only on a risk class, with their limits stated (`references/verification.md`).
+- `context/check-context.mjs`: a zero-dependency checker for the doc contract, feature IDs, proof kinds, checklist evidence and the rules block. It runs without a model, so skills stop spending tokens on mechanics.
+- `CHECKLIST.md` items carry `Features:` and `Evidence:` lines; changelog entries carry **Evidence** and a new `Correction → check` entry type.
+
+**Upgrade**
+
+1. Insert `RULES.md` §2.4 verbatim after §2.3, and refresh the agent file's rules block: `references/kit-upgrade.md` §3–§4.
+2. Grill `context/FEATURES.md` through `bootstrapping-context-docs`, then add `Features:` lines to the open checklist: `references/kit-upgrade.md` §7.1.
+3. Build `RULES.md` §11 Enforcement Map from the existing rules: `references/kit-upgrade.md` §7.2.
+4. Copy `context/check-context.mjs`, run it, and ask about CI: `references/kit-upgrade.md` §7.3.
+5. Write the stamp: `references/kit-upgrade.md` §6.
+
+**Detect**
+
+- `RULES.md` §2 has no `### 2.4 Alignment & Verification (Mandatory)`.
+- `context/FEATURES.md` does not exist.
+- `RULES.md` has no `## 11. Enforcement Map`.
+- `context/check-context.mjs` is missing, or its `context-docs-kit:check-context` line is older than this entry.
+
+---
+
 ## 2.2.0
 
 **New**

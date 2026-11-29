@@ -9,11 +9,13 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 import { parseTargets, resolvePlan, TARGET_NAMES, TARGETS } from '../src/targets.mjs';
 import { planInstall, applyInstall, planUninstall, applyUninstall, shippedSkills, shippedAgents, inspect } from '../src/install.mjs';
 import { sync } from '../src/sync-shared.mjs';
+import { checkContext, PROOF_KINDS } from '../src/check-context.mjs';
+import { renderCodexAgent } from '../src/agent-format.mjs';
 import { compactChangelog, compactChangelogFile, compactChangelogDir, findCurrentChangelog } from '../src/compact-changelog.mjs';
 import {
   ECOSYSTEM_CATEGORIES,
@@ -716,6 +718,178 @@ test('every manifest carries the same version', () => {
   assert.equal(read('.claude-plugin', 'plugin.json').version, version);
   assert.equal(read('.codex-plugin', 'plugin.json').version, version);
   assert.equal(read('.claude-plugin', 'marketplace.json').plugins[0].version, version);
+});
+
+console.log('\ncontext checker');
+
+/** A small, contract-clean project: the shape bootstrapping-context-docs leaves behind. */
+function fixtureProject() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-check-'));
+  const w = (rel, body) => {
+    const p = path.join(root, rel);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, body);
+  };
+  const header = (title, deps) =>
+    `# Habits — ${title}\n\n**Project version:** v1\n**Revision:** 1\n**Last updated:** 2026-03-14\n` +
+    (deps ? `**Depends on:** ${deps}\n` : '') +
+    '\n## 1. Overview\n\nA habit tracker.\n\n## 2. Out of Scope for v1\n\nSync.\n\n## 3. Next Steps\n\nNext doc.\n';
+  w('context/PRODUCT.md', header('Product'));
+  w('context/ARCHITECTURE.md', header('Architecture', '[PRODUCT.md](./PRODUCT.md)'));
+  w(
+    'context/FEATURES.md',
+    header('Feature Map', '[PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md)') +
+      '\n## 3. Feature Index\n\n| ID | Feature | Reached from | Spec | Code home | Proof |\n|---|---|---|---|---|---|\n' +
+      '| F-CHK-01 | Daily check-in | Today view | PRODUCT.md §4.3 | `src/checkin/` | runtime + property |\n' +
+      '| F-HAB-01 | Create habit | Editor | PRODUCT.md §4.1 | `src/habits/` | test |\n' +
+      '\n## 4. Features\n\n### F-CHK-01 — Daily check-in\n\n```mermaid\nstateDiagram-v2\n    [*] --> TBD\n```\n\n' +
+      '| Invariant | Must always hold | Proof | Checked by |\n|---|---|---|---|\n' +
+      '| INV-CHK-1 | one entry per habit per day | static + property | unique index |\n' +
+      '\n### F-HAB-01 — Create habit\n\nCreates a habit.\n',
+  );
+  const rules2 =
+    '### 2.1 Skill Usage (Mandatory)\n\nUse the skills.\n\n### 2.4 Alignment & Verification (Mandatory)\n\nSpeak in feature IDs.';
+  w('context/RULES.md', header('Rules', '[FEATURES.md](./FEATURES.md)').replace('## 2. Out of Scope', `## 2. AI Assistant Rules\n\n${rules2}\n\n## 9. Out of Scope`));
+  w('src/checkin/index.ts', 'export {};\n');
+  w('test/checkin.test.ts', 'export {};\n');
+  w(
+    'context/PROGRESS/v1/CHECKLIST.md',
+    '# Habits — v1\n\n**Status:** open\n**Opened:** 2026-03-14\n\n## 2. v1 scope checklist\n\n' +
+      '- [x] **Daily check-in**\n  - Features: F-CHK-01\n  - AC: one entry per day — INV-CHK-1 (static + property)\n  - Evidence: `test/checkin.test.ts:12`, `src/checkin/index.ts`\n' +
+      '- [ ] **Create habit**\n  - Features: F-HAB-01\n  - AC: a habit has a name (test)\n',
+  );
+  w(
+    'AGENTS.md',
+    `# Habits\n<!-- context-docs-kit:version 2.3.0 -->\n\n## Rules\n\n<!-- context-docs-kit:rules:start -->\n${rules2}\n<!-- context-docs-kit:rules:end -->\n`,
+  );
+  return { root, w };
+}
+
+const rulesOf = (result, level) => result.findings.filter((f) => !level || f.level === level).map((f) => f.rule);
+
+test('check-context passes a contract-clean project, ignoring code blocks', () => {
+  const { root } = fixtureProject();
+  const result = checkContext(root, { today: new Date('2026-03-20T00:00:00Z') });
+  assert.deepEqual(result.findings, [], JSON.stringify(result.findings, null, 2));
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.info, { version: 'v1', docs: 4, features: 2, invariants: 1 });
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('check-context reports every class of defect with file and line', () => {
+  const { root, w } = fixtureProject();
+  const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+  w('context/PRODUCT.md', read('context/PRODUCT.md').replace('A habit tracker.', 'Pricing is TBD.\n\n## 4. Open Questions\n\nWe previously used SQLite.'));
+  w('context/ARCHITECTURE.md', read('context/ARCHITECTURE.md').replace('**Revision:** 1', '**Revision:** v3').replace('./PRODUCT.md', './PRD.md'));
+  w('context/RULES.md', read('context/RULES.md').replace('**Project version:** v1', '**Project version:** v2').replace('Speak in feature IDs.', 'Speak in IDs.'));
+  w('context/FEATURES.md', read('context/FEATURES.md').replace('| test |', '| vibes |').replace('### F-HAB-01', '### F-CHK-01'));
+  w(
+    'context/PROGRESS/v1/CHECKLIST.md',
+    read('context/PROGRESS/v1/CHECKLIST.md').replace('Features: F-HAB-01', 'Features: F-ZZZ-09').replace('`src/checkin/index.ts`', '`src/gone.ts`'),
+  );
+
+  const result = checkContext(root, { today: new Date('2026-03-20T00:00:00Z') });
+  const errors = rulesOf(result, 'error');
+  for (const rule of ['hole', 'header', 'broken-depends', 'version-mismatch', 'proof-kind', 'duplicate-id', 'unknown-feature', 'missing-evidence', 'rules-drift']) {
+    assert.ok(errors.includes(rule), `expected an error for ${rule}; got ${errors.join(', ')}`);
+  }
+  assert.equal(errors.filter((r) => r === 'hole').length, 2, 'TBD and Open Questions');
+  assert.ok(rulesOf(result, 'warn').includes('history-phrase'), 'history phrase is a warning');
+  assert.equal(result.ok, false);
+  const hole = result.findings.find((f) => f.rule === 'hole');
+  assert.equal(hole.file, 'context/PRODUCT.md');
+  assert.ok(hole.line > 0);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('check-context warns on a ticked item with no evidence and on a missing stamp', () => {
+  const { root, w } = fixtureProject();
+  const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+  w('context/PROGRESS/v1/CHECKLIST.md', read('context/PROGRESS/v1/CHECKLIST.md').replace(/ {2}- Evidence:.*\n/, '').replace('- [ ] **Create', '- [x] **Create'));
+  w('AGENTS.md', read('AGENTS.md').replace('<!-- context-docs-kit:version 2.3.0 -->\n', ''));
+  const result = checkContext(root, { today: new Date('2026-03-20T00:00:00Z') });
+  assert.equal(result.ok, true, 'warnings never fail the run');
+  assert.equal(rulesOf(result, 'warn').filter((r) => r === 'no-evidence').length, 2);
+  assert.ok(rulesOf(result, 'warn').includes('no-stamp'));
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('the installed project copy finds its repo, and the CLI check exits non-zero on errors', () => {
+  const { root, w } = fixtureProject();
+  fs.copyFileSync(path.join(ROOT, 'skills', 'bootstrapping-context-docs', 'scripts', 'check-context.mjs'), path.join(root, 'context', 'check-context.mjs'));
+  // Run from an unrelated cwd: the script resolves the repo from its own location.
+  const out = execFileSync(process.execPath, [path.join(root, 'context', 'check-context.mjs'), '--json'], { cwd: os.tmpdir() }).toString();
+  assert.equal(JSON.parse(out).info.features, 2);
+
+  w('context/PRODUCT.md', fs.readFileSync(path.join(root, 'context', 'PRODUCT.md'), 'utf8').replace('A habit tracker.', 'TBD'));
+  const run = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'cli.mjs'), 'check', '--root', root]);
+  assert.equal(run.status, 1);
+  assert.match(run.stdout.toString(), /ERROR context\/PRODUCT\.md:\d+ {2}\[hole\]/);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('the checker ships in every skill and carries the package version', () => {
+  const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  const src = fs.readFileSync(path.join(ROOT, 'src', 'check-context.mjs'), 'utf8');
+  assert.equal(src.split('\n')[1], `// context-docs-kit:check-context ${version}`);
+  for (const skill of shippedSkills()) {
+    assert.equal(fs.readFileSync(path.join(ROOT, 'skills', skill, 'scripts', 'check-context.mjs'), 'utf8'), src, `${skill} copy drifted`);
+  }
+});
+
+console.log('\nfeature map & verification');
+
+test('every skill ships verification.md and the feature-mapper persona', () => {
+  for (const skill of shippedSkills()) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'skills', skill, 'references', 'verification.md')), `${skill} is missing verification.md`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'skills', skill, 'agents', 'feature-mapper.md')), `${skill} is missing feature-mapper`);
+  }
+  const toml = renderCodexAgent(fs.readFileSync(path.join(ROOT, 'agents', 'feature-mapper.md'), 'utf8'));
+  assert.match(toml, /^name = "feature-mapper"$/m);
+});
+
+test('bootstrap puts FEATURES.md in the chain before RULES.md and installs the checker', () => {
+  const boot = fs.readFileSync(path.join(ROOT, 'skills', 'bootstrapping-context-docs', 'SKILL.md'), 'utf8');
+  assert.match(boot, /\| `FEATURES\.md` \| always/);
+  assert.match(boot, /PRODUCT → ARCHITECTURE → SCHEMA → DESIGN → FEATURES → RULES/);
+  assert.match(boot, /references\/features\.md/);
+  assert.match(boot, /context\/check-context\.mjs/);
+  const features = fs.readFileSync(path.join(ROOT, 'skills', 'bootstrapping-context-docs', 'references', 'features.md'), 'utf8');
+  for (const kind of PROOF_KINDS) assert.ok(features.includes(kind), `features.md never names proof kind ${kind}`);
+  const align = fs.readFileSync(path.join(ROOT, 'skills', 'aligning-context-docs', 'SKILL.md'), 'utf8');
+  assert.match(align, /PRODUCT -> ARCHITECTURE -> SCHEMA -> DESIGN -> FEATURES -> RULES/);
+});
+
+/** The §2.4 block: from its heading line to the end of its paragraph run (next heading or fence). */
+function section24Block(body) {
+  body = body.replace(/\r\n/g, '\n');
+  const start = body.search(/^### 2\.4 Alignment & Verification \(Mandatory\)$/m);
+  assert.ok(start >= 0, 'no §2.4 heading');
+  const cut = [body.indexOf('\n#', start + 1), body.indexOf('\n```', start)].filter((i) => i > 0);
+  return body.slice(start, Math.min(...cut)).trim();
+}
+
+test('the §2.4 block is identical in rules.md, engineering-standards and kit-upgrade', () => {
+  const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+  const canonical = section24Block(read('shared', 'references', 'kit-upgrade.md'));
+  assert.match(canonical, /\*\*Corrections become checks\.\*\*/);
+  assert.match(canonical, /\*\*Align before acting\.\*\*/);
+  assert.equal(section24Block(read('skills', 'bootstrapping-context-docs', 'references', 'rules.md')), canonical, 'rules.md drifted');
+  assert.equal(section24Block(read('agents', 'engineering-standards.md')), canonical, 'engineering-standards drifted');
+  // The block is written into projects' RULES.md, so it must pass the project checker's own rules.
+  assert.doesNotMatch(canonical, /\bTBD\b|\bto be decided\b/i);
+  for (const phrase of ['previously', 'no longer', 'we now', 'instead of the', 'formerly']) assert.ok(!canonical.toLowerCase().includes(phrase), phrase);
+});
+
+test('RULES.md skeletons carry §11 Enforcement Map and depend on FEATURES.md', () => {
+  for (const file of [
+    path.join(ROOT, 'skills', 'bootstrapping-context-docs', 'references', 'rules.md'),
+    path.join(ROOT, 'agents', 'engineering-standards.md'),
+  ]) {
+    const body = fs.readFileSync(file, 'utf8');
+    assert.match(body, /^## 11\. Enforcement Map/m, file);
+    assert.match(body, /\[FEATURES\.md\]\(\.\/FEATURES\.md\)/, file);
+  }
 });
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
