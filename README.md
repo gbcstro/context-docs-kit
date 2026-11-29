@@ -182,7 +182,7 @@ Day to day, the agent opens each non-trivial change with an alignment brief and 
 ```
 Touches:      F-CHK-01 Daily check-in
 Governed by:  PRODUCT.md §4.3, SCHEMA.md §3.2
-Will prove:   INV-CHK-1 one entry per habit per day (property); AC "tap again removes it" (runtime)
+Done when:    INV-CHK-1 one entry per habit per day (property); AC "tap again removes it" (runtime)
 Out:          reminders (F-NTF-01) untouched
 Assumptions:  none
 ```
@@ -218,7 +218,7 @@ Two passes go further than a question:
 
 ## Staying aligned: feature map, verification, token savings
 
-Agents now write changes faster than anyone can read them, so the kit keeps you and every agent aligned through what the repo checks, not what someone remembers to say. Adapted from Lauren Tan's *All Code Is Slop (Except Mine)* (AI Engineer CODE 2026): fix the codebase and its checks before you automate more of the work.
+Agents now write changes faster than anyone can read them, so the kit keeps you and every agent aligned through what the repo checks, not what someone remembers to say. Adapted from Lauren Tan's *All Code Is Slop (Except Mine)* (AI Engineer CODE 2026), fix the codebase and its checks before you automate more of the work, and from field reports on running agent teams: a board instead of a chat, a gate priced by undo, and a bill that is wake-ups times re-reads.
 
 | Problem | Mechanism | Where |
 |---|---|---|
@@ -227,7 +227,11 @@ Agents now write changes faster than anyone can read them, so the kit keeps you 
 | "Done" means different things to each of you | **Proof, not claims.** Done means the evidence the brief promised exists. It goes on the changelog's **Evidence** line and the checklist's `Evidence:` line | §2.4, `CHECKLIST.md` |
 | The same correction, every session | **Corrections become checks.** Each fix goes on the highest rung that can hold it: codebase → static check → runtime/formal verification → prose → human review. Each rule's rung is recorded | `RULES.md` §11 Enforcement Map |
 | Invariants that tests can't fully cover | **Proof kinds**, including formal methods: `static`, `test`, `runtime`, `property`, `model` (TLA+, Quint, Alloy, P), `proof` (Lean, Dafny, …), `review`. Formal kinds are offered only for concurrency, money, auth, data-loss or core-algorithm risk, with their limits stated | `FEATURES.md`, `references/verification.md` |
-| Tokens spent on search and mechanics | **Code homes** per feature, briefs that name doc sections, and `node context/check-context.mjs`: one run with no model checks headers, holes, links, feature IDs, proof kinds, evidence paths and the rules block | `context/check-context.mjs` |
+| Work lost when a session ends; ten chat windows to read | **The board.** Live tasks with owner and one of five statuses in `v<N>/BOARD.md`; unfinished work leaves a handoff (objective, artifacts, decisions, next gate), never a transcript | `BOARD.md`, §2.4 |
+| A 3 a.m. mistake you cannot take back | **Gate on the cost of undo.** Reversible steps finish without asking; the run stops at the first irreversible one (push, merge, deploy, migrate, delete, spend, permissions) and reports `COMPLETED / SENT / WAITING`. Each area has an autonomy rung: `investigate`, `draft`, `autopilot` | §2.4, `RULES.md` §11.2 |
+| A builder grading its own work | **A `checker` project persona.** It passes a `Ready for Review` task only with its evidence, and reports `FAILED / SAW / FIX` | `context/agents/checker.md` |
+| Tokens spent on search and mechanics | **Code homes** per feature, briefs that name doc sections, and `node context/check-context.mjs`: one run with no model checks headers, holes, links, feature IDs, proof kinds, evidence paths, the board and the rules block | `context/check-context.mjs` |
+| 75–88% of tokens spent re-reading old conversation | **One job per session**, a handoff and a fresh session when the job changes; a `Last aligned` commit so a drift pass with nothing to do stops at `no change`; scripts for anything that gives the same answer every time | `references/verification.md` §6 |
 
 Run the checker against any project from a clone of the kit: `node bin/cli.mjs check --root <repo>`.
 

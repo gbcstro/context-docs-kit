@@ -17,6 +17,7 @@ context/
   PROGRESS/
     v1/
       CHECKLIST.md        v1 scope + checklist + acceptance criteria
+      BOARD.md            live work only: one row per task in flight, with handoffs
       changelog/          one file per day: task completions, session logs, why anything changed
         2026-03-14.md
         2026-02.md        monthly rollup of day files older than 30 days
@@ -61,6 +62,7 @@ work lands. It is frozen only when the user closes the version.
 **Status:** open
 **Opened:** 2026-03-14
 **Last updated:** 2026-03-14
+**Last aligned:** a1b2c3d (2026-03-14)
 
 ## 1. Doc set at v1
 
@@ -127,6 +129,50 @@ on its own.
 - **§4 is the only place unsettled things live.** The docs themselves carry no open questions — every one is closed before its doc is approved, per `references/closing-questions.md`.
 - **Only the user closes a version.** However complete it looks, the skill states the status and waits.
 - **Never start at anything but v1.** On a first bootstrap, the file is `v1/CHECKLIST.md`, even if the project has shipped before. What shipped before was not tracked here.
+
+---
+
+### `**Last aligned:**`
+
+The commit the docs were last confirmed to match, written by
+`aligning-context-docs` at the end of every pass. The next pass reads it first and
+diffs only what changed since (`references/verification.md` §6); if nothing in the
+repo moved, it says `no change` and stops.
+
+---
+
+## `vN/BOARD.md` — live work, so it survives the session
+
+The version's in-flight tasks, one row each. `CHECKLIST.md` says what the version
+owes; `BOARD.md` says what is being worked on right now and by whom. A new session
+reads it instead of anyone's transcript.
+
+```markdown
+# <Project> — v1 board
+
+| Task | Features | Owner | Status | Note |
+|---|---|---|---|---|
+| Fix login redirect loop | F-AUTH-03 | claude (session) | Ready for Review | PR #483 |
+| Annual-plan refund rule | F-BILL-02 | user | Blocked | needs the refund policy decision |
+
+#### Handoff: Fix login redirect loop
+- **From → to:** claude (session 2026-04-02) → next session
+- **Objective:** F-AUTH-03 redirects once after sign-in, never loops
+- **Artifacts:** branch `fix/auth-redirect`, `src/auth/callback.ts`
+- **Decisions:** keep the `returnTo` cookie; validate it against an allowlist
+- **Needs decision:** none
+- **Next gate:** user merges PR #483
+```
+
+Rules:
+
+- **Five statuses:** `Todo`, `Working`, `Blocked`, `Ready for Review`, `Done`. `Blocked` always carries the reason in **Note**.
+- **Live work only.** When a task is `Done` with its evidence, its row and handoff are removed and it becomes the changelog entry. The board stays short enough to read on every session start.
+- **A handoff, never a transcript.** Unfinished work that passes between sessions or agents gets a handoff block under its row. It carries the state of the job, not the history of the chat.
+- **One owner per row.** A person, a session or a named agent. A task nobody owns is `Todo`.
+
+`check-context.mjs` checks the statuses, the reasons on `Blocked` rows, and that
+every feature ID on the board exists.
 
 ---
 
@@ -284,10 +330,10 @@ sentence is about a *decision*, it is banned; if it is about *behaviour*, it is 
 
 | Skill | Writes |
 |---|---|
-| `bootstrapping-context-docs` | `v1/CHECKLIST.md` at the end of the pass; creates the empty `v1/changelog/`, `specs/`, `plans/` and `sdd/` folders (each with a `.gitkeep`); copies `context/check-context.mjs` |
-| `aligning-context-docs` | changelog entries, task logs, doc revisions, and 30-day compaction; proposes checklist ticks |
+| `bootstrapping-context-docs` | `v1/CHECKLIST.md` and an empty `v1/BOARD.md` at the end of the pass; creates the empty `v1/changelog/`, `specs/`, `plans/` and `sdd/` folders (each with a `.gitkeep`); copies `context/check-context.mjs` |
+| `aligning-context-docs` | changelog entries, task logs, doc revisions, and 30-day compaction; proposes checklist ticks; writes `Last aligned`; clears `Done` rows from the board |
 | `versioning-context-docs` | runs 30-day compaction on `vN/changelog/` before freeze; opens `v(N+1)/CHECKLIST.md` and the empty `v(N+1)/changelog/`, `specs/`, `plans/`, `sdd/` |
-| AI Assistant / Contributor | opens non-trivial work with the `RULES.md` §2.4 alignment brief; always logs to today's changelog file when a task or conversation is done, compacting day files older than 30 days; writes specs, plans and SDD ledgers into `v<current>/` |
+| AI Assistant / Contributor | opens non-trivial work with the `RULES.md` §2.4 alignment brief; keeps its task's `BOARD.md` row current and writes a handoff when work is left unfinished; always logs to today's changelog file when a task or conversation is done, compacting day files older than 30 days; writes specs, plans and SDD ledgers into `v<current>/` |
 
 A first draft is not a revision of anything, so **initial bootstrap logs no changes**
 — `v1/changelog/` starts empty and gets its first day file when the first task or change lands.

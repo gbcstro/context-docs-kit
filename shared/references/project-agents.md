@@ -2,7 +2,7 @@
 
 <!-- context-docs-kit:shared — canonical copy lives in shared/references/. Edit there, then `npm run sync`. -->
 
-The kit's six personas draft the docs. Once the docs exist, the project needs
+The kit's seven personas draft the docs. Once the docs exist, the project needs
 its own reviewers and specialists: someone who knows *this* domain's rules,
 *this* stack's conventions, *this* schema's tenancy model. This file covers how
 to propose them, write them, install them for each host, and keep them current.
@@ -29,6 +29,7 @@ section behind it is invented scope.
 | `design-reviewer` | `DESIGN.md` exists | `DESIGN.md` tokens, components, states, accessibility |
 | `security-reviewer` | `ARCHITECTURE.md` covers auth, payments, uploads, webhooks or PII | `ARCHITECTURE.md` §10–§12; `PRODUCT.md` §2.3 roles |
 | `context-keeper` | always | `RULES.md` §2; `references/history-discipline.md` — checks that changes are tracked in `context/` |
+| `checker` | always | `RULES.md` §2.4, §7, §11; `FEATURES.md` invariants and acceptance proofs — the quality gate: for every `Ready for Review` task in `BOARD.md`, reads its "Done when", inspects the evidence, and passes or fails it. Never fixes anything itself; a builder grading its own work repeats its own assumptions |
 
 Name `<domain>` and `<stack>` from the docs' own words: `ledger-expert`,
 `nextjs-reviewer`. Never `generic-reviewer`.
@@ -53,6 +54,11 @@ model: inherit
 
 You are the <role> for <Project>. <Two lines: what you protect and why it matters here.>
 
+**Owns:** <the one result this persona is responsible for>
+**Inputs:** <where its work comes from: a diff, a BOARD.md row, a doc section>
+**Output:** <the exact artifact and where it goes>
+**Done when:** <what must be true, checkable by someone else>
+
 ## Sources — read these first, every time
 - `context/<DOC>.md` §<n> — <what it gives you>
 - ...
@@ -70,6 +76,22 @@ You are the <role> for <Project>. <Two lines: what you protect and why it matter
 Findings most severe first: `[CRITICAL|MAJOR|MINOR] path:line — finding — source §`.
 End with `VERDICT: pass` or `VERDICT: fix — N critical, N major`.
 ```
+
+Write the description like a job posting, not a greeting: the Owns / Inputs /
+Output / Done when lines are what make a persona's job checkable. Its rules are
+principles, never incidents (`references/verification.md` §1).
+
+The `checker` reports a failure as one block, never "this could be better":
+
+```
+FAILED  <which "Done when" criterion>
+SAW     <what is wrong, and where: path:line, screenshot, command output>
+FIX     <what must change>
+```
+
+No evidence means not done, however good the work looks. If the same work fails
+the same way twice, the checker sets the task to `Blocked` and says so: more
+retries will not help.
 
 **Rules for the body:**
 
@@ -116,6 +138,7 @@ Defined in `context/agents/`. Dispatch the matching one before declaring work do
 |---|---|
 | `ledger-expert` | a change touches posting, balances or reconciliation |
 | `context-keeper` | before ending any task — checks the change is tracked in `context/` |
+| `checker` | a task reaches `Ready for Review` — passes it only with its evidence |
 ```
 
 ## 6. Keep them current

@@ -88,6 +88,14 @@ Read `v<N>/CHECKLIST.md` (scope, checklist, §4 provisional decisions) and `v<N>
 already logged). Then read every `context/*.md` header and note each doc's
 `Revision`.
 
+**Change check first.** Read `**Last aligned:**` from `v<N>/CHECKLIST.md` and
+compare it to `HEAD`. If they match and the working tree is clean, run the
+checker below; if it is also clean, say `no change since <commit>` and stop
+without reading anything else. Otherwise take `git diff --name-only
+<commit>..HEAD`, map the changed paths to the `FEATURES.md` code homes and the
+docs that govern them, and scan only those docs in Step 2. A full scan is for
+when there is no `Last aligned` yet, or the user asks for one.
+
 Then run the checker, if Node is available: `node context/check-context.mjs`
 (or this skill's `scripts/check-context.mjs --root <repo>` when the project has
 no copy). Its errors are findings you do not need to re-derive by reading;
@@ -223,7 +231,7 @@ looks. For web UI acceptance criteria, run live browser verification via `webapp
 usually the most useful finding in the whole pass, because it is the gap between
 "we built it" and "we can show it works".
 
-Update `Last updated` in `v<N>/CHECKLIST.md` when you tick anything.
+Update `Last updated` in `v<N>/CHECKLIST.md` when you tick anything. At the end of the pass, write `**Last aligned:** <HEAD short sha> (<date>)`, and remove `Done` rows from `v<N>/BOARD.md` once each has its changelog entry.
 
 ## Step 7 — Refresh the agent file
 

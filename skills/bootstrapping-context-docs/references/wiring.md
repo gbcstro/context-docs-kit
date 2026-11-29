@@ -120,6 +120,8 @@ Two failure modes to avoid:
 
 **`context/PROGRESS/v1/` folders** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`. Add `.superpowers/` to `.gitignore`. A first draft is not a revision of anything, so initial bootstrap logs nothing yet. From now on every completed task, conversation and in-version change is logged to `changelog/YYYY-MM-DD.md`, day files older than 30 days roll up into `YYYY-MM.md`, and superpowers specs, plans and finished SDD ledgers go to `specs/`, `plans/` and `sdd/` (`references/history-discipline.md`).
 
+**`context/PROGRESS/v1/BOARD.md`** — the title and an empty board table, per `references/history-discipline.md`. Live work goes here from the first task on, so it survives the session that started it.
+
 **`context/check-context.mjs`** — copy `scripts/check-context.mjs` from this skill's folder, then run `node context/check-context.mjs`. Fix every error before the hand-off; mention warnings. Offer once to run it in CI or a pre-commit hook, and record the answer in `RULES.md` §11 (`references/verification.md` §5).
 
 Always `v1`. Even if the project has shipped before, what shipped was never tracked here.

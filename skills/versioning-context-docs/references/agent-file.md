@@ -37,7 +37,7 @@ doc(s) before working in that area:
 | [`context/DESIGN.md`](./context/DESIGN.md) | Theme colors, typography, layout/spacing, UI components to be built, motion & accessibility |
 | [`context/FEATURES.md`](./context/FEATURES.md) | Feature map: every feature's ID, how users reach it, its code home, invariants and the proof that each works. Use its IDs in every request, brief, plan and log |
 | [`context/RULES.md`](./context/RULES.md) | Coding conventions, git workflow, AI assistant rules |
-| [`context/PROGRESS/`](./context/PROGRESS/) | `v<N>/CHECKLIST.md` is current scope & checklist; `v<N>/changelog/YYYY-MM-DD.md` logs task completions, sessions, and decision shifts (compacted after 30 days); `v<N>/specs/`, `v<N>/plans/`, `v<N>/sdd/` hold superpowers specs, plans and SDD ledgers — never `docs/superpowers/` |
+| [`context/PROGRESS/`](./context/PROGRESS/) | `v<N>/CHECKLIST.md` is current scope & checklist; `v<N>/BOARD.md` is live work and handoffs — read it at session start; `v<N>/changelog/YYYY-MM-DD.md` logs task completions, sessions, and decision shifts (compacted after 30 days); `v<N>/specs/`, `v<N>/plans/`, `v<N>/sdd/` hold superpowers specs, plans and SDD ledgers — never `docs/superpowers/` |
 ```
 
 Include only the docs that actually exist. The "Covers" column must describe *this* project's docs, not be copied boilerplate.

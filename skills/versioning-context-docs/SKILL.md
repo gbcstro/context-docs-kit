@@ -238,6 +238,8 @@ Gate it with the user like any other doc.
 
 Every item carries its `Features:` line, as in v1.
 
+**`context/PROGRESS/v<N+1>/BOARD.md`** — live rows from `v<N>/BOARD.md` that the user carried move here with their handoffs; the rest were closed or dropped in Step 3. `v<N>/BOARD.md` is then emptied and frozen with the version.
+
 **`context/PROGRESS/v<N+1>/` folders** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`. New specs, plans and SDD ledgers go here from now on; vN's stay where they are, frozen with the version.
 
 ## Step 8 — Refresh the agent file and report

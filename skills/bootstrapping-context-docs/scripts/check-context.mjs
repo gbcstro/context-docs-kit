@@ -7,7 +7,7 @@
  * assistant spends no tokens re-reading docs for things a script can see:
  * headers, holes (Open Questions / TBD), Depends-on links, the open version,
  * FEATURES.md ids and proof kinds, CHECKLIST.md feature references and evidence
- * paths, and the RULES.md §2 block wired into AGENTS.md.
+ * paths, BOARD.md statuses, and the RULES.md §2 block wired into AGENTS.md.
  *
  * The canonical copy lives in the kit's src/; `npm run sync` copies it into every
  * skill's scripts/, and bootstrapping-context-docs copies it into a project as
@@ -255,6 +255,47 @@ export function checkContext(root = process.cwd(), { today = new Date() } = {}) 
     finish();
   }
 
+  // --- BOARD.md -------------------------------------------------------------------
+  const board = { Todo: 0, Working: 0, Blocked: 0, 'Ready for Review': 0, Done: 0 };
+  let boardFound = false;
+  if (current) {
+    const boardFile = path.join(path.dirname(current.file), 'BOARD.md');
+    if (!fs.existsSync(boardFile)) {
+      add('warn', boardFile, 0, 'no-board', 'no BOARD.md - live work and handoffs have nowhere to survive the session');
+    } else {
+      boardFound = true;
+      let cols = null;
+      proseLines(readText(boardFile)).forEach((line, i) => {
+        if (!line.trim().startsWith('|')) {
+          cols = null;
+          return;
+        }
+        const row = cells(line);
+        if (row.every((c) => /^:?-+:?$/.test(c))) return;
+        if (!cols) {
+          const lower = row.map((c) => c.toLowerCase());
+          if (lower.includes('status')) cols = { status: lower.indexOf('status'), note: lower.indexOf('note'), features: lower.indexOf('features'), task: 0 };
+          return;
+        }
+        const status = row[cols.status] ?? '';
+        const task = row[cols.task] || `row ${i + 1}`;
+        const known = Object.keys(board).find((s) => s.toLowerCase() === status.toLowerCase());
+        if (!known) {
+          add('error', boardFile, i + 1, 'board-status', `"${task}": status "${status}" is not one of ${Object.keys(board).join(', ')}`);
+          return;
+        }
+        board[known] += 1;
+        if (known === 'Blocked' && !(row[cols.note] ?? '').trim()) add('error', boardFile, i + 1, 'blocked-no-reason', `"${task}" is Blocked with no reason in Note`);
+        if (known === 'Done') add('warn', boardFile, i + 1, 'done-on-board', `"${task}" is Done - log it to the changelog and remove the row`);
+        if (cols.features >= 0 && features.size) {
+          for (const [id] of (row[cols.features] ?? '').matchAll(FEATURE_ID)) {
+            if (!features.has(id)) add('error', boardFile, i + 1, 'unknown-feature', `${id} is not in FEATURES.md`);
+          }
+        }
+      });
+    }
+  }
+
   // --- AGENTS.md ----------------------------------------------------------------
   const agentsFile = path.join(root, 'AGENTS.md');
   const rulesFile = path.join(contextDir, 'RULES.md');
@@ -284,6 +325,7 @@ export function checkContext(root = process.cwd(), { today = new Date() } = {}) 
     docs: docs.length,
     features: featureCount,
     invariants: invariantCount,
+    ...(boardFound ? { board } : {}),
   });
 }
 
@@ -326,6 +368,7 @@ export function formatReport(result) {
     info.docs != null && `${info.docs} docs`,
     info.features && `${info.features} features`,
     info.invariants && `${info.invariants} invariants`,
+    info.board && `board ${Object.entries(info.board).filter(([, n]) => n).map(([s, n]) => `${n} ${s}`).join(', ') || 'empty'}`,
   ].filter(Boolean);
   out.push(`context check: ${result.errors} error(s), ${result.warnings} warning(s)${facts.length ? ` - ${facts.join(', ')}` : ''}`);
   for (const f of result.findings) {

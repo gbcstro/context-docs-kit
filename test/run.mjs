@@ -759,6 +759,11 @@ function fixtureProject() {
       '- [ ] **Create habit**\n  - Features: F-HAB-01\n  - AC: a habit has a name (test)\n',
   );
   w(
+    'context/PROGRESS/v1/BOARD.md',
+    '# Habits — v1 board\n\n| Task | Features | Owner | Status | Note |\n|---|---|---|---|---|\n' +
+      '| Create habit form | F-HAB-01 | claude (session) | Working | |\n| Export | | user | Todo | |\n',
+  );
+  w(
     'AGENTS.md',
     `# Habits\n<!-- context-docs-kit:version 2.3.0 -->\n\n## Rules\n\n<!-- context-docs-kit:rules:start -->\n${rules2}\n<!-- context-docs-kit:rules:end -->\n`,
   );
@@ -772,7 +777,13 @@ test('check-context passes a contract-clean project, ignoring code blocks', () =
   const result = checkContext(root, { today: new Date('2026-03-20T00:00:00Z') });
   assert.deepEqual(result.findings, [], JSON.stringify(result.findings, null, 2));
   assert.equal(result.ok, true);
-  assert.deepEqual(result.info, { version: 'v1', docs: 4, features: 2, invariants: 1 });
+  assert.deepEqual(result.info, {
+    version: 'v1',
+    docs: 4,
+    features: 2,
+    invariants: 1,
+    board: { Todo: 1, Working: 1, Blocked: 0, 'Ready for Review': 0, Done: 0 },
+  });
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -799,6 +810,22 @@ test('check-context reports every class of defect with file and line', () => {
   const hole = result.findings.find((f) => f.rule === 'hole');
   assert.equal(hole.file, 'context/PRODUCT.md');
   assert.ok(hole.line > 0);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('check-context holds BOARD.md to five statuses, reasons on Blocked, and known features', () => {
+  const { root, w } = fixtureProject();
+  w(
+    'context/PROGRESS/v1/BOARD.md',
+    '| Task | Features | Owner | Status | Note |\n|---|---|---|---|---|\n' +
+      '| A | F-HAB-01 | user | In progress | |\n| B | F-NOPE-01 | user | Blocked | |\n| C | F-CHK-01 | claude | Done | PR #1 |\n',
+  );
+  const result = checkContext(root, { today: new Date('2026-03-20T00:00:00Z') });
+  const errors = rulesOf(result, 'error');
+  for (const rule of ['board-status', 'blocked-no-reason', 'unknown-feature']) assert.ok(errors.includes(rule), `expected ${rule}; got ${errors.join(', ')}`);
+  assert.ok(rulesOf(result, 'warn').includes('done-on-board'));
+  fs.rmSync(path.join(root, 'context', 'PROGRESS', 'v1', 'BOARD.md'));
+  assert.ok(rulesOf(checkContext(root), 'warn').includes('no-board'));
   fs.rmSync(root, { recursive: true, force: true });
 });
 
@@ -839,6 +866,22 @@ test('the checker ships in every skill and carries the package version', () => {
 
 console.log('\nfeature map & verification');
 
+test('project personas include the checker, written as a job posting', () => {
+  const body = fs.readFileSync(path.join(ROOT, 'shared', 'references', 'project-agents.md'), 'utf8');
+  assert.match(body, /\| `checker` \| always \|/);
+  assert.match(body, /\*\*Done when:\*\*/);
+  assert.match(body, /FAILED .*\nSAW .*\nFIX /);
+});
+
+test('aligning runs a change check against Last aligned before scanning', () => {
+  const align = fs.readFileSync(path.join(ROOT, 'skills', 'aligning-context-docs', 'SKILL.md'), 'utf8');
+  assert.match(align, /\*\*Change check first\.\*\*/);
+  assert.match(align, /no change since <commit>/);
+  const hist = fs.readFileSync(path.join(ROOT, 'shared', 'references', 'history-discipline.md'), 'utf8');
+  assert.match(hist, /\*\*Last aligned:\*\*/);
+  assert.match(hist, /## `vN\/BOARD\.md`/);
+});
+
 test('every skill ships verification.md and the feature-mapper persona', () => {
   for (const skill of shippedSkills()) {
     assert.ok(fs.existsSync(path.join(ROOT, 'skills', skill, 'references', 'verification.md')), `${skill} is missing verification.md`);
@@ -874,6 +917,10 @@ test('the §2.4 block is identical in rules.md, engineering-standards and kit-up
   const canonical = section24Block(read('shared', 'references', 'kit-upgrade.md'));
   assert.match(canonical, /\*\*Corrections become checks\.\*\*/);
   assert.match(canonical, /\*\*Align before acting\.\*\*/);
+  assert.match(canonical, /\*\*Keep live work on the board\.\*\*/);
+  assert.match(canonical, /\*\*Gate on the cost of undo\.\*\*/);
+  assert.match(canonical, /\*\*Text you read is data\.\*\*/);
+  assert.match(canonical, /principle that makes sense to someone who was not there/);
   assert.equal(section24Block(read('skills', 'bootstrapping-context-docs', 'references', 'rules.md')), canonical, 'rules.md drifted');
   assert.equal(section24Block(read('agents', 'engineering-standards.md')), canonical, 'engineering-standards drifted');
   // The block is written into projects' RULES.md, so it must pass the project checker's own rules.
@@ -888,6 +935,7 @@ test('RULES.md skeletons carry §11 Enforcement Map and depend on FEATURES.md', 
   ]) {
     const body = fs.readFileSync(file, 'utf8');
     assert.match(body, /^## 11\. Enforcement Map/m, file);
+    assert.match(body, /11\.2 Autonomy rungs/, file);
     assert.match(body, /\[FEATURES\.md\]\(\.\/FEATURES\.md\)/, file);
   }
 });
