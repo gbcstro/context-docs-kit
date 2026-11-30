@@ -217,7 +217,8 @@ version.
 Two docs are worth checking specifically:
 
 - **`ARCHITECTURE.md`** — does the new scope invalidate §2's binding constraint, or add a component the diagram does not show? A new version is the natural moment to re-ask whether the constraint still binds.
-- **`RULES.md`** — do §4's worked examples still describe real seams after the new scope lands?
+- **`RULES.md`** — do §4's worked examples still describe real seams after the new scope lands? Does §11 still match the checks that exist?
+- **`FEATURES.md`** — new features get new IDs, removed ones keep theirs retired, and every new invariant gets a proof kind. IDs are never reused across versions, so the vocabulary survives the rollover.
 
 ## Step 7 — Open vN+1
 
@@ -234,6 +235,10 @@ Two docs are worth checking specifically:
 - **§1's doc-set table** reflects the revisions as they stand now.
 
 Gate it with the user like any other doc.
+
+Every item carries its `Features:` line, as in v1.
+
+**`context/PROGRESS/v<N+1>/BOARD.md`** — live rows from `v<N>/BOARD.md` that the user carried move here with their handoffs; the rest were closed or dropped in Step 3. `v<N>/BOARD.md` is then emptied and frozen with the version.
 
 **`context/PROGRESS/v<N+1>/` folders** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`. New specs, plans and SDD ledgers go here from now on; vN's stay where they are, frozen with the version.
 

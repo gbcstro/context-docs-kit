@@ -89,6 +89,20 @@ A complete, industry-standard `ARCHITECTURE.md` covers 18 architectural pillars:
 
 ## Question Bank
 
+### Fast path (standard and quick)
+
+`references/pacing.md`. In **deep**, skip this block and run the bank below one question at a time.
+
+**One-way doors, one at a time:**
+1. The binding constraint (§2). Settle it before dispatching ADVISE.
+2. The stack, repo tree and system diagram, approved as one picture at the **Architecture Presentation Gate**. This one gate settles questions 2–4 of the bank.
+3. The primary data store and the hosting/deploy target, if the picture did not settle them.
+4. Auth approach and tenant isolation, only when `PRODUCT.md` has accounts or multiple tenants.
+
+**On the sheet,** from the `solutions-architect` ADVISE report at its default rung: §5–§16 (client, API, caching, queues, file storage, webhooks, containers, IaC and CI/CD, performance targets, observability and testing). An area the product does not need is one row reading "none in v1", with the trigger that would add it. Split into two sheets of at most 15 rows.
+
+### Full bank (deep, and anything the fast path sends back to a question)
+
 Ask one question at a time, each with a recommendation tied to the project's constraints and its concrete cost. Take the recommendation from the `solutions-architect` ADVISE report (or, inline, from the Decision Guide in `agents/solutions-architect.md`): default rung first, moved up only by a signal you can cite. Order matters: earlier answers constrain later ones.
 
 ### 1. Hardest / binding constraint

@@ -35,8 +35,9 @@ doc(s) before working in that area:
 | [`context/ARCHITECTURE.md`](./context/ARCHITECTURE.md) | Tech stack, libraries, repo architecture, APIs, DB, caching, queues/workers, file storage, webhooks, auth, containers, cloud/IaC, response time targets & scaling |
 | [`context/SCHEMA.md`](./context/SCHEMA.md) | Data model |
 | [`context/DESIGN.md`](./context/DESIGN.md) | Theme colors, typography, layout/spacing, UI components to be built, motion & accessibility |
+| [`context/FEATURES.md`](./context/FEATURES.md) | Feature map: every feature's ID, how users reach it, its code home, invariants and the proof that each works. Use its IDs in every request, brief, plan and log |
 | [`context/RULES.md`](./context/RULES.md) | Coding conventions, git workflow, AI assistant rules |
-| [`context/PROGRESS/`](./context/PROGRESS/) | `v<N>/CHECKLIST.md` is current scope & checklist; `v<N>/changelog/YYYY-MM-DD.md` logs task completions, sessions, and decision shifts (compacted after 30 days); `v<N>/specs/`, `v<N>/plans/`, `v<N>/sdd/` hold superpowers specs, plans and SDD ledgers — never `docs/superpowers/` |
+| [`context/PROGRESS/`](./context/PROGRESS/) | `v<N>/CHECKLIST.md` is current scope & checklist; `v<N>/BOARD.md` is live work and handoffs — read it at session start; `v<N>/changelog/YYYY-MM-DD.md` logs task completions, sessions, and decision shifts (compacted after 30 days); `v<N>/specs/`, `v<N>/plans/`, `v<N>/sdd/` hold superpowers specs, plans and SDD ledgers — never `docs/superpowers/` |
 ```
 
 Include only the docs that actually exist. The "Covers" column must describe *this* project's docs, not be copied boilerplate.
@@ -52,6 +53,7 @@ Include only the docs that actually exist. The "Covers" column must describe *th
 - **Backend:** <framework, API style, ORM, database, cache, queues>
 - **Infra & IaC:** <containers, cloud host, IaC tool, file storage>
 - **Defining constraint:** <the binding constraint from ARCHITECTURE.md §2>
+- **Verify:** `<the RULES.md §7 verification commands>`; context docs: `node context/check-context.mjs`
 ```
 
 The **defining constraint** bullet matters most — it is the fact that most often prevents a wrong suggestion, and the one an agent is least likely to infer. The **current version** bullet is what stops an agent inventing scope: it points at the file that says what this version is committed to.
@@ -69,7 +71,8 @@ Keep all team skills updated to their latest upstream versions with `npx skills 
 | **Engineering & QA Workflow** | `using-superpowers`, `ponytail`, `webapp-testing`, `skill-creator`, `grill-me` | Plan & execute TDD slices (`using-superpowers` + `ponytail`), verify web UI in Playwright before ticking `v<N>/CHECKLIST.md` (`webapp-testing`), package recurring workflows (`skill-creator`) |
 | **UI, Brand & Frontend Craft** | `brand-guidelines` → `design-taste-frontend` → `frontend-design` → `impeccable` | Enforce `DESIGN.md` tokens & brand spine (`brand-guidelines`), run anti-slop pre-flight (`design-taste-frontend`), build components after chat wireframe gate (`frontend-design`), run final craft audit (`impeccable`) |
 | **SocMed & Website Video / Media** | `brag` → `writing-beats` → `remotion-best-practices` / `hyperframes` → `marketingskills` | Read `PRODUCT.md` + `DESIGN.md` + `v<N>/changelog/` (`brag`), gate a Beat Sheet in chat (`writing-beats`), render code video (`remotion-best-practices`) or AI presenter video (`hyperframes`), draft launch copy (`marketingskills`) |
-| **Token Efficiency** | `@caveman-ai/cli@latest`, changelog compaction | High-signal low-token communication and 30-day changelog compaction into monthly rollups |
+| **Token Efficiency** | `@caveman-ai/cli@latest`, changelog compaction, `context/check-context.mjs`, `FEATURES.md` code homes | High-signal low-token communication, 30-day changelog compaction, mechanical doc checks with no model, and navigation by feature ID instead of repo-wide search |
+| **Alignment & Verification** | `RULES.md` §2.4, `FEATURES.md`, `webapp-testing` | Alignment brief before work; evidence before done; every correction moved onto the ladder and recorded in `RULES.md` §11 |
 ```
 
 **D. The rules, so conventions apply unconditionally** rather than only when an agent chooses to read them.

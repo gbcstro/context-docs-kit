@@ -51,8 +51,14 @@ read, glob and grep" for the critic; add "and write `<path>`" for a drafting
 persona), since a general-purpose agent has every tool by default and the
 critic's independence depends on it never editing.
 
+**Background dispatch.** Where the host can run a subagent in the background
+(Claude Code, Codex), stages 1, 3 and 4 run that way so the next doc's questions
+continue meanwhile (`references/pacing.md` §5). Where it can only run one in the
+foreground, dispatch it and wait; the order is the same.
+
 Without any subagents, **run the stages inline in the main conversation** and
-change nothing else about the sequence.
+change nothing else about the sequence. The questions still shrink with the pace;
+only the background overlap is lost.
 
 **Stage 4 is the one that degrades badly if you are careless.** Its whole value
 is that a different reader checks the draft. Inline, that becomes a deliberate

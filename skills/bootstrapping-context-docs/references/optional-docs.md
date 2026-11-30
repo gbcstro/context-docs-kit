@@ -13,7 +13,7 @@ Dropping is the common case, not the exception. A stub doc is worse than a missi
 | `SCHEMA.md` | no persistent data — a pure CLI filter, a stateless transformer | config-file shape into `ARCHITECTURE.md` |
 | `DESIGN.md` | no GUI — CLI, library, daemon | CLI ergonomics / public API surface into `PRODUCT.md` |
 
-`PRODUCT.md`, `ARCHITECTURE.md`, and `RULES.md` are never dropped. Even a single-file script has a purpose, a stack, and conventions — those docs get short, not skipped.
+`PRODUCT.md`, `ARCHITECTURE.md`, `FEATURES.md` and `RULES.md` are never dropped. A CLI's feature map lists its commands; a library's lists its public API. Even a single-file script has a purpose, a stack, and conventions — those docs get short, not skipped.
 
 **When you drop one, say so and say why.** "No `SCHEMA.md` — nothing is persisted beyond the config file, which I'll cover in `ARCHITECTURE.md`. Correct?" Silent omission looks like an oversight.
 

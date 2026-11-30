@@ -1,6 +1,6 @@
 ---
 name: bootstrapping-context-docs
-description: Use when starting a new project or repo that has no context/ or foundation docs yet, when the user asks to set up a PRD, product doc, architecture doc, schema doc, design doc or coding conventions before writing code, when an existing project's context/ folder is missing or incomplete, when a project's stack and constraints have never been written down, or when scattered docs (prd.md, blueprint.md, ai-rules.md) need consolidating into a single source of truth. Do not use to fix docs that have drifted from the code (use aligning-context-docs) or to close a version and open the next one (use versioning-context-docs).
+description: Use when starting a new project or repo that has no context/ or foundation docs yet, when the user asks to set up a PRD, product doc, architecture doc, schema doc, design doc, feature map or coding conventions before writing code, when an existing project's context/ folder is missing or incomplete, when a project's stack and constraints have never been written down, or when scattered docs (prd.md, blueprint.md, ai-rules.md) need consolidating into a single source of truth. Do not use to fix docs that have drifted from the code (use aligning-context-docs) or to close a version and open the next one (use versioning-context-docs).
 license: MIT
 ---
 
@@ -17,7 +17,7 @@ A generated template and a grilled doc look similar and behave nothing alike. Th
 ## When to Use
 
 - A project has no `context/`, `docs/`, or foundation docs and code is about to be written
-- The user asks for a PRD, product doc, architecture doc, schema, design doc, or coding conventions
+- The user asks for a PRD, product doc, architecture doc, schema, design doc, feature map, or coding conventions
 - A `context/` folder exists but is empty or partial (resume it — see `references/wiring.md`)
 - Scattered docs exist under other names and need consolidating into one chain
 - Nobody has written down the stack, the constraints, or why they were chosen
@@ -26,11 +26,12 @@ A generated template and a grilled doc look similar and behave nothing alike. Th
 
 ## Before the First Question
 
-Three files, in this order:
+Four files, in this order:
 
 1. **`references/hosts.md`** — which host you are on, whether you have persona subagents, and whether the agent file supports `@file` imports. Two of the three answers change what you write into the user's repo, so resolve them now, not at the wiring step.
 2. **`references/dependencies.md`** — the companion-skill preflight. `npx skills add` cannot install the skills `RULES.md` §2.1 routes to, so check for them now and install any that are missing into the project's `.agents/skills/` (symlinked to each host). Check again before the closing summary.
 3. **`references/wiring.md`** — where you enter: greenfield, brownfield, or resume.
+4. **`references/pacing.md`** — ask the pace once (**standard** recommended, **quick**, or **deep**), then take one brief from the user that pre-answers most of the set. The pace decides which questions are asked one at a time and which go on a decision sheet, and it is why a full set takes under an hour instead of three.
 
 ## The Doc Contract
 
@@ -56,6 +57,7 @@ Three things it is worth carrying in your head for the whole pass:
 ```dot
 digraph bootstrap {
     "Resolve host\n(references/hosts.md)" [shape=box];
+    "Pick pace, take one brief\n(references/pacing.md)" [shape=box];
     "context/ docs exist?" [shape=diamond];
     "Resume at first missing doc" [shape=box];
     "Repo has existing code or docs?" [shape=diamond];
@@ -68,10 +70,12 @@ digraph bootstrap {
     "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria" [shape=box];
     "User approved v1 scope?" [shape=diamond];
     "Create empty v1/ folders" [shape=box];
+    "Install context/check-context.mjs\nand run it" [shape=box];
     "Propose project personas" [shape=box];
     "Done" [shape=doublecircle];
 
-    "Resolve host\n(references/hosts.md)" -> "context/ docs exist?";
+    "Resolve host\n(references/hosts.md)" -> "Pick pace, take one brief\n(references/pacing.md)";
+    "Pick pace, take one brief\n(references/pacing.md)" -> "context/ docs exist?";
     "context/ docs exist?" -> "Resume at first missing doc" [label="yes, partial"];
     "context/ docs exist?" -> "Repo has existing code or docs?" [label="no"];
     "Repo has existing code or docs?" -> "Scan and reconcile\n(pre-fill decisions)" [label="yes"];
@@ -88,7 +92,8 @@ digraph bootstrap {
     "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria" -> "User approved v1 scope?";
     "User approved v1 scope?" -> "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria" [label="no, revise"];
     "User approved v1 scope?" -> "Create empty v1/ folders" [label="yes"];
-    "Create empty v1/ folders" -> "Propose project personas";
+    "Create empty v1/ folders" -> "Install context/check-context.mjs\nand run it";
+    "Install context/check-context.mjs\nand run it" -> "Propose project personas";
     "Propose project personas" -> "Done";
 }
 ```
@@ -103,7 +108,10 @@ Confirm the set with the user before writing anything. Default is adaptive, not 
 | `ARCHITECTURE.md` | always | `solutions-architect` |
 | `SCHEMA.md` | the project has persistent data | `data-modeler` |
 | `DESIGN.md` | the project has a user interface | `product-designer` |
+| `FEATURES.md` | always — the feature map: every feature, how a user reaches it, what proves it works | `feature-mapper` |
 | `RULES.md` | always | `engineering-standards` |
+
+The chain is `PRODUCT → ARCHITECTURE → SCHEMA → DESIGN → FEATURES → RULES`. `FEATURES.md` comes after every doc it maps and before `RULES.md`, which builds its testing conventions and Enforcement Map on it. For a CLI or library it maps commands or public API calls instead of screens.
 
 Additional docs when the project warrants them — see `references/optional-docs.md`. A CLI tool with no persistence gets three docs, not five with two stubs. Say which you are dropping and why, then let the user correct you.
 
@@ -115,11 +123,13 @@ Five stages. **Only stages 2 and 5 involve the user.**
 
 | # | Stage | Who | Interactive |
 |---|---|---|---|
-| 1 | Scan | the doc's persona | no |
-| 2 | **Grill** | you, in the main conversation, wearing the persona | **yes** |
-| 3 | Draft | the doc's persona | no |
-| 4 | Review | the critic | no |
-| 5 | **Gate** | the user | **yes** |
+| 1 | Scan (and Advise) | the doc's persona, in the background | no |
+| 2 | **Grill** — one-way doors one at a time, then one decision sheet | you, in the main conversation, wearing the persona | **yes** |
+| 3 | Draft | the doc's persona, in the background | no |
+| 4 | Review | the critic, in the background | no |
+| 5 | **Gate** — a short summary, not the whole file | the user | **yes** |
+
+**Pipeline the passes.** The next doc depends on this doc's approved *decisions*, not its prose. As soon as stage 2 ends, dispatch stages 3–4 in the background, start the next doc's stage 1, and open its one-way doors. Take each gate when its draft and review land, between two questions. `references/pacing.md` §5–§6. In **deep**, the bank in `references/<doc>.md` runs one question at a time; in standard and quick, its **Fast path** block says which questions are one-way doors and what goes on the sheet.
 
 **Subagents cannot talk to the user.** They run in isolation with no channel to ask anything. The interview therefore happens in the main conversation — you adopt the persona from `references/<doc>.md` and grill directly. Never dispatch an agent to "interview the user."
 
@@ -127,22 +137,23 @@ On a host without subagents, stages 1, 3 and 4 run inline instead of being dispa
 
 Stage 1 reads manifests, layout, migrations, CI, and pre-existing docs, and returns facts to pre-fill your questions. Skip it on a truly empty repo.
 
-**`ARCHITECTURE.md` and `RULES.md` add an advise step at the end of stage 1**, on empty repos too. Dispatch the persona in ADVISE mode with the approved upstream docs and the scan report. `solutions-architect` returns the infrastructure and approach this project should follow; `engineering-standards` returns the code organization, principles and workflow. Each recommendation comes with its cost and the trigger to move up a rung. Those recommendations are what you grill with: every question in stage 2 opens with the advised option, its cost, and the runner-up. The user decides; an advised option never reaches the draft unless the user approved it. For `ARCHITECTURE.md`, settle the binding constraint before dispatching: ADVISE without it returns only constraint candidates.
+**`ARCHITECTURE.md`, `FEATURES.md` and `RULES.md` add an advise step at the end of stage 1**, on empty repos too. `feature-mapper` returns the proof each invariant needs, including formal methods where the risk earns them (`references/verification.md` §3). Dispatch the persona in ADVISE mode with the approved upstream docs and the scan report. `solutions-architect` returns the infrastructure and approach this project should follow; `engineering-standards` returns the code organization, principles and workflow. Each recommendation comes with its cost and the trigger to move up a rung. Those recommendations are what you grill with: every question in stage 2 opens with the advised option, its cost, and the runner-up. The user decides; an advised option never reaches the draft unless the user approved it. For `ARCHITECTURE.md`, settle the binding constraint before dispatching: ADVISE without it returns only constraint candidates.
 
 Stage 3 writes the doc from **approved answers only**, with unknowns parked.
 
 Stage 4 is adversarial and independent — `references/critic.md`. A persona reviewing its own draft carries the blind spots that produced it. Fix what the critic finds, or park it, before the gate.
 
-Stage 5 is a hard stop. Do not begin the next doc until the user approves this one.
+Stage 5 is a hard stop for this doc: nothing downstream is drafted against it until the user approves it. The next doc's questions may run while it waits, because they depend only on decisions the user already approved. If the gate changes a decision, re-check the questions already asked downstream before continuing.
 
-### Two passes have an extra gate
+### Three passes have an extra gate
 
 - **`ARCHITECTURE.md`** — the **Architecture Presentation Gate** sits between stages 2 and 3. You present the stack, the repo tree and the system diagram, and the user approves the picture before a word of the doc is written. `references/architecture.md`.
+- **`FEATURES.md`** — the **surface map** is approved as a picture before any feature gets an ID, and every stateful feature's statechart is agreed on the diagram. `references/features.md`.
 - **`RULES.md`** — design principles are settled by the **worked-example loop**, not by a question. Every principle arrives with a concrete scenario from this codebase and is agreed on the example, not the abstraction. `references/rules.md`.
 
 ## Grilling Rules
 
-1. **One question at a time.** Never bundle. A question whose answer changes later questions must be answered first.
+1. **One question at a time, for one-way doors.** Never bundle them. A question whose answer changes later questions must be answered first. Decisions with a defensible default go on the doc's **decision sheet** instead (`references/pacing.md` §4): one table, every row with its cost and source, approved in one reply. The brief at the start is the one other multi-part message.
 2. **Always include a recommendation** with your reasoning. "What database do you want?" is lazy; "Postgres — you already run it in compose, and the relational shape here is obvious. Object here if you expect document-shaped data." is a question.
 3. **Explore the codebase instead of asking anything the code answers.** Reading `package.json` is faster than asking, and asking a question the repo already answers erodes trust in every other question.
 4. **Dependencies before dependents.** Resolve the decision that constrains others first. Do not ask about caching strategy before the storage model exists.
@@ -157,7 +168,7 @@ For every **consequential** decision — anything a future change would be expen
 
 1. **Name the realistic options with their actual cost.** Two or three, not an encyclopedia. Costs must be real, not symmetrical filler.
 2. **Recommend one, with the reason tied to this project's constraints**, not to general popularity.
-3. **Never let a choice be recorded blind.** If the user picks an option without acknowledging its main downside, state that downside once and ask them to confirm. Then record it as settled and move on.
+3. **Never let a choice be recorded blind.** If the user picks an option without acknowledging its main downside, state that downside once and ask them to confirm. Then record it as settled and move on. On a decision sheet, the downside is written on the row, so approving the row acknowledges it.
 
 ```
 > "Let's use SQLite."
@@ -205,14 +216,15 @@ cheap.
 
 ## Closing the Pass
 
-Not done when the last doc is approved. Four steps remain, in order:
+Not done when the last doc is approved. Five steps remain, in order:
 
 1. **Wire the agent file** — `references/wiring.md` §3, using the import or the inline block per `references/hosts.md`. An unwired `context/` is inert.
 2. **Draft `context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 scope checklist with acceptance criteria. Gate it with the user like any other doc. Always `v1`; there is no path that starts anywhere else. Full spec in `references/history-discipline.md`.
-3. **Create the rest of `context/PROGRESS/v1/`** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`, and add `.superpowers/` to `.gitignore`. A first draft is not a revision of anything, so there is nothing to log yet. Specs, plans and SDD ledgers from superpowers land in these folders from now on (`RULES.md` §2.1).
-4. **Propose project personas** — `references/project-agents.md`. From the approved docs, propose up to five project-specific agents (domain expert, stack reviewer, schema guardian, …), let the user pick, write them to `context/agents/`, render them for each host, and add the Project Agents table to the agent file. The user may decline; then skip it.
+3. **Create the rest of `context/PROGRESS/v1/`** — an empty `BOARD.md` for live work, and `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`, and add `.superpowers/` to `.gitignore`. A first draft is not a revision of anything, so there is nothing to log yet. Specs, plans and SDD ledgers from superpowers land in these folders from now on (`RULES.md` §2.1).
+4. **Install the checker** — copy `scripts/check-context.mjs` from this skill's folder to `context/check-context.mjs`, run `node context/check-context.mjs`, and fix what it reports before the summary. It checks the doc contract without a model, so every later session saves the tokens of re-reading the docs for mechanics (`references/verification.md` §5). Where Node is not available, skip the copy, run the same checks by reading, and say so.
+5. **Propose project personas** — `references/project-agents.md`. From the approved docs, propose up to five project-specific agents (domain expert, stack reviewer, schema guardian, …), let the user pick, write them to `context/agents/`, render them for each host, and add the Project Agents table to the agent file. The user may decline; then skip it.
 
-Then tell the user what happens next: changes inside v1 go through `aligning-context-docs`, and v1 closes only when they say so, through `versioning-context-docs`.
+Then tell the user what happens next: every non-trivial change opens with the `RULES.md` §2.4 alignment brief and ends with evidence; corrections become checks; changes inside v1 go through `aligning-context-docs`, and v1 closes only when they say so, through `versioning-context-docs`.
 
 ## Red Flags — STOP
 
@@ -225,13 +237,20 @@ Then tell the user what happens next: changes inside v1 go through `aligning-con
 | "They don't know, so I'll note it as an open question" | Docs carry no open questions. Convert it into a provisional decision or descope it. |
 | "I'll write TBD, it's honest" | It is a hole that reads as honesty. Downstream docs get written against it. |
 | "They clearly know this, tradeoffs would be condescending" | One sentence naming the cost. Always. |
-| "I'll ask these five things together to save time" | One question at a time. |
+| "I'll ask these five things together to save time" | One-way doors one at a time. Defaults go on the decision sheet, each row with its cost and source. |
+| "The binding constraint has an obvious default, it can go on the sheet" | It is a one-way door. Every doc's **Fast path** lists them; they are asked on their own. |
+| "Twenty rows on one sheet is fine" | At most 15. A long sheet gets skimmed, and a skimmed approval is a blind one. |
+| "They said 'ok', so the row they questioned is approved too" | An excepted or questioned row is grilled on its own before the sheet stands. |
+| "I'll wait for the draft before asking the next doc's questions" | Pipeline: the next doc depends on approved decisions, not prose. Draft in the background. |
 | "The stack is obvious for this kind of project" | Never record an unconfirmed library or service. |
 | "I'll dispatch an agent to interview them" | Subagents cannot talk to the user. |
 | "No subagents here, so I'll skip the review stage" | Run it inline, in its own turn. The review is the stage, not the agent. |
 | "There's an existing prd.md, I'll just rename it" | Reconcile and interrogate it. Inherited docs carry unexamined assumptions. |
 | "Five docs is the standard, write all five" | Adaptive set. A stub doc teaches nothing. |
-| "The docs are written, we're done" | Not done until the agent file is wired and `v1/CHECKLIST.md` is approved. |
+| "The docs are written, we're done" | Not done until the agent file is wired, `v1/CHECKLIST.md` is approved and `check-context.mjs` passes. |
+| "The feature map just repeats PRODUCT.md" | It gives every feature an ID, an entry point, a code home and a proof. That is what lets a user and an agent mean the same thing. |
+| "Every invariant gets TLA+, to be safe" | Formal kinds only on a risk class, with the tool confirmed. The cheapest kind that rules the failure out wins. |
+| "This rule is important, I'll write it in bold in RULES.md" | Ask whether a check can hold it first. Prose is the weakest rung. |
 | "I'll describe the architecture in the doc, that's clearer than a diagram" | Present the tree and the diagram first. The user corrects a picture; they nod at a paragraph. |
 | "They agreed to the principle, the example is busywork" | The example is what they agreed to. A principle with no accepted example does not enter `RULES.md`. |
 | "This project already shipped, so start at v2" | The first `PROGRESS` file is always `v1`. What shipped before was never tracked here. |
@@ -247,6 +266,7 @@ Load only what the current pass needs.
 | File | When |
 |---|---|
 | `references/hosts.md` | first, before anything else |
+| `references/pacing.md` | before the first question: pace, brief, one-way doors, decision sheets, background drafting, short gates |
 | `references/wiring.md` | second, and again at the end |
 | `references/doc-contract.md` | before drafting any doc |
 | `references/closing-questions.md` | any time the user cannot answer, and before every gate |
@@ -254,6 +274,8 @@ Load only what the current pass needs.
 | `references/architecture.md` | ARCHITECTURE.md pass |
 | `references/schema.md` | SCHEMA.md pass |
 | `references/design.md` | DESIGN.md pass |
+| `references/features.md` | FEATURES.md pass |
+| `references/verification.md` | FEATURES.md and RULES.md passes: the correction ladder, proof kinds, formal methods, the alignment brief, the checker |
 | `references/rules.md` | RULES.md pass |
 | `references/ecosystem.md` | mapping the 6-pillar startup/company skill ecosystem & video/media workflow into docs and `AGENTS.md` |
 | `references/critic.md` | stage 4 of every pass |

@@ -18,6 +18,20 @@ looked at `ARCHITECTURE.md`, and finding it twice wastes the user's attention.
 
 ---
 
+## First: run the checker
+
+If `context/check-context.mjs` exists and Node is available, run
+`node context/check-context.mjs --json` before reading anything. If the project
+has no copy, run this skill's `scripts/check-context.mjs --root <repo> --json`.
+It reports, with file and line, every header defect, hole, broken
+`Depends on`, version mismatch, duplicate or unknown feature ID, missing proof
+kind, missing evidence path and rules-block drift. Put its errors in the report as
+findings at the severity this file gives them, and **do not re-derive them by
+reading**. Spend the reading on what it cannot judge: whether the docs match the
+code.
+
+---
+
 ## First: the kit template
 
 Before any doc, check whether the project was bootstrapped by an older
@@ -140,6 +154,23 @@ check that they still agree with each other.
 
 ---
 
+## FEATURES.md
+
+| Read | Compare against |
+|---|---|
+| routes, screens, navigation, CLI command trees, public exports | §2 surface map and §3 index — every reachable feature has an ID, every ID is still reachable |
+| feature directories | each feature's **Code home** — does the path still exist and still own that feature? |
+| tests, property tests, e2e specs, lint rules, DB constraints, `verification/` specs | every invariant's **Checked by** — does the check still exist, and does it still test that invariant? |
+| CI workflows | the commands in §5 Proof Levels in Use — are they run? |
+| the current checklist's `Features:` lines | every feature in scope for this version appears in an item; every listed ID exists |
+
+**What drift looks like here:** a feature in the code with no ID (new scope that
+skipped the map, so agents and the user name it differently), an ID whose code
+home moved, or an invariant whose `Checked by` test was deleted. The last is the
+most damaging: the map still claims the invariant is proved.
+
+---
+
 ## RULES.md
 
 | Read | Compare against |
@@ -151,6 +182,8 @@ check that they still agree with each other.
 | `.gitignore`, tracked files | §8 secrets. **Report a tracked secret immediately and prominently, before anything else in the report.** |
 | the migration commands actually used | §9 |
 | the code at the seams §4's examples describe | do the worked examples still compile and still describe the real structure? |
+| lint configs, CI jobs, tests named in §11 | every Enforcement Map row — does the mechanism still exist and still hold that rule? |
+| recent changelog `Correction → check` entries | each correction is in §11 with its mechanism |
 | `RULES.md` §2 and `AGENTS.md` | **Kit template check** (`references/kit-upgrade.md`): §2.1 Skill Usage and §2.2 Output Style present verbatim; the eleven rules under §2.3 (with 4-layer UI craft, Beat-Sheet Video/Media Gate, Playwright `webapp-testing`, and 30-day changelog compaction); `AGENTS.md` carrying the current §2 between its markers and the `## Team Skill Ecosystem` routing table from `references/agent-file.md` |
 
 **Two checks unique to this doc:**
@@ -196,8 +229,9 @@ Report by severity, not by doc:
 **CRITICAL** — a doc asserts something the code contradicts; a tracked secret; a
 ticked criterion that has regressed; a delete behaviour mismatch.
 
-**MAJOR** — a library, service or entity in the code that no doc mentions; an
-enforcement path that has disappeared; an architecture artifact that no longer
+**MAJOR** — a library, service or entity in the code that no doc mentions; a
+reachable feature with no `FEATURES.md` ID; an invariant whose `Checked by` check
+has gone; an enforcement path that has disappeared; an architecture artifact that no longer
 matches disk; a worked example that no longer compiles.
 
 **MINOR** — stale wording; an unticked item that is met; numbering; a doc-set

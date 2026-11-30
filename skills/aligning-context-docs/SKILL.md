@@ -88,6 +88,19 @@ Read `v<N>/CHECKLIST.md` (scope, checklist, §4 provisional decisions) and `v<N>
 already logged). Then read every `context/*.md` header and note each doc's
 `Revision`.
 
+**Change check first.** Read `**Last aligned:**` from `v<N>/CHECKLIST.md` and
+compare it to `HEAD`. If they match and the working tree is clean, run the
+checker below; if it is also clean, say `no change since <commit>` and stop
+without reading anything else. Otherwise take `git diff --name-only
+<commit>..HEAD`, map the changed paths to the `FEATURES.md` code homes and the
+docs that govern them, and scan only those docs in Step 2. A full scan is for
+when there is no `Last aligned` yet, or the user asks for one.
+
+Then run the checker, if Node is available: `node context/check-context.mjs`
+(or this skill's `scripts/check-context.mjs --root <repo>` when the project has
+no copy). Its errors are findings you do not need to re-derive by reading;
+`references/drift-scan.md` says how to report them.
+
 State in one line where things stand before you diff anything:
 
 > Current version is v1, open since 2026-03-14. Four docs, revisions 3/2/1/1.
@@ -179,7 +192,7 @@ disagreeing.
 Walk the chain **downhill** from every doc you touched:
 
 ```
-PRODUCT -> ARCHITECTURE -> SCHEMA -> DESIGN -> RULES
+PRODUCT -> ARCHITECTURE -> SCHEMA -> DESIGN -> FEATURES -> RULES
 ```
 
 For each downstream doc, ask the specific question, not a general one:
@@ -189,7 +202,9 @@ For each downstream doc, ask the specific question, not a general one:
 | `PRODUCT.md` feature or field | does `ARCHITECTURE.md` cover any required infra (uploads, webhooks, queues, notifications)? does `SCHEMA.md` still have a home for every field? |
 | `ARCHITECTURE.md` store, ORM, migration tool, queues, webhooks or tenancy | does `SCHEMA.md` assume the old store/ORM or omit required outbox/webhook/tenancy tables? does `RULES.md` §9 name the old migration command? |
 | `ARCHITECTURE.md` repo layout, module boundaries, IaC or testing stack | does `RULES.md` §3 describe the old layout, §4 reference moved seams, or §7/§10 reference old test/ops commands? is the tree in §3.2 still the tree on disk? |
-| `SCHEMA.md` entity or column | does `PRODUCT.md` describe a field that no longer exists? |
+| `SCHEMA.md` entity or column | does `PRODUCT.md` describe a field that does not exist? does an `FEATURES.md` invariant rest on the changed constraint? |
+| `PRODUCT.md`, `DESIGN.md` surface or flow | does `FEATURES.md` still list every feature, entry point and statechart state? |
+| `FEATURES.md` proof kind or tool | do `RULES.md` §7 commands and §11 Enforcement Map still match? |
 | `RULES.md` §2 | **the agent file needs refreshing** — see step 7 |
 
 Each cascaded doc gets its own `Revision` bump. **One changelog entry covers the
@@ -208,12 +223,15 @@ Every tick is **proposed, never silent**, and every tick names what satisfies it
 >   AC "tapping again removes it, no duplicate can exist" — unique index in `src/db/schema.ts:41`, `test/entries.test.ts:28`
 >   Both met. Tick it?
 
+Write the evidence onto the item's `Evidence:` line, in backticks, so
+`check-context.mjs` can confirm it still exists on every later run.
+
 An acceptance criterion with no evidence is not met, however finished the feature
 looks. For web UI acceptance criteria, run live browser verification via `webapp-testing` (Playwright) so the evidence includes real UI behavior. If a criterion cannot be evidenced, say which one and why — that is
 usually the most useful finding in the whole pass, because it is the gap between
 "we built it" and "we can show it works".
 
-Update `Last updated` in `v<N>/CHECKLIST.md` when you tick anything.
+Update `Last updated` in `v<N>/CHECKLIST.md` when you tick anything. At the end of the pass, write `**Last aligned:** <HEAD short sha> (<date>)`, and remove `Done` rows from `v<N>/BOARD.md` once each has its changelog entry.
 
 ## Step 7 — Refresh the agent file
 
@@ -276,6 +294,8 @@ explicitly. Doing it quietly, item by item, is how a version stops ever ending.
 | "I changed RULES §2, the agent file will pick it up" | Only on hosts with import support. Everywhere else you refresh the marker block by hand. |
 | "The version looks finished, I'll close it" | Only the user closes a version, and only through `versioning-context-docs`. |
 | "One entry per doc I touched is tidier" | One entry per *change*, listing every affected doc. Split entries hide the blast radius. |
+| "I'll read the docs to check the headers" | Run `check-context.mjs`. It checks the mechanics with no tokens; read for meaning. |
+| "The user corrected this again; I'll add it to RULES.md" | Move it up the ladder first: an API or a check. Prose is the last rung (`references/verification.md` §1). |
 
 ## Reference Index
 
@@ -291,3 +311,4 @@ explicitly. Doing it quietly, item by item, is how a version stops ever ending.
 | `references/closing-questions.md` | any time a fix cannot be settled outright |
 | `references/ecosystem.md` | routing drift resolution, Playwright QA (`webapp-testing`), and team comms (`internal-comms`) |
 | `references/critic.md` | after a substantial rewrite, to check the result like a fresh draft |
+| `references/verification.md` | a correction to move onto the ladder, a proof to choose, or the checker's output to read |

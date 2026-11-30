@@ -1,6 +1,6 @@
 # context-docs-kit
 
-Four Agent Skills that build a project's `context/` foundation docs — product, architecture, schema, design, rules — by **interviewing you** rather than filling in a template, then keep them true as the code moves.
+Four Agent Skills that build a project's `context/` foundation docs — product, architecture, schema, design, a feature map, rules — by **interviewing you** rather than filling in a template, then keep them true as the code moves.
 
 Every project should start with these docs. The problem is that generated docs and decided docs look identical and behave nothing alike: a template is full of gaps nobody can see. A grilled doc has none — every question in it was closed before it was written. This kit exists to produce the second kind, and to stop the first kind quietly replacing it six weeks later.
 
@@ -89,7 +89,7 @@ npx skills add gbcstro/context-docs-kit -a gemini-cli     # or -a antigravity
 
 Every `RULES.md` the kit writes routes work to 12 companion skills (§2.1): `superpowers`, `ponytail`, `grill-me`, `impeccable`, `design-taste-frontend`, `frontend-design`, `brand-guidelines`, `webapp-testing`, `doc-coauthoring`, `internal-comms`, `skill-creator` and `caveman`.
 
-`npx skills add` and `npx skills update` **cannot install them**. The skills CLI copies skill folders only: it has no dependency resolution and runs no install hooks. So they arrive another way, and never without your say-so: they are third-party code, installed at their latest upstream version rather than pinned:
+`npx skills add` and `npx skills update` **cannot install them**. Eleven have a skill repo, listed in `package.json` `skills`. `impeccable` has none and installs through its own CLI (`npx impeccable install`); `caveman` is installed through its CLI (`@caveman-ai/cli`) and also has a skill repo. The test suite checks that list against the companion registry. The skills CLI copies skill folders only: it has no dependency resolution and runs no install hooks. So they arrive another way, and never without your say-so: they are third-party code, installed at their latest upstream version rather than pinned:
 
 | You installed with | Companions |
 |---|---|
@@ -134,6 +134,18 @@ Every `RULES.md` the kit writes routes work to 12 companion skills (§2.1): `sup
 | `--force` | replace files this tool did not install |
 | `--dry-run` | print what would happen, write nothing |
 
+| Command | Does |
+|---|---|
+| `install` | install the skills and persona agents, and offer missing companions |
+| `update` | update the kit, offer missing companions, run `npx skills update -y`, refresh the `@latest` CLIs |
+| `ecosystem list \| install \| update` | list, install or update the Startup & Company ecosystem (`--bundle` takes a preset: `full-team`, `startup`, `company`, `all`, `companions`, `product`, `growth`, `product-growth`, `engineering`, `design`, `video`; a category; or skill IDs). Defaults to every host (`--target all`) |
+| `uninstall` | remove exactly what the kit installed |
+| `list` | show what is installed where |
+| `compact-changelog` | roll changelog day files older than `--days` (30) into monthly files |
+| `check` | run the context checker against `--root <repo>` (`--json` for scripts); exits 1 on errors |
+
+A third-party install or update command that fails is reported, the rest of the run continues, and the run exits non-zero.
+
 `node bin/cli.mjs list` shows what is installed where. `node bin/cli.mjs uninstall` removes it — and only ever removes what it installed, tracked in a manifest at each install root, so a hand-written skill sitting in the same directory is never touched.
 
 `node bin/cli.mjs compact-changelog [--days 30]` compacts changelog entries older than 30 days into monthly rollups, keeping the active log clean.
@@ -167,7 +179,7 @@ In a project with no foundation docs:
 > set up the context docs for this project
 ```
 
-It scans, proposes a doc set for you to confirm, then starts on `PRODUCT.md`. You can stop after any doc and pick up later — the headers record where things stand.
+It asks how deep to go (**standard** by default, **quick** for a prototype, **deep** for high-stakes work), asks for one brief about the project, scans, proposes a doc set, then starts on `PRODUCT.md`. Only one-way doors (the product, the binding constraint, the data store, money, the design direction) are asked one at a time. Everything with a sensible default arrives as one **decision sheet** per doc: every row has its recommendation, its cost and where it came from, and you approve it with "ok" or "ok except 4, 9". Drafts and reviews run in the background while the next doc's questions continue, and each gate is a short summary. A full set takes roughly 45–90 minutes in standard and 20–40 in quick, instead of two to three hours. You can stop after any doc and pick up later — the headers record where things stand.
 
 Later, when things have moved:
 
@@ -175,6 +187,16 @@ Later, when things have moved:
 > the docs don't match the code any more
 > I want to change the storage decision
 > v1 is done, let's start v2
+```
+
+Day to day, the agent opens each non-trivial change with an alignment brief and closes it with evidence:
+
+```
+Touches:      F-CHK-01 Daily check-in
+Governed by:  PRODUCT.md §4.3, SCHEMA.md §3.2
+Done when:    INV-CHK-1 one entry per habit per day (property); AC "tap again removes it" (runtime)
+Out:          reminders (F-NTF-01) untouched
+Assumptions:  none
 ```
 
 ## The four skills
@@ -190,7 +212,7 @@ Each has one job and one trigger, so your assistant picks the right one without 
 
 ## What it actually does
 
-One question at a time. A recommendation with every question. The realistic options and their costs for every consequential decision — and if you pick one without acknowledging its main downside, it says the downside once and asks you to confirm before recording it as settled.
+One question at a time for the decisions that are expensive to reverse; one decision sheet per doc for the rest. A recommendation with every question. The realistic options and their costs for every consequential decision — and if you pick one without acknowledging its main downside, it says the downside once and asks you to confirm before recording it as settled.
 
 When you don't know something, it doesn't invent a plausible answer — and it doesn't leave a `TBD` either. **Both are holes; the second just looks honest.** An invented `$4.99/mo` reads as decided and three docs downstream inherit it. A "pricing TBD" is worse in a different way: `SCHEMA.md` still has to decide whether a price is a column, so it guesses, and nobody notices.
 
@@ -206,13 +228,33 @@ Two passes go further than a question:
 
 **Principles are agreed on examples, not names.** Everyone says yes to "single responsibility" and nobody means the same thing. So `RULES.md` §4 runs a loop: a principle tied to a named seam in *your* codebase, then a worked example — a before/after in your real language and paths, showing the actual consequence — and you accept, adjust or reject **the example**. Adjust and it re-renders with your correction. Three rounds without agreement and the principle simply isn't written down; that absence is the decision. A principle with no accepted example never enters the doc.
 
+## Staying aligned: feature map, verification, token savings
+
+Agents now write changes faster than anyone can read them, so the kit keeps you and every agent aligned through what the repo checks, not what someone remembers to say. Adapted from Lauren Tan's *All Code Is Slop (Except Mine)* (AI Engineer CODE 2026), fix the codebase and its checks before you automate more of the work, and from field reports on running agent teams: a board instead of a chat, a gate priced by undo, and a bill that is wake-ups times re-reads.
+
+| Problem | Mechanism | Where |
+|---|---|---|
+| You and the agent mean different things by "the thing in the sidebar" | **Feature map.** Every feature gets a stable ID (`F-NAV-02`), its entry point, code home, invariants and proof. Requests, briefs, plans, checklist items and logs all use the ID | `context/FEATURES.md` |
+| The agent fills a gap with a guess | **Alignment brief.** Before non-trivial work: features touched, governing doc sections, what it will prove, what it leaves alone, assumptions as yes/no questions. It waits for your yes | `RULES.md` §2.4 |
+| "Done" means different things to each of you | **Proof, not claims.** Done means the evidence the brief promised exists. It goes on the changelog's **Evidence** line and the checklist's `Evidence:` line | §2.4, `CHECKLIST.md` |
+| The same correction, every session | **Corrections become checks.** Each fix goes on the highest rung that can hold it: codebase → static check → runtime/formal verification → prose → human review. Each rule's rung is recorded | `RULES.md` §11 Enforcement Map |
+| Invariants that tests can't fully cover | **Proof kinds**, including formal methods: `static`, `test`, `runtime`, `property`, `model` (TLA+, Quint, Alloy, P), `proof` (Lean, Dafny, …), `review`. Formal kinds are offered only for concurrency, money, auth, data-loss or core-algorithm risk, with their limits stated | `FEATURES.md`, `references/verification.md` |
+| Work lost when a session ends; ten chat windows to read | **The board.** Live tasks with owner and one of five statuses in `v<N>/BOARD.md`; unfinished work leaves a handoff (objective, artifacts, decisions, next gate), never a transcript | `BOARD.md`, §2.4 |
+| A 3 a.m. mistake you cannot take back | **Gate on the cost of undo.** Reversible steps finish without asking; the run stops at the first irreversible one (push, merge, deploy, migrate, delete, spend, permissions) and reports `COMPLETED / SENT / WAITING`. Each area has an autonomy rung: `investigate`, `draft`, `autopilot` | §2.4, `RULES.md` §11.2 |
+| A builder grading its own work | **A `checker` project persona.** It passes a `Ready for Review` task only with its evidence, and reports `FAILED / SAW / FIX` | `context/agents/checker.md` |
+| Tokens spent on search and mechanics | **Code homes** per feature, briefs that name doc sections, and `node context/check-context.mjs`: one run with no model checks headers, holes, links, feature IDs, proof kinds, evidence paths, the board and the rules block | `context/check-context.mjs` |
+| 75–88% of tokens spent re-reading old conversation | **One job per session**, a handoff and a fresh session when the job changes; a `Last aligned` commit so a drift pass with nothing to do stops at `no change`; scripts for anything that gives the same answer every time | `references/verification.md` §6 |
+
+Run the checker against any project from a clone of the kit: `node bin/cli.mjs check --root <repo>`.
+
 ## Versions, and why the docs stay readable
 
 The set is versioned as a product, not as files:
 
 ```
 context/
-  PRODUCT.md  ARCHITECTURE.md  SCHEMA.md  DESIGN.md  RULES.md
+  PRODUCT.md  ARCHITECTURE.md  SCHEMA.md  DESIGN.md  FEATURES.md  RULES.md
+  check-context.mjs     zero-dependency doc-contract checker
   PROGRESS/
     v1/
       CHECKLIST.md      v1's scope, checklist, acceptance criteria,
@@ -249,9 +291,9 @@ Agent-file wiring is the step most often skipped, and the one that decides wheth
 
 ## The doc set is adaptive
 
-`PRODUCT.md`, `ARCHITECTURE.md` and `RULES.md` always. `SCHEMA.md` only if something is persisted. `DESIGN.md` only if there's a user interface. Extra docs (`PROTOCOL.md`, `SECURITY.md`, `ML.md`) when the project warrants them.
+`PRODUCT.md`, `ARCHITECTURE.md`, `FEATURES.md` and `RULES.md` always. `SCHEMA.md` only if something is persisted. `DESIGN.md` only if there's a user interface. Extra docs (`PROTOCOL.md`, `SECURITY.md`, `ML.md`) when the project warrants them.
 
-A CLI tool with no persistence gets three docs, not five with two stubs — a stub doc is worse than a missing one, because it implies the concern was considered.
+A CLI tool with no persistence gets four docs, not six with two stubs — a stub doc is worse than a missing one, because it implies the concern was considered.
 
 ## Personas
 
@@ -263,7 +305,8 @@ Each doc has a lens and its own list of things it won't let slide:
 | `solutions-architect` | `ARCHITECTURE.md` | A stack proposed before the binding constraint is known; unconfirmed libraries or cloud/IaC services; unstated API contracts, DB pooling/migrations, cache invalidation, worker retries/DLQ, file upload flows, webhook verification, auth/tenant isolation, or response-time/scaling targets; a system described only in prose |
 | `data-modeler` | `SCHEMA.md` | Entities invented rather than derived from the product's field lists; unstated delete behaviour |
 | `product-designer` | `DESIGN.md` | Raw hex instead of semantic tokens; unverified color contrast; incomplete type scale; components without all interactive states; overlays without contracts; animations without durations and reduced-motion posture |
-| `engineering-standards` | `RULES.md` | Omitting the AI-assistant rules section; rules with no enforcement path; a principle with no worked example |
+| `feature-mapper` | `FEATURES.md` | A feature with no way in; a feature or invariant with no proof; `review` where a check would do; formal methods with no risk to justify them |
+| `engineering-standards` | `RULES.md` | Omitting the AI-assistant rules section; rules with no enforcement path; a rule held in prose that a check could hold; a principle with no worked example |
 | `context-doc-critic` | all | Reviews every draft before it reaches you — independently, because an author can't see its own blind spots |
 
 On Claude Code and Codex these run as named subagents (Markdown agents on Claude Code, TOML custom agents on Codex). Where the named agents are not installed, a general-purpose subagent is briefed from the persona file the skill ships with; where there are no subagents at all, the same personas run inline in the main conversation — the sequence doesn't change, and the review still happens in its own turn, because a writer checking a sentence as it writes it finds nothing.
@@ -308,7 +351,7 @@ node bin/cli.mjs update
 
 ### Creating Videos & Media for Social Media or Websites
 
-When you ask your assistant to create a launch video, social media reel, or website hero demo, `RULES.md` §2 Rule 6 and `AGENTS.md` automatically run a 4-step pipeline:
+When you ask your assistant to create a launch video, social media reel, or website hero demo, `RULES.md` §2.3 rule 6 and the `AGENTS.md` routing table tell the assistant to follow a 4-step pipeline (the kit installs the skills; the assistant runs them):
 1. **Harvest `context/` Truth:** Reads `PRODUCT.md` (brand voice, incumbent pain, differentiation, CRO hook), `DESIGN.md` (exact semantic color tokens, fonts, radii, motion curves), and `vN/changelog/` / `vN/CHECKLIST.md` (via `brag`).
 2. **Beat-Sheet Gate (`writing-beats`):** Presents a 30–60s narrative Beat Sheet (*Hook -> Mechanism -> Live Proof -> CTA*) in chat for your approval before rendering.
 3. **Render by Target Channel:** Uses `remotion-best-practices` + `design-taste-frontend` + `frontend-design` for programmatic React/UI videos (website embeds or `16:9` / `9:16` social reels), or `hyperframes` for HeyGen AI presenter/storyboard videos.
@@ -317,22 +360,22 @@ When you ask your assistant to create a launch video, social media reel, or webs
 ## Layout
 
 ```
-bin/cli.mjs                    install / uninstall / list
-src/                           targets, installer, manifest, shared-reference sync
+bin/cli.mjs                    install / update / ecosystem / uninstall / list / compact-changelog / check
+src/                           targets, installer, manifest, shared-reference sync, check-context.mjs
 shared/references/             canonical copies of everything more than one skill needs
 skills/
   bootstrapping-context-docs/  process, gates, grilling, architecture gate, worked-example loop
   aligning-context-docs/       three-way drift scan, in-version change protocol, cascade
   versioning-context-docs/     close a version, account for every item, open the next
   upgrading-context-docs/      what's new in the kit, migrate a project onto it
-agents/                        five doc personas + the critic (source; rendered to TOML for Codex)
+agents/                        six doc personas + the critic (source; rendered to TOML for Codex)
 .claude-plugin/                Claude Code plugin + marketplace manifests (Codex reads the marketplace too)
 .codex-plugin/                 Codex plugin manifest
 ```
 
 Reference files are loaded per pass, not up front — the `DESIGN.md` questions have no business being in context while you're still deciding what the product is.
 
-Shared references live once in `shared/references/`, and personas once in `agents/`. `npm run sync` copies both into each skill (`references/`, `agents/`); `npm test` fails if a copy has drifted.
+Shared references live once in `shared/references/`, personas once in `agents/`, and the project checker once in `src/check-context.mjs`. `npm run sync` copies them into each skill (`references/`, `agents/`, `scripts/`); `npm test` fails if a copy has drifted.
 
 ## Development
 

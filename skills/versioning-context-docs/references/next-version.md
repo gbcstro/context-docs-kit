@@ -10,6 +10,12 @@ day it opens, and once one version fails to close, none of them mean anything.
 
 ---
 
+## Pace
+
+The same pace as bootstrap (`references/pacing.md`): ask what this version is for and what forces its timing one at a time, then send the scope items as one decision sheet (item, acceptance criteria, features, source), at most 15 rows each. Anything the user questions is grilled on its own.
+
+---
+
 ## Start from the carried items
 
 They are already scope, and they are the only part of the next version that is

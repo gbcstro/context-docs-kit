@@ -41,6 +41,20 @@ State the answer per derived value, in the doc.
 
 ## Question Bank
 
+### Fast path (standard and quick)
+
+`references/pacing.md`. In **deep**, skip this block and run the bank below entity by entity.
+
+**One-way doors, one at a time:**
+1. The entity list, derived from the `PRODUCT.md` field contracts and approved as one table (question 1)
+2. Delete posture: hard delete, soft delete, or retained history, wherever an entity is owned by a user
+
+Tenancy is already settled by `PRODUCT.md`; restate it in one line.
+
+**On the sheet:** per-entity columns as one table each (all in one message), identity strategy, relationships and `onDelete`, derived versus stored values, indexes, lockstep schemas.
+
+### Full bank (deep, and anything the fast path sends back to a question)
+
 Work entity by entity rather than question by question — it's more natural and keeps the derivation visible.
 
 ### 1. Confirm the entity list first

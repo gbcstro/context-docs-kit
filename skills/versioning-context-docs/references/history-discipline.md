@@ -10,11 +10,14 @@ context/
   ARCHITECTURE.md
   SCHEMA.md
   DESIGN.md
+  FEATURES.md             feature map: IDs, entry points, code homes, invariants, proof
   RULES.md
+  check-context.mjs       deterministic doc-contract checker (references/verification.md §5)
   agents/                 project personas (references/project-agents.md); rendered to host agent folders
   PROGRESS/
     v1/
       CHECKLIST.md        v1 scope + checklist + acceptance criteria
+      BOARD.md            live work only: one row per task in flight, with handoffs
       changelog/          one file per day: task completions, session logs, why anything changed
         2026-03-14.md
         2026-02.md        monthly rollup of day files older than 30 days
@@ -59,6 +62,7 @@ work lands. It is frozen only when the user closes the version.
 **Status:** open
 **Opened:** 2026-03-14
 **Last updated:** 2026-03-14
+**Last aligned:** a1b2c3d (2026-03-14)
 
 ## 1. Doc set at v1
 
@@ -67,20 +71,25 @@ work lands. It is frozen only when the user closes the version.
 | PRODUCT.md | 1 | Habit tracker for solo users; streaks and a daily view; free, no accounts |
 | ARCHITECTURE.md | 1 | Expo + SQLite, local-first, no backend in v1 |
 | SCHEMA.md | 1 | Four entities: habit, entry, streak_cache, setting |
+| FEATURES.md | 1 | 7 features in 3 areas; 4 invariants, 2 proved by property tests |
 | RULES.md | 1 | Functional core / imperative shell; unit tests on the core only |
 
 ## 2. v1 scope checklist
 
-- [ ] **Habit CRUD**
-  - AC: a habit can be created with a name and a target frequency
-  - AC: editing a habit does not alter its historical entries
-  - AC: archiving hides it from the today view and keeps its history
+- [x] **Habit CRUD**
+  - Features: F-HAB-01, F-HAB-02
+  - AC: a habit can be created with a name and a target frequency (test)
+  - AC: editing a habit does not alter its historical entries — INV-HAB-1 (property)
+  - AC: archiving hides it from the today view and keeps its history (runtime)
   - Source: PRODUCT.md §4.1, SCHEMA.md §3.1
+  - Evidence: `test/habits.test.ts`, `test/habits.property.test.ts`, `e2e/archive.spec.ts`
 - [ ] **Daily check-in**
-  - AC: tapping a habit on the today view records an entry dated today
-  - AC: tapping again the same day removes it, and no duplicate entry can exist
+  - Features: F-CHK-01
+  - AC: tapping a habit on the today view records an entry dated today (runtime)
+  - AC: tapping again the same day removes it, and no duplicate entry can exist — INV-CHK-1 (static + property)
   - Source: PRODUCT.md §4.2, SCHEMA.md §3.2
 - [ ] **Streak display**
+  - Features: F-STK-01
   - AC: the streak shown equals consecutive days meeting the target, computed from entries
   - AC: a missed day resets it to zero on the next render, with no manual reset
   - Source: PRODUCT.md §4.3, ARCHITECTURE.md §5
@@ -114,10 +123,56 @@ on its own.
 - **Derived from the docs, never invented.** Every checklist item traces to a section of an approved doc, and that pointer is written down. An item with no source is a feature nobody agreed to.
 - **Acceptance criteria are observable.** "Auth works" is not a criterion. "A user can register, verify by email, sign in, and the session survives an app restart" is four. Write what you would check, not what you would hope.
 - **High-level, not a task list.** Items are shippable slices — the thing a user can do when it is done. Ten to twenty for a normal v1. If you are writing "add a column to the habits table", you have dropped an altitude too far.
-- **A box is ticked with evidence** — the file, test, or route that satisfies the criterion — and only ever by proposing the tick to the user first.
+- **Every item names its features.** A `Features:` line lists the `FEATURES.md` IDs it delivers, so scope, the map and the code stay joined.
+- **Every criterion names its proof.** The proof kind in brackets, or the invariant ID it rests on (`references/verification.md` §2).
+- **A box is ticked with evidence** — an `Evidence:` line naming the file, test, or route that satisfies the criterion, in backticks so `check-context.mjs` can confirm it exists — and only ever by proposing the tick to the user first.
 - **§4 is the only place unsettled things live.** The docs themselves carry no open questions — every one is closed before its doc is approved, per `references/closing-questions.md`.
 - **Only the user closes a version.** However complete it looks, the skill states the status and waits.
 - **Never start at anything but v1.** On a first bootstrap, the file is `v1/CHECKLIST.md`, even if the project has shipped before. What shipped before was not tracked here.
+
+---
+
+### `**Last aligned:**`
+
+The commit the docs were last confirmed to match, written by
+`aligning-context-docs` at the end of every pass. The next pass reads it first and
+diffs only what changed since (`references/verification.md` §6); if nothing in the
+repo moved, it says `no change` and stops.
+
+---
+
+## `vN/BOARD.md` — live work, so it survives the session
+
+The version's in-flight tasks, one row each. `CHECKLIST.md` says what the version
+owes; `BOARD.md` says what is being worked on right now and by whom. A new session
+reads it instead of anyone's transcript.
+
+```markdown
+# <Project> — v1 board
+
+| Task | Features | Owner | Status | Note |
+|---|---|---|---|---|
+| Fix login redirect loop | F-AUTH-03 | claude (session) | Ready for Review | PR #483 |
+| Annual-plan refund rule | F-BILL-02 | user | Blocked | needs the refund policy decision |
+
+#### Handoff: Fix login redirect loop
+- **From → to:** claude (session 2026-04-02) → next session
+- **Objective:** F-AUTH-03 redirects once after sign-in, never loops
+- **Artifacts:** branch `fix/auth-redirect`, `src/auth/callback.ts`
+- **Decisions:** keep the `returnTo` cookie; validate it against an allowlist
+- **Needs decision:** none
+- **Next gate:** user merges PR #483
+```
+
+Rules:
+
+- **Five statuses:** `Todo`, `Working`, `Blocked`, `Ready for Review`, `Done`. `Blocked` always carries the reason in **Note**.
+- **Live work only.** When a task is `Done` with its evidence, its row and handoff are removed and it becomes the changelog entry. The board stays short enough to read on every session start.
+- **A handoff, never a transcript.** Unfinished work that passes between sessions or agents gets a handoff block under its row. It carries the state of the job, not the history of the chat.
+- **One owner per row.** A person, a session or a named agent. A task nobody owns is `Todo`.
+
+`check-context.mjs` checks the statuses, the reasons on `Blocked` rows, and that
+every feature ID on the board exists.
 
 ---
 
@@ -135,6 +190,7 @@ closes, the folder is frozen and never written to again — vN+1 gets its own.
 **Completed:** ...
 **Why / Context:** ...
 **Affects:** ...
+**Evidence:** ...
 ```
 
 The date lives in the file name and the `#` title, so entry headings carry only
@@ -164,13 +220,27 @@ Used whenever an architectural, product, schema, design, or rule decision change
 Used whenever a coding task, feature, bug fix, refactor, or substantive conversation session concludes:
 
 ```markdown
-## Task: Stripe webhook signature verification
+## Task: Stripe webhook signature verification (F-BILL-03)
 **Completed:** Implemented Stripe webhook endpoint with signature checking, raw body parsing, and event routing.
 **Why / Context:** Payment events were failing signature verification in staging environments.
 **Affects:** `src/api/webhooks/stripe.ts`, `test/webhooks.test.ts`, v1/CHECKLIST.md checklist item "Billing".
+**Evidence:** `pnpm test webhooks` 14/14 passed; INV-BILL-2 (an event is applied at most once) property test, 1,000 runs, no counterexample.
 ```
 
-Every entry carries all parts. **Affects** is the one that gets skipped and
+#### Type 3: Correction → Check Entry
+
+Used when a user correction, or a repeated mistake, is moved onto the correction ladder (`references/verification.md` §1):
+
+```markdown
+## Correction → check: renderer imported main-process code
+**Mistake:** agents imported `src/main/db.ts` into renderer components, freezing the UI.
+**Now held by:** `no-restricted-imports` in `eslint.config.js` (rung 2: static); message points to RULES.md §3. 6 old imports moved to `src/shared/`.
+**Affects:** RULES.md §3 and §11 (rev 4), `eslint.config.js`, `src/renderer/**`.
+**Evidence:** `pnpm lint` clean; a deliberate violation fails with the fix-it message.
+```
+
+Every entry carries all parts. **Evidence** says what proves the work, and a
+task entry without it is not finished. **Affects** is the one that gets skipped and
 the one that makes the file useful: it is how a later reader finds the blast
 radius of a decision or task without re-deriving it.
 
@@ -260,10 +330,10 @@ sentence is about a *decision*, it is banned; if it is about *behaviour*, it is 
 
 | Skill | Writes |
 |---|---|
-| `bootstrapping-context-docs` | `v1/CHECKLIST.md` at the end of the pass; creates the empty `v1/changelog/`, `specs/`, `plans/` and `sdd/` folders (each with a `.gitkeep`) |
-| `aligning-context-docs` | changelog entries, task logs, doc revisions, and 30-day compaction; proposes checklist ticks |
+| `bootstrapping-context-docs` | `v1/CHECKLIST.md` and an empty `v1/BOARD.md` at the end of the pass; creates the empty `v1/changelog/`, `specs/`, `plans/` and `sdd/` folders (each with a `.gitkeep`); copies `context/check-context.mjs` |
+| `aligning-context-docs` | changelog entries, task logs, doc revisions, and 30-day compaction; proposes checklist ticks; writes `Last aligned`; clears `Done` rows from the board |
 | `versioning-context-docs` | runs 30-day compaction on `vN/changelog/` before freeze; opens `v(N+1)/CHECKLIST.md` and the empty `v(N+1)/changelog/`, `specs/`, `plans/`, `sdd/` |
-| AI Assistant / Contributor | always logs to today's changelog file when a task or conversation is done, compacting day files older than 30 days; writes specs, plans and SDD ledgers into `v<current>/` |
+| AI Assistant / Contributor | opens non-trivial work with the `RULES.md` §2.4 alignment brief; keeps its task's `BOARD.md` row current and writes a handoff when work is left unfinished; always logs to today's changelog file when a task or conversation is done, compacting day files older than 30 days; writes specs, plans and SDD ledgers into `v<current>/` |
 
 A first draft is not a revision of anything, so **initial bootstrap logs no changes**
 — `v1/changelog/` starts empty and gets its first day file when the first task or change lands.

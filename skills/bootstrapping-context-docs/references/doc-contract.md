@@ -3,7 +3,7 @@
 <!-- context-docs-kit:shared — canonical copy lives in shared/references/. Edit there, then `npm run sync`. -->
 
 Every doc in `context/` carries the same header and the same closing sections.
-No exceptions, in any of the three skills.
+No exceptions, in any of the four skills.
 
 ```markdown
 # <Project> — <Doc Title>

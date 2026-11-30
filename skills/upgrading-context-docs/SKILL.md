@@ -79,8 +79,9 @@ Apply in this order, because each step assumes the one before:
 2. **`RULES.md` §2 template** — `references/kit-upgrade.md` §3–§4. The project's own rules move under §2.3 unchanged.
 3. **Agent file** — refresh the `context-docs-kit:rules` block (`references/agent-file.md`). Merge; never overwrite other sections.
 4. **Companions** — `references/dependencies.md`.
-5. **Optional items** (project personas) — only those the user picked.
-6. **Stamp** — `references/kit-upgrade.md` §6. Last, so a half-finished upgrade is never stamped as done.
+5. **Feature map, Enforcement Map, checker** — `references/kit-upgrade.md` §7. `FEATURES.md` is a new doc, so it is grilled through `bootstrapping-context-docs` (which resumes at the first missing doc), never generated here.
+6. **Optional items** (project personas) — only those the user picked.
+7. **Stamp** — `references/kit-upgrade.md` §6. Last, so a half-finished upgrade is never stamped as done.
 
 Then **one changelog entry** in today's `context/PROGRESS/v<current>/changelog/YYYY-MM-DD.md`:
 
@@ -126,3 +127,4 @@ project is not fully current.
 | `references/history-discipline.md` | the changelog entry and Revision bumps |
 | `references/ecosystem.md` | the agent file's Team Skill Ecosystem section, and each companion's source |
 | `references/closing-questions.md` | when the user cannot decide on a step; close it, never leave a `TBD` |
+| `references/verification.md` | step 3, the 2.3.0 items: §2.4, the Enforcement Map rungs, the checker |

@@ -8,6 +8,7 @@ import { parseTargets, TARGET_NAMES, TARGETS, DEFAULT_TARGET } from '../src/targ
 import { planInstall, applyInstall, planUninstall, applyUninstall, inspect, packageVersion } from '../src/install.mjs';
 import fs from 'node:fs';
 import { compactChangelogFile, compactChangelogDir, findCurrentChangelog } from '../src/compact-changelog.mjs';
+import { checkContext, formatReport } from '../src/check-context.mjs';
 import {
   ECOSYSTEM_CATEGORIES,
   ECOSYSTEM_ITEMS,
@@ -35,6 +36,7 @@ Usage
   node bin/cli.mjs uninstall         [options]
   node bin/cli.mjs list
   node bin/cli.mjs compact-changelog [options]
+  node bin/cli.mjs check             [--root <repo>] [--json]
 
 Options
   --target <list>   ${TARGET_NAMES.join(', ')}, or all      (default: ${DEFAULT_TARGET})
@@ -53,6 +55,8 @@ Options
   --force           replace files this tool did not install
   --days <number>   cutoff age in days for compact-changelog (default: 30)
   --file <path>     changelog file or v<N>/changelog/ folder for compact-changelog
+  --root <path>     project to check (default: current directory)
+  --json            machine-readable output for check
   --dry-run         print what would happen, write nothing
   -h, --help        this text
   -v, --version     print the version
@@ -68,6 +72,7 @@ Examples
   node bin/cli.mjs ecosystem install --bundle full-team
   node bin/cli.mjs ecosystem update
   node bin/cli.mjs compact-changelog --days 30
+  node bin/cli.mjs check --root ../my-app
 `.trimStart();
 
 const ACTION_LABEL = {
@@ -81,6 +86,17 @@ const ACTION_LABEL = {
   remove: 'removed',
   missing: 'already gone',
 };
+
+/** Run third-party install/update commands; a failure is reported and makes the run exit non-zero. */
+function runExternal(commands, opts) {
+  const results = executeEcosystemCommands(commands, opts);
+  const failed = results.filter((r) => r.status === 'failed');
+  if (failed.length) {
+    process.exitCode = 1;
+    console.error(`\n${failed.length} command(s) failed; see the warnings above. The rest of the run completed.`);
+  }
+  return results;
+}
 
 function fail(message) {
   console.error(`context-docs-kit: ${message}`);
@@ -160,7 +176,7 @@ function runEcosystemInstallStep(targets, values) {
 
   console.log(`\nEcosystem bundle (${selection} — ${items.length} integration(s)):`);
   const commands = buildEcosystemInstallCommands(items, { targets, project, nonInteractive: true });
-  executeEcosystemCommands(commands, { dryRun });
+  runExternal(commands, { dryRun });
   console.log('');
 }
 
@@ -225,7 +241,7 @@ async function runCompanionStep(targets, values) {
 
   // Project installs must run in the repo (skills add writes to ./.agents/skills);
   // global ones run from home, away from whatever the current directory holds.
-  executeEcosystemCommands(commands, { cwd: project ? process.cwd() : os.homedir() });
+  runExternal(commands, { cwd: project ? process.cwd() : os.homedir() });
   console.log('');
 }
 
@@ -348,7 +364,7 @@ function cmdEcosystem(positionals, values) {
     const project = Boolean(values.project);
     console.log(`\nUpdating external ecosystem skills & CLI tools (${project ? 'project' : 'global'} scope):`);
     const commands = buildEcosystemUpdateCommands({ project, includeCustomCli: true });
-    executeEcosystemCommands(commands, { dryRun });
+    runExternal(commands, { dryRun });
     if (dryRun) {
       console.log('\nDry run - nothing was executed.');
     } else {
@@ -414,7 +430,7 @@ async function cmdUpdate(values) {
     bothScopes: !values.project && installedRows.some((r) => r.scope === 'project'),
     includeCustomCli: true,
   });
-  executeEcosystemCommands(commands, { dryRun });
+  runExternal(commands, { dryRun });
 
   if (dryRun) {
     console.log('\nDry run - nothing was written.');
@@ -453,6 +469,13 @@ function cmdCompactChangelog(values) {
   }
 }
 
+function cmdCheck(values) {
+  const root = path.resolve(values.root || process.cwd());
+  const result = checkContext(root);
+  console.log(values.json ? JSON.stringify(result, null, 2) : formatReport(result));
+  if (!result.ok) process.exitCode = 1;
+}
+
 async function main() {
   let parsed;
   try {
@@ -470,6 +493,8 @@ async function main() {
         force: { type: 'boolean' },
         days: { type: 'string' },
         file: { type: 'string' },
+        root: { type: 'string' },
+        json: { type: 'boolean' },
         'dry-run': { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
@@ -507,6 +532,8 @@ async function main() {
       case 'compact-changelog':
       case 'compact':
         return cmdCompactChangelog(values);
+      case 'check':
+        return cmdCheck(values);
       default:
         return fail(`unknown command: ${command}\n${USAGE}`);
     }
