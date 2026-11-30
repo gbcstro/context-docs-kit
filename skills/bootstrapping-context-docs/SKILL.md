@@ -26,11 +26,12 @@ A generated template and a grilled doc look similar and behave nothing alike. Th
 
 ## Before the First Question
 
-Three files, in this order:
+Four files, in this order:
 
 1. **`references/hosts.md`** — which host you are on, whether you have persona subagents, and whether the agent file supports `@file` imports. Two of the three answers change what you write into the user's repo, so resolve them now, not at the wiring step.
 2. **`references/dependencies.md`** — the companion-skill preflight. `npx skills add` cannot install the skills `RULES.md` §2.1 routes to, so check for them now and install any that are missing into the project's `.agents/skills/` (symlinked to each host). Check again before the closing summary.
 3. **`references/wiring.md`** — where you enter: greenfield, brownfield, or resume.
+4. **`references/pacing.md`** — ask the pace once (**standard** recommended, **quick**, or **deep**), then take one brief from the user that pre-answers most of the set. The pace decides which questions are asked one at a time and which go on a decision sheet, and it is why a full set takes under an hour instead of three.
 
 ## The Doc Contract
 
@@ -56,6 +57,7 @@ Three things it is worth carrying in your head for the whole pass:
 ```dot
 digraph bootstrap {
     "Resolve host\n(references/hosts.md)" [shape=box];
+    "Pick pace, take one brief\n(references/pacing.md)" [shape=box];
     "context/ docs exist?" [shape=diamond];
     "Resume at first missing doc" [shape=box];
     "Repo has existing code or docs?" [shape=diamond];
@@ -72,7 +74,8 @@ digraph bootstrap {
     "Propose project personas" [shape=box];
     "Done" [shape=doublecircle];
 
-    "Resolve host\n(references/hosts.md)" -> "context/ docs exist?";
+    "Resolve host\n(references/hosts.md)" -> "Pick pace, take one brief\n(references/pacing.md)";
+    "Pick pace, take one brief\n(references/pacing.md)" -> "context/ docs exist?";
     "context/ docs exist?" -> "Resume at first missing doc" [label="yes, partial"];
     "context/ docs exist?" -> "Repo has existing code or docs?" [label="no"];
     "Repo has existing code or docs?" -> "Scan and reconcile\n(pre-fill decisions)" [label="yes"];
@@ -120,11 +123,13 @@ Five stages. **Only stages 2 and 5 involve the user.**
 
 | # | Stage | Who | Interactive |
 |---|---|---|---|
-| 1 | Scan | the doc's persona | no |
-| 2 | **Grill** | you, in the main conversation, wearing the persona | **yes** |
-| 3 | Draft | the doc's persona | no |
-| 4 | Review | the critic | no |
-| 5 | **Gate** | the user | **yes** |
+| 1 | Scan (and Advise) | the doc's persona, in the background | no |
+| 2 | **Grill** — one-way doors one at a time, then one decision sheet | you, in the main conversation, wearing the persona | **yes** |
+| 3 | Draft | the doc's persona, in the background | no |
+| 4 | Review | the critic, in the background | no |
+| 5 | **Gate** — a short summary, not the whole file | the user | **yes** |
+
+**Pipeline the passes.** The next doc depends on this doc's approved *decisions*, not its prose. As soon as stage 2 ends, dispatch stages 3–4 in the background, start the next doc's stage 1, and open its one-way doors. Take each gate when its draft and review land, between two questions. `references/pacing.md` §5–§6. In **deep**, the bank in `references/<doc>.md` runs one question at a time; in standard and quick, its **Fast path** block says which questions are one-way doors and what goes on the sheet.
 
 **Subagents cannot talk to the user.** They run in isolation with no channel to ask anything. The interview therefore happens in the main conversation — you adopt the persona from `references/<doc>.md` and grill directly. Never dispatch an agent to "interview the user."
 
@@ -138,7 +143,7 @@ Stage 3 writes the doc from **approved answers only**, with unknowns parked.
 
 Stage 4 is adversarial and independent — `references/critic.md`. A persona reviewing its own draft carries the blind spots that produced it. Fix what the critic finds, or park it, before the gate.
 
-Stage 5 is a hard stop. Do not begin the next doc until the user approves this one.
+Stage 5 is a hard stop for this doc: nothing downstream is drafted against it until the user approves it. The next doc's questions may run while it waits, because they depend only on decisions the user already approved. If the gate changes a decision, re-check the questions already asked downstream before continuing.
 
 ### Three passes have an extra gate
 
@@ -148,7 +153,7 @@ Stage 5 is a hard stop. Do not begin the next doc until the user approves this o
 
 ## Grilling Rules
 
-1. **One question at a time.** Never bundle. A question whose answer changes later questions must be answered first.
+1. **One question at a time, for one-way doors.** Never bundle them. A question whose answer changes later questions must be answered first. Decisions with a defensible default go on the doc's **decision sheet** instead (`references/pacing.md` §4): one table, every row with its cost and source, approved in one reply. The brief at the start is the one other multi-part message.
 2. **Always include a recommendation** with your reasoning. "What database do you want?" is lazy; "Postgres — you already run it in compose, and the relational shape here is obvious. Object here if you expect document-shaped data." is a question.
 3. **Explore the codebase instead of asking anything the code answers.** Reading `package.json` is faster than asking, and asking a question the repo already answers erodes trust in every other question.
 4. **Dependencies before dependents.** Resolve the decision that constrains others first. Do not ask about caching strategy before the storage model exists.
@@ -163,7 +168,7 @@ For every **consequential** decision — anything a future change would be expen
 
 1. **Name the realistic options with their actual cost.** Two or three, not an encyclopedia. Costs must be real, not symmetrical filler.
 2. **Recommend one, with the reason tied to this project's constraints**, not to general popularity.
-3. **Never let a choice be recorded blind.** If the user picks an option without acknowledging its main downside, state that downside once and ask them to confirm. Then record it as settled and move on.
+3. **Never let a choice be recorded blind.** If the user picks an option without acknowledging its main downside, state that downside once and ask them to confirm. Then record it as settled and move on. On a decision sheet, the downside is written on the row, so approving the row acknowledges it.
 
 ```
 > "Let's use SQLite."
@@ -232,7 +237,11 @@ Then tell the user what happens next: every non-trivial change opens with the `R
 | "They don't know, so I'll note it as an open question" | Docs carry no open questions. Convert it into a provisional decision or descope it. |
 | "I'll write TBD, it's honest" | It is a hole that reads as honesty. Downstream docs get written against it. |
 | "They clearly know this, tradeoffs would be condescending" | One sentence naming the cost. Always. |
-| "I'll ask these five things together to save time" | One question at a time. |
+| "I'll ask these five things together to save time" | One-way doors one at a time. Defaults go on the decision sheet, each row with its cost and source. |
+| "The binding constraint has an obvious default, it can go on the sheet" | It is a one-way door. Every doc's **Fast path** lists them; they are asked on their own. |
+| "Twenty rows on one sheet is fine" | At most 15. A long sheet gets skimmed, and a skimmed approval is a blind one. |
+| "They said 'ok', so the row they questioned is approved too" | An excepted or questioned row is grilled on its own before the sheet stands. |
+| "I'll wait for the draft before asking the next doc's questions" | Pipeline: the next doc depends on approved decisions, not prose. Draft in the background. |
 | "The stack is obvious for this kind of project" | Never record an unconfirmed library or service. |
 | "I'll dispatch an agent to interview them" | Subagents cannot talk to the user. |
 | "No subagents here, so I'll skip the review stage" | Run it inline, in its own turn. The review is the stage, not the agent. |
@@ -257,6 +266,7 @@ Load only what the current pass needs.
 | File | When |
 |---|---|
 | `references/hosts.md` | first, before anything else |
+| `references/pacing.md` | before the first question: pace, brief, one-way doors, decision sheets, background drafting, short gates |
 | `references/wiring.md` | second, and again at the end |
 | `references/doc-contract.md` | before drafting any doc |
 | `references/closing-questions.md` | any time the user cannot answer, and before every gate |

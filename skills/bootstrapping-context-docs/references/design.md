@@ -43,6 +43,18 @@ A standard `DESIGN.md` defines the project's visual system and the components to
 
 ## Question Bank
 
+### Fast path (standard and quick)
+
+`references/pacing.md`. In **deep**, skip this block and run the bank below one question at a time.
+
+**One-way doors, one at a time:**
+1. The design direction: render two or three named directions (a palette strip, a type sample, one component) and let the user pick
+2. Theme posture: light, dark, or both
+
+**On the sheet,** derived from the chosen direction: palette ramps and semantic tokens, contrast pairs, type scale, spacing, radii, elevation, breakpoints, the component list and its states, motion tokens and reduced-motion posture, accessibility standard, data visualization.
+
+### Full bank (deep, and anything the fast path sends back to a question)
+
 Ask one question at a time, each with a recommendation and clear reasoning.
 
 ### 1. Design direction & aesthetic posture

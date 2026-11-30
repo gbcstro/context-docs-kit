@@ -44,6 +44,23 @@ A complete, industry-standard `PRODUCT.md` covers 9 product pillars:
 
 ## Question Bank
 
+### Fast path (standard and quick)
+
+`references/pacing.md`. In **deep**, skip this block and run the bank below one question at a time.
+
+**One-way doors, one at a time:**
+1. What it is and who it is for (§1 identity, §2.1 target segment)
+2. The one job it must do well: the core value loop (§3.3)
+3. The v1 feature list and surface map, approved as a picture (§4.1 gate)
+4. Tenancy: single user, multi-user, or multi-tenant (§2.3)
+5. Money: free, paid and how, or provisionally free (§5)
+
+**Feature specs as cards.** Send one compact card per v1 feature, all in one message: outcome, actions, rules and state transitions, fields (name, type, required, derived), edge and empty states. Pre-fill each from the brief and the scan. The user corrects cards, not questions.
+
+**On the sheet:** positioning wording, incumbent and differentiation (when the brief names them), tenets, glossary, anti-personas, the role matrix within the chosen tenancy, journeys, notifications and import/export, platform and offline posture, success metrics with thresholds, out of scope.
+
+### Full bank (deep, and anything the fast path sends back to a question)
+
 Ask one question at a time, each with a recommendation and clear reasoning. Order matters: earlier answers constrain later ones.
 
 ### 1. Product identity, purpose & positioning

@@ -167,7 +167,7 @@ In a project with no foundation docs:
 > set up the context docs for this project
 ```
 
-It scans, proposes a doc set for you to confirm, then starts on `PRODUCT.md`. You can stop after any doc and pick up later — the headers record where things stand.
+It asks how deep to go (**standard** by default, **quick** for a prototype, **deep** for high-stakes work), asks for one brief about the project, scans, proposes a doc set, then starts on `PRODUCT.md`. Only one-way doors (the product, the binding constraint, the data store, money, the design direction) are asked one at a time. Everything with a sensible default arrives as one **decision sheet** per doc: every row has its recommendation, its cost and where it came from, and you approve it with "ok" or "ok except 4, 9". Drafts and reviews run in the background while the next doc's questions continue, and each gate is a short summary. A full set takes roughly 45–90 minutes in standard and 20–40 in quick, instead of two to three hours. You can stop after any doc and pick up later — the headers record where things stand.
 
 Later, when things have moved:
 
@@ -200,7 +200,7 @@ Each has one job and one trigger, so your assistant picks the right one without 
 
 ## What it actually does
 
-One question at a time. A recommendation with every question. The realistic options and their costs for every consequential decision — and if you pick one without acknowledging its main downside, it says the downside once and asks you to confirm before recording it as settled.
+One question at a time for the decisions that are expensive to reverse; one decision sheet per doc for the rest. A recommendation with every question. The realistic options and their costs for every consequential decision — and if you pick one without acknowledging its main downside, it says the downside once and asks you to confirm before recording it as settled.
 
 When you don't know something, it doesn't invent a plausible answer — and it doesn't leave a `TBD` either. **Both are holes; the second just looks honest.** An invented `$4.99/mo` reads as decided and three docs downstream inherit it. A "pricing TBD" is worse in a different way: `SCHEMA.md` still has to decide whether a price is a column, so it guesses, and nobody notices.
 

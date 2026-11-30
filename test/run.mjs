@@ -940,5 +940,34 @@ test('RULES.md skeletons carry §11 Enforcement Map and depend on FEATURES.md', 
   }
 });
 
+console.log('\npacing');
+
+test('bootstrap asks the pace and the brief first, and every doc reference has a fast path', () => {
+  const boot = fs.readFileSync(path.join(ROOT, 'skills', 'bootstrapping-context-docs', 'SKILL.md'), 'utf8');
+  assert.match(boot, /references\/pacing\.md/);
+  for (const pace of ['standard', 'quick', 'deep']) assert.match(boot, new RegExp(`\\*\\*${pace}\\*\\*`), pace);
+  assert.match(boot, /One question at a time, for one-way doors/);
+  for (const doc of ['product', 'architecture', 'schema', 'design', 'features', 'rules']) {
+    const body = fs.readFileSync(path.join(ROOT, 'skills', 'bootstrapping-context-docs', 'references', `${doc}.md`), 'utf8');
+    const fast = body.indexOf('### Fast path (standard and quick)');
+    assert.ok(fast > body.indexOf('## Question Bank'), `${doc}.md has no fast path inside its question bank`);
+    assert.match(body.slice(fast, fast + 2000), /One-way door/, `${doc}.md fast path names no one-way doors`);
+    assert.match(body.slice(fast, fast + 2000), /On the sheet/, `${doc}.md fast path puts nothing on the sheet`);
+  }
+});
+
+test('the decision sheet keeps the guarantees: cost and source per row, a size cap, nothing invented', () => {
+  const pacing = fs.readFileSync(path.join(ROOT, 'shared', 'references', 'pacing.md'), 'utf8');
+  assert.match(pacing, /\*\*Every row has a cost and a source\.\*\*/);
+  assert.match(pacing, /\*\*At most 15 rows\.\*\*/);
+  assert.match(pacing, /No one-way door rides on a sheet/);
+  assert.match(pacing, /## 7\. What never changes, at any pace/);
+  for (const skill of shippedSkills()) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'skills', skill, 'references', 'pacing.md')), `${skill} is missing pacing.md`);
+  }
+  const critic = fs.readFileSync(path.join(ROOT, 'shared', 'references', 'critic.md'), 'utf8');
+  assert.match(critic, /approved \*\*decision sheet\*\* row/);
+});
+
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed ? 1 : 0);

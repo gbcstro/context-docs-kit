@@ -242,6 +242,20 @@ the project believes, it shows what the project does and where the boundaries si
 
 ## Question Bank
 
+### Fast path (standard and quick)
+
+`references/pacing.md`. In **deep**, skip this block and run the bank below in order.
+
+**One-way doors, one at a time:**
+1. Design principles through the worked-example loop, **at most three principles and two rounds each** in standard. In quick they go on the sheet, each row carrying its example sketch.
+2. Autonomy rungs (§11.2) for any area with real users or data.
+
+§2.1, §2.2 and §2.4 are fixed text; show them and do not ask.
+
+**On the sheet,** from the `engineering-standards` ADVISE report: the §2.3 rules as adapted, code organization, language and style, git workflow, testing conventions and verification commands, environment and secrets, migrations, ops runbook, and §11.1 Enforcement Map.
+
+### Full bank (deep, and anything the fast path sends back to a question)
+
 Most answers are already implied by the approved docs. **Read them and propose, rather than asking cold** — a question whose answer is sitting in `ARCHITECTURE.md` wastes the user's attention.
 
 ### 1. AI-assistant rules

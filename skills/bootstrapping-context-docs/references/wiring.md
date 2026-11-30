@@ -39,6 +39,8 @@ Say where you're resuming from and why, in one line, before the first question.
 
 ## 2. Brownfield Reconcile — read before you ask
 
+On a brownfield repo the scans run before the brief (`references/pacing.md` §2), and the brief asks only what the code and the existing docs did not answer. Everything this section finds becomes a pre-filled answer or a sheet row with `scan` as its source.
+
 Two independent sources to mine: **the code** and **any pre-existing docs**.
 
 ### 2a. What the code already tells you

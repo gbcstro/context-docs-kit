@@ -50,6 +50,18 @@ and an agent aligned across sessions neither of them remembers.
 
 ## Question Bank
 
+### Fast path (standard and quick)
+
+`references/pacing.md`. In **deep**, skip this block and run the bank below in order.
+
+**One-way door:** the surface map and areas, approved as a picture (question 1).
+
+**On the sheet:** the feature index (IDs, entry points, code homes), the invariants, and each invariant's proof kind from the ADVISE report. A proof that needs a new tool (a model checker, a proof assistant, a property-testing library) is a **one-way door**: asked on its own, with its cost.
+
+Statecharts go out together in one message, one per stateful feature.
+
+### Full bank (deep, and anything the fast path sends back to a question)
+
 Nearly everything here is derivable from the approved docs. **Propose, then ask
 the user to correct.** Render the surface map and the index as tables and let
 them react to the picture.

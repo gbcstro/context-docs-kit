@@ -39,6 +39,9 @@ A value that traces to a `v<N>/CHECKLIST.md` §4 register entry is **not** an
 invented specific — it is a provisional decision the user made. Check the
 register before flagging.
 
+
+A value on an approved **decision sheet** row (`references/pacing.md` §4) is an approved answer, not an invented specific. A value that matches no sheet row, no one-way-door answer and no brief fact the user confirmed is invented, however reasonable it looks.
+
 ### 2. Decisions recorded without their cost
 
 A choice stated as fact with no tradeoff attached. "Uses local-first sync" versus
