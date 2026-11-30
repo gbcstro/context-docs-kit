@@ -17,6 +17,7 @@ import { sync } from '../src/sync-shared.mjs';
 import { checkContext, PROOF_KINDS } from '../src/check-context.mjs';
 import { renderCodexAgent } from '../src/agent-format.mjs';
 import { compactChangelog, compactChangelogFile, compactChangelogDir, findCurrentChangelog } from '../src/compact-changelog.mjs';
+import { executeEcosystemCommands } from '../src/ecosystem.mjs';
 import {
   ECOSYSTEM_CATEGORIES,
   ECOSYSTEM_ITEMS,
@@ -967,6 +968,110 @@ test('the decision sheet keeps the guarantees: cost and source per row, a size c
   }
   const critic = fs.readFileSync(path.join(ROOT, 'shared', 'references', 'critic.md'), 'utf8');
   assert.match(critic, /approved \*\*decision sheet\*\* row/);
+});
+
+console.log('\nkit self-checks');
+
+const cli = (args, env = {}) =>
+  spawnSync(process.execPath, [path.join(ROOT, 'bin', 'cli.mjs'), ...args], { env: { ...process.env, ...env }, encoding: 'utf8' });
+
+test('--help and --version print and exit 0', () => {
+  const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+  const v = cli(['--version']);
+  assert.equal(v.status, 0);
+  assert.equal(v.stdout.trim(), version);
+  const h = cli(['--help']);
+  assert.equal(h.status, 0);
+  for (const cmd of ['install', 'update', 'ecosystem', 'uninstall', 'list', 'compact-changelog', 'check']) assert.match(h.stdout, new RegExp(`node bin/cli\\.mjs ${cmd}`), cmd);
+  assert.notEqual(cli(['nonsense']).status, 0);
+});
+
+test('install, list and uninstall work end to end through the CLI', () => {
+  const home = tmpHome();
+  const env = { HOME: home, USERPROFILE: home };
+  assert.equal(cli(['install', '--target', 'claude', '--skip-companions'], env).status, 0);
+  const list = cli(['list'], env);
+  assert.equal(list.status, 0);
+  assert.match(list.stdout, /bootstrapping-context-docs/);
+  assert.equal(cli(['uninstall', '--target', 'claude'], env).status, 0);
+  assert.ok(!fs.existsSync(path.join(home, '.claude', 'skills', 'bootstrapping-context-docs')), 'uninstall left the skill behind');
+  fs.rmSync(home, { recursive: true, force: true });
+});
+
+test('compact-changelog rejects a bad --days and a missing changelog', () => {
+  const dir = tmpHome();
+  const noLog = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'cli.mjs'), 'compact-changelog'], { cwd: dir, encoding: 'utf8' });
+  assert.notEqual(noLog.status, 0);
+  assert.match(noLog.stderr, /no changelog found/);
+  fs.writeFileSync(path.join(dir, 'log.md'), '# log\n');
+  const bad = cli(['compact-changelog', '--file', path.join(dir, 'log.md'), '--days', 'zero']);
+  assert.notEqual(bad.status, 0);
+  assert.match(bad.stderr, /invalid --days/);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a failing third-party command is reported as failed, never as ok', () => {
+  const quiet = { log() {}, error() {} };
+  const [res] = executeEcosystemCommands(
+    [{ executable: process.execPath, args: ['-e', 'process.exit(3)'], displayCommand: 'exit 3', fullCommand: 'exit 3' }],
+    { logger: quiet },
+  );
+  assert.equal(res.status, 'failed');
+  assert.equal(res.exitCode, 3);
+  const cliSrc = fs.readFileSync(path.join(ROOT, 'bin', 'cli.mjs'), 'utf8');
+  assert.equal((cliSrc.match(/executeEcosystemCommands\(commands, \{ dryRun \}\)/g) || []).length, 0, 'real runs must go through runExternal so failures set the exit code');
+});
+
+test('package.json skills lists every companion that has a skill repo', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).skills;
+  const norm = (s) => s.replace('https://github.com/', '').replace(/#|@| --skill /g, '/');
+  for (const id of COMPANION_SKILLS) {
+    const item = ECOSYSTEM_ITEMS.find((i) => i.id === id);
+    if (item.kind !== 'skills-cli') continue;
+    const spec = norm(item.command.replace(/^npx skills add /, ''));
+    assert.ok(pkg.some((p) => norm(p) === spec), `${id} (${spec}) is missing from package.json skills`);
+  }
+});
+
+test('every manifest description names the feature map, and no comment miscounts the skills', () => {
+  for (const p of [['package.json'], ['.claude-plugin', 'plugin.json']]) {
+    assert.match(JSON.parse(fs.readFileSync(path.join(ROOT, ...p), 'utf8')).description, /feature map/, p.join('/'));
+  }
+  const count = shippedSkills().length;
+  const words = { 3: 'three', 4: 'four', 5: 'five' };
+  for (const f of [path.join(ROOT, 'src', 'sync-shared.mjs'), path.join(ROOT, 'shared', 'references', 'doc-contract.md')]) {
+    const body = fs.readFileSync(f, 'utf8');
+    for (const [n, w] of Object.entries(words)) if (Number(n) !== count) assert.doesNotMatch(body, new RegExp(`\\b${w} skills\\b`), f);
+  }
+});
+
+test('each skill says when to use it and hands every other case to a named sibling', () => {
+  const skills = shippedSkills();
+  for (const skill of skills) {
+    const body = fs.readFileSync(path.join(ROOT, 'skills', skill, 'SKILL.md'), 'utf8');
+    const desc = body.match(/^description:\s*(.+)$/m)[1];
+    assert.match(desc, /^Use when /, `${skill}: description must open with "Use when"`);
+    assert.match(desc, /Do not use/, `${skill}: description names no handoff`);
+    const handoffs = skills.filter((s) => s !== skill && desc.includes(s));
+    assert.ok(handoffs.length >= 2, `${skill}: hands off to only ${handoffs.join(', ') || 'nothing'}`);
+  }
+});
+
+test('versioning carries the board, the feature IDs and the pace into the next version', () => {
+  const v = fs.readFileSync(path.join(ROOT, 'skills', 'versioning-context-docs', 'SKILL.md'), 'utf8');
+  assert.match(v, /v<N\+1>\/BOARD\.md/);
+  assert.match(v, /IDs are never reused across versions/);
+  assert.match(v, /references\/history-discipline\.md/);
+  const next = fs.readFileSync(path.join(ROOT, 'skills', 'versioning-context-docs', 'references', 'next-version.md'), 'utf8');
+  assert.match(next, /references\/pacing\.md/);
+});
+
+test('CI runs the sync check and the tests on every supported Node', () => {
+  const ci = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'test.yml'), 'utf8');
+  assert.match(ci, /sync-shared\.mjs --check/);
+  assert.match(ci, /npm test/);
+  const engines = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).engines.node;
+  assert.match(ci, new RegExp(`node: \\[${engines.match(/\d+/)[0]},`), 'CI matrix must start at the engines minimum');
 });
 
 console.log(`\n${passed} passed, ${failed} failed\n`);

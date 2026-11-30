@@ -89,7 +89,7 @@ npx skills add gbcstro/context-docs-kit -a gemini-cli     # or -a antigravity
 
 Every `RULES.md` the kit writes routes work to 12 companion skills (§2.1): `superpowers`, `ponytail`, `grill-me`, `impeccable`, `design-taste-frontend`, `frontend-design`, `brand-guidelines`, `webapp-testing`, `doc-coauthoring`, `internal-comms`, `skill-creator` and `caveman`.
 
-`npx skills add` and `npx skills update` **cannot install them**. The skills CLI copies skill folders only: it has no dependency resolution and runs no install hooks. So they arrive another way, and never without your say-so: they are third-party code, installed at their latest upstream version rather than pinned:
+`npx skills add` and `npx skills update` **cannot install them**. Eleven have a skill repo, listed in `package.json` `skills`. `impeccable` has none and installs through its own CLI (`npx impeccable install`); `caveman` is installed through its CLI (`@caveman-ai/cli`) and also has a skill repo. The test suite checks that list against the companion registry. The skills CLI copies skill folders only: it has no dependency resolution and runs no install hooks. So they arrive another way, and never without your say-so: they are third-party code, installed at their latest upstream version rather than pinned:
 
 | You installed with | Companions |
 |---|---|
@@ -133,6 +133,18 @@ Every `RULES.md` the kit writes routes work to 12 companion skills (§2.1): `sup
 | `--link` | link the `.agents/skills` store back to this package, for working on the kit itself |
 | `--force` | replace files this tool did not install |
 | `--dry-run` | print what would happen, write nothing |
+
+| Command | Does |
+|---|---|
+| `install` | install the skills and persona agents, and offer missing companions |
+| `update` | update the kit, offer missing companions, run `npx skills update -y`, refresh the `@latest` CLIs |
+| `ecosystem list \| install \| update` | list, install or update the Startup & Company ecosystem (`--bundle` takes a preset: `full-team`, `startup`, `company`, `all`, `companions`, `product`, `growth`, `product-growth`, `engineering`, `design`, `video`; a category; or skill IDs). Defaults to every host (`--target all`) |
+| `uninstall` | remove exactly what the kit installed |
+| `list` | show what is installed where |
+| `compact-changelog` | roll changelog day files older than `--days` (30) into monthly files |
+| `check` | run the context checker against `--root <repo>` (`--json` for scripts); exits 1 on errors |
+
+A third-party install or update command that fails is reported, the rest of the run continues, and the run exits non-zero.
 
 `node bin/cli.mjs list` shows what is installed where. `node bin/cli.mjs uninstall` removes it — and only ever removes what it installed, tracked in a manifest at each install root, so a hand-written skill sitting in the same directory is never touched.
 
@@ -339,7 +351,7 @@ node bin/cli.mjs update
 
 ### Creating Videos & Media for Social Media or Websites
 
-When you ask your assistant to create a launch video, social media reel, or website hero demo, `RULES.md` §2 Rule 6 and `AGENTS.md` automatically run a 4-step pipeline:
+When you ask your assistant to create a launch video, social media reel, or website hero demo, `RULES.md` §2.3 rule 6 and the `AGENTS.md` routing table tell the assistant to follow a 4-step pipeline (the kit installs the skills; the assistant runs them):
 1. **Harvest `context/` Truth:** Reads `PRODUCT.md` (brand voice, incumbent pain, differentiation, CRO hook), `DESIGN.md` (exact semantic color tokens, fonts, radii, motion curves), and `vN/changelog/` / `vN/CHECKLIST.md` (via `brag`).
 2. **Beat-Sheet Gate (`writing-beats`):** Presents a 30–60s narrative Beat Sheet (*Hook -> Mechanism -> Live Proof -> CTA*) in chat for your approval before rendering.
 3. **Render by Target Channel:** Uses `remotion-best-practices` + `design-taste-frontend` + `frontend-design` for programmatic React/UI videos (website embeds or `16:9` / `9:16` social reels), or `hyperframes` for HeyGen AI presenter/storyboard videos.
@@ -348,7 +360,7 @@ When you ask your assistant to create a launch video, social media reel, or webs
 ## Layout
 
 ```
-bin/cli.mjs                    install / uninstall / list / check
+bin/cli.mjs                    install / update / ecosystem / uninstall / list / compact-changelog / check
 src/                           targets, installer, manifest, shared-reference sync, check-context.mjs
 shared/references/             canonical copies of everything more than one skill needs
 skills/

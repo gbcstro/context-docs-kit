@@ -17,6 +17,8 @@ node_modules/
 .claude/agents/
 .agents/skills/
 .gemini/skills/
+# the lockfile `npx skills add` writes next to those local installs
+skills-lock.json
 
 # Scratch / local experiments
 scratch/

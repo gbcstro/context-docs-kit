@@ -1,7 +1,7 @@
 {
   "name": "context-docs-kit",
   "version": "2.3.0",
-  "description": "Bootstraps and maintains a project's context/ foundation docs (product, architecture, schema, design, rules) by interviewing you one question at a time, integrated with the 6-pillar Startup & Company Skill Ecosystem. Installs into Claude Code, Codex, Gemini CLI or Antigravity.",
+  "description": "Bootstraps and maintains a project's context/ foundation docs (product, architecture, schema, design, feature map, rules) by interviewing you: one-way doors one question at a time, everything else on one decision sheet per doc. Then keeps them aligned with the code, verified, and versioned with acceptance criteria. Integrated with the 6-pillar Startup & Company Skill Ecosystem. Free and open source (MIT). Installs into Claude Code, Codex, Gemini CLI or Antigravity.",
   "type": "module",
   "license": "MIT",
   "author": "Gabriel Castro",

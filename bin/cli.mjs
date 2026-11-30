@@ -87,6 +87,17 @@ const ACTION_LABEL = {
   missing: 'already gone',
 };
 
+/** Run third-party install/update commands; a failure is reported and makes the run exit non-zero. */
+function runExternal(commands, opts) {
+  const results = executeEcosystemCommands(commands, opts);
+  const failed = results.filter((r) => r.status === 'failed');
+  if (failed.length) {
+    process.exitCode = 1;
+    console.error(`\n${failed.length} command(s) failed; see the warnings above. The rest of the run completed.`);
+  }
+  return results;
+}
+
 function fail(message) {
   console.error(`context-docs-kit: ${message}`);
   process.exit(1);
@@ -165,7 +176,7 @@ function runEcosystemInstallStep(targets, values) {
 
   console.log(`\nEcosystem bundle (${selection} — ${items.length} integration(s)):`);
   const commands = buildEcosystemInstallCommands(items, { targets, project, nonInteractive: true });
-  executeEcosystemCommands(commands, { dryRun });
+  runExternal(commands, { dryRun });
   console.log('');
 }
 
@@ -230,7 +241,7 @@ async function runCompanionStep(targets, values) {
 
   // Project installs must run in the repo (skills add writes to ./.agents/skills);
   // global ones run from home, away from whatever the current directory holds.
-  executeEcosystemCommands(commands, { cwd: project ? process.cwd() : os.homedir() });
+  runExternal(commands, { cwd: project ? process.cwd() : os.homedir() });
   console.log('');
 }
 
@@ -353,7 +364,7 @@ function cmdEcosystem(positionals, values) {
     const project = Boolean(values.project);
     console.log(`\nUpdating external ecosystem skills & CLI tools (${project ? 'project' : 'global'} scope):`);
     const commands = buildEcosystemUpdateCommands({ project, includeCustomCli: true });
-    executeEcosystemCommands(commands, { dryRun });
+    runExternal(commands, { dryRun });
     if (dryRun) {
       console.log('\nDry run - nothing was executed.');
     } else {
@@ -419,7 +430,7 @@ async function cmdUpdate(values) {
     bothScopes: !values.project && installedRows.some((r) => r.scope === 'project'),
     includeCustomCli: true,
   });
-  executeEcosystemCommands(commands, { dryRun });
+  runExternal(commands, { dryRun });
 
   if (dryRun) {
     console.log('\nDry run - nothing was written.');

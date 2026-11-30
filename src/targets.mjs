@@ -117,13 +117,3 @@ export function resolvePlan(
 
   return [...byDest.values()];
 }
-
-/** Every host with its resolved skill roots, for `list`. */
-export function detectHosts({ home = os.homedir(), cwd = process.cwd() } = {}) {
-  return TARGET_NAMES.map((name) => ({
-    name,
-    label: TARGETS[name].label,
-    userSkills: TARGETS[name].userSkills(home),
-    projectSkills: TARGETS[name].projectSkills(cwd),
-  }));
-}

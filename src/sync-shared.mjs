@@ -4,7 +4,7 @@
  *
  * Skill directories have to be self-contained, because each one is installed on
  * its own. That means the host-adaptation rules, the doc contract, the history
- * discipline and the critic checklist exist as copies inside all three skills.
+ * discipline and the critic checklist exist as copies inside all four skills.
  *
  * The persona agents get the same treatment: agents/*.md is copied into every
  * skill's agents/ directory. `npx skills add` installs skill folders only and
