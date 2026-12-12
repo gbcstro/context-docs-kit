@@ -22,8 +22,10 @@ import {
   resolveEcosystemSelection,
   buildEcosystemInstallCommands,
   buildEcosystemUpdateCommands,
+  CORE_SKILLS,
   COMPANION_SKILLS,
   findMissingCompanions,
+  findMissingProjectSkills,
 } from '../src/ecosystem.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -562,6 +564,8 @@ test('buildEcosystemInstallCommands builds skills-cli and custom-cli commands ac
   const projGrill = projCmds.find((c) => c.id === 'grill-me');
   assert.ok(!projGrill.args.includes('-g'), 'project scope should not include -g');
   assert.ok(projGrill.args.includes('codex'));
+  const projImp = projCmds.find((c) => c.id === 'impeccable');
+  assert.ok(projImp.args.includes('--scope=project'), 'impeccable project install must pass --scope=project');
 });
 
 test('buildEcosystemUpdateCommands updates skills and @latest custom CLIs', () => {
@@ -617,6 +621,79 @@ test('findMissingCompanions detects skills in host dirs and the shared .agents/s
   assert.ok(!missing.includes('grill-me'), 'claude skills dir not searched');
   assert.ok(!missing.includes('caveman'), '.agents/skills not searched');
   assert.equal(missing.length, COMPANION_SKILLS.length - 2);
+
+  // using-superpowers requires brainstorming as well before it counts as present
+  fs.mkdirSync(path.join(home, '.agents/skills/using-superpowers'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.agents/skills/using-superpowers/SKILL.md'), '---\nname: using-superpowers\n---\n');
+  assert.ok(
+    findMissingCompanions(['claude'], { home }).some((i) => i.id === 'using-superpowers'),
+    'using-superpowers without brainstorming must still be reported missing',
+  );
+  fs.mkdirSync(path.join(home, '.agents/skills/brainstorming'), { recursive: true });
+  fs.writeFileSync(path.join(home, '.agents/skills/brainstorming/SKILL.md'), '---\nname: brainstorming\n---\n');
+  assert.ok(
+    !findMissingCompanions(['claude'], { home }).some((i) => i.id === 'using-superpowers'),
+    'using-superpowers + brainstorming both present should satisfy detection',
+  );
+  fs.rmSync(home, { recursive: true, force: true });
+});
+
+test('findMissingProjectSkills checks ONLY <repo>/.agents/skills (core + bootstrap + all ecosystem skills, never global)', () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-proj-'));
+  const initial = findMissingProjectSkills(repo);
+  assert.deepEqual(initial.missingCore, CORE_SKILLS);
+  assert.deepEqual(initial.missingBootstrap.map((i) => i.id).sort(), ['grill-me', 'using-superpowers']);
+  assert.equal(initial.allMissing.length, CORE_SKILLS.length + ECOSYSTEM_ITEMS.length);
+
+  // Install core + grill-me + using-superpowers (without brainstorming yet)
+  for (const name of [...CORE_SKILLS, 'grill-me', 'using-superpowers']) {
+    fs.mkdirSync(path.join(repo, '.agents', 'skills', name), { recursive: true });
+    fs.writeFileSync(path.join(repo, '.agents', 'skills', name, 'SKILL.md'), `---\nname: ${name}\n---\n`);
+  }
+  const partial = findMissingProjectSkills(repo);
+  assert.deepEqual(partial.missingCore, []);
+  assert.deepEqual(partial.missingBootstrap.map((i) => i.id), ['using-superpowers']);
+
+  // Adding brainstorming satisfies the superpowers bootstrap requirement
+  fs.mkdirSync(path.join(repo, '.agents', 'skills', 'brainstorming'), { recursive: true });
+  fs.writeFileSync(path.join(repo, '.agents', 'skills', 'brainstorming', 'SKILL.md'), '---\nname: brainstorming\n---\n');
+  const afterBrainstorm = findMissingProjectSkills(repo);
+  assert.deepEqual(afterBrainstorm.missingBootstrap, []);
+
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+test('bootstrap integrates interactive HTML wireframe loop with grill-me, brainstorming, and project-only preflight', () => {
+  const bootstrapDir = path.join(ROOT, 'skills', 'bootstrapping-context-docs');
+  const skillBody = fs.readFileSync(path.join(bootstrapDir, 'SKILL.md'), 'utf8');
+  const wireframeRef = path.join(bootstrapDir, 'references', 'wireframe-loop.md');
+  const productRef = fs.readFileSync(path.join(bootstrapDir, 'references', 'product.md'), 'utf8');
+  const depsRef = fs.readFileSync(path.join(ROOT, 'shared', 'references', 'dependencies.md'), 'utf8');
+
+  assert.ok(fs.existsSync(wireframeRef), 'bootstrapping-context-docs is missing references/wireframe-loop.md');
+  const wireframeBody = fs.readFileSync(wireframeRef, 'utf8');
+
+  assert.match(skillBody, /references\/wireframe-loop\.md/);
+  assert.match(skillBody, /HTML wireframe/i);
+  assert.match(skillBody, /superpowers:brainstorming/);
+  assert.match(skillBody, /grill-me/);
+  assert.match(productRef, /references\/wireframe-loop\.md/);
+  assert.match(productRef, /Product Wireframe Gate/);
+  assert.match(wireframeBody, /Visual Companion/);
+  assert.match(wireframeBody, /\.superpowers\/wireframes\/v1-app-wireframe\.html/);
+  assert.match(wireframeBody, /Product Wireframe Gate/);
+
+  // dependencies.md checks core skills, grill-me, brainstorming, and all ecosystem skills strictly in project folder
+  for (const core of CORE_SKILLS) {
+    assert.ok(depsRef.includes(core), `dependencies.md must check core skill ${core}`);
+  }
+  assert.match(depsRef, /brainstorming/);
+  assert.match(depsRef, /grill-me/);
+  assert.match(depsRef, /NEVER pass `-g`/);
+  assert.match(depsRef, /<repo>\/\.agents\/skills\/<name>\/SKILL\.md/);
+  for (const item of ECOSYSTEM_ITEMS) {
+    assert.ok(depsRef.includes(item.id), `dependencies.md must check plugin-used skill ${item.id}`);
+  }
 });
 
 test('every skill runs the companion preflight and ships the persona agents', () => {

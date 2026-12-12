@@ -36,7 +36,7 @@ nothing moves silently.
 1. **`references/hosts.md`** — host, subagents, whether the agent file supports `@file` imports.
 2. **`references/history-discipline.md`** — the shape of `vN/CHECKLIST.md` and `vN/changelog/`, and the In-Version Change Protocol you will still be applying for any doc that changes.
 3. **`references/doc-contract.md`** — the header, and which field moves here. **`Project version` moves only in this skill.** Nothing else in the kit is allowed to touch it.
-4. **`references/dependencies.md`** — the companion-skill preflight. `npx skills add` cannot install the skills `RULES.md` §2.1 routes to, so check for them now and install any that are missing into the project's `.agents/skills/` (symlinked to each host). Check again before the closing summary.
+4. **`references/dependencies.md`** — the project-folder-only skill preflight. Check that all core `context-docs-kit` skills and every skill used by this plugin/package exist in `<repo>/.agents/skills/` (never counting global or plugin copies), and install any that are missing into the project folder before starting. Check again before the closing summary.
 
 ## Flow
 

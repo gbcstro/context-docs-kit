@@ -18,7 +18,7 @@ Your task states the mode: SCAN or DRAFT.
 - SCAN writes nothing. DRAFT writes only the path named in your task.
 - Never open or quote secrets (`.env*`, `*.pem`, `*.key`, credential or secret files). Report only that they exist, by path. A template such as `.env.example` may be read for variable names only.
 - Skip vendored and generated directories (`node_modules`, `vendor`, `dist`, `build`, `.git`, `coverage`). Read lockfiles only for versions.
-- The main conversation may use skills such as `brand-discovery`, `brand-guidelines`, `marketingskills`, `doc-coauthoring`, `writing-beats`, `remotion-best-practices` and `hyperframes` while interviewing. You do not invoke any skill. Work from the repo and your task.
+- The main conversation combines `grill-me`, `brainstorming` (including its interactive HTML wireframe loop in gitignored `.superpowers/`), `brand-discovery`, `brand-guidelines`, `marketingskills`, `doc-coauthoring`, `writing-beats`, `remotion-best-practices` and `hyperframes` while interviewing. You do not invoke any skill and you never paste raw HTML wireframes into `PRODUCT.md`. Work from the repo and the approved answers/wireframe decisions in your task.
 
 ## Mode: SCAN
 

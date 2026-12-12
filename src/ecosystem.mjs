@@ -93,16 +93,17 @@ export const ECOSYSTEM_ITEMS = [
     id: 'using-superpowers',
     category: 'dev-workflow',
     kind: 'skills-cli',
-    // The whole library, not just the entry skill: RULES.md §2.1 routes to
-    // brainstorming, systematic-debugging, test-driven-development and
-    // verification-before-completion, which ship alongside using-superpowers.
+    // The whole library, not just the entry skill: bootstrap uses brainstorming
+    // (including its visual companion) and RULES.md §2.1 routes to brainstorming,
+    // systematic-debugging, test-driven-development and verification-before-completion.
+    detectSkills: ['using-superpowers', 'brainstorming'],
     packageSpec: 'obra/superpowers',
     repo: 'obra/superpowers',
     skill: null,
     command: 'npx skills add obra/superpowers',
     roles: ['engineering'],
-    docs: ['ARCHITECTURE.md', 'RULES.md', 'vN/CHECKLIST.md'],
-    summary: 'Enforces disciplined engineering workflows: step-by-step planning, TDD, and systematic root-cause debugging.',
+    docs: ['PRODUCT.md', 'ARCHITECTURE.md', 'DESIGN.md', 'RULES.md', 'vN/CHECKLIST.md'],
+    summary: 'Enforces disciplined brainstorming (with HTML visual companion), step-by-step planning, TDD, and systematic root-cause debugging.',
   },
   {
     id: 'webapp-testing',
@@ -294,6 +295,16 @@ export const ECOSYSTEM_ITEMS = [
     docs: ['PRODUCT.md', 'vN/CHECKLIST.md'],
     summary: 'Powers the Beat-Sheet Gate: scripts social media reels, website hero videos, and technical explainers into tight narrative beats before rendering.',
   },
+];
+
+/**
+ * Core skills shipped by context-docs-kit itself.
+ */
+export const CORE_SKILLS = [
+  'bootstrapping-context-docs',
+  'aligning-context-docs',
+  'versioning-context-docs',
+  'upgrading-context-docs',
 ];
 
 /**
@@ -537,6 +548,11 @@ function companionSearchDirs(targetNames, { project, home, repo }) {
   return [...dirs];
 }
 
+function hasItemInDirs(item, dirs) {
+  const names = item.detectSkills ?? [item.id];
+  return names.every((name) => dirs.some((d) => fs.existsSync(path.join(d, name, 'SKILL.md'))));
+}
+
 /**
  * Companion skills (COMPANION_SKILLS) not found in any skills directory for
  * the given targets and scope. Returns ECOSYSTEM_ITEMS entries.
@@ -547,10 +563,36 @@ export function findMissingCompanions(
 ) {
   const dirs = companionSearchDirs(targetNames, { project, home, repo });
   return ECOSYSTEM_ITEMS.filter(
-    (item) =>
-      COMPANION_SKILLS.includes(item.id) &&
-      !dirs.some((d) => fs.existsSync(path.join(d, item.id, 'SKILL.md'))),
+    (item) => COMPANION_SKILLS.includes(item.id) && !hasItemInDirs(item, dirs),
   );
+}
+
+/**
+ * Strictly inspect the project folder (`<repo>/.agents/skills/`) — NEVER global
+ * user directories or plugin caches — for the core context-docs-kit skills and
+ * every external skill used by this plugin/package.
+ */
+export function findMissingProjectSkills(repo = process.cwd()) {
+  const projectStore = path.join(repo, '.agents', 'skills');
+  const dirs = [projectStore];
+
+  const missingCore = CORE_SKILLS.filter(
+    (name) => !fs.existsSync(path.join(projectStore, name, 'SKILL.md')),
+  );
+  const missingBootstrap = ECOSYSTEM_ITEMS.filter(
+    (item) => ['grill-me', 'using-superpowers'].includes(item.id) && !hasItemInDirs(item, dirs),
+  );
+  const missingEcosystem = ECOSYSTEM_ITEMS.filter(
+    (item) => !['grill-me', 'using-superpowers'].includes(item.id) && !hasItemInDirs(item, dirs),
+  );
+
+  return {
+    projectStore,
+    missingCore,
+    missingBootstrap,
+    missingEcosystem,
+    allMissing: [...missingCore, ...missingBootstrap.map((i) => i.id), ...missingEcosystem.map((i) => i.id)],
+  };
 }
 
 /**
@@ -600,6 +642,9 @@ export function buildEcosystemInstallCommands(
 
     // Custom CLI installers (e.g. `npx impeccable install`, `npx @caveman-ai/cli@latest`)
     const parts = item.command.replace(/^npx\s+/, '').split(/\s+/);
+    if (project && item.id === 'impeccable') {
+      parts.push('--scope=project');
+    }
     return {
       id: item.id,
       category: item.category,

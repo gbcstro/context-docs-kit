@@ -6,7 +6,7 @@ Three jobs. The first two run before the PRODUCT pass; the third runs after the 
 
 ## 1. Entry Scan — where do we start?
 
-Run these checks before asking the user anything.
+Run these checks right after resolving host (`references/hosts.md`) and finishing the project-folder skill preflight (`references/dependencies.md`), before asking the user anything. Also verify `.superpowers/` is listed in `<repo>/.gitignore` (add it if missing) so interactive HTML wireframes from `references/wireframe-loop.md` stay strictly out of git.
 
 ```
 context/*.md present?

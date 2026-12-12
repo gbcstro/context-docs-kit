@@ -95,7 +95,7 @@ Every `RULES.md` the kit writes routes work to 12 companion skills (§2.1): `sup
 |---|---|
 | Claude Code plugin | Plugin dependencies: installed with the kit once their marketplaces are added. |
 | the kit's CLI (`install` / `update`) | Lists the missing ones with their sources and asks once (`[Y/n]`). With no terminal (CI, scripts) they are skipped unless you pass `--yes`. `--skip-companions` turns the offer off. |
-| `npx skills add`, or the Codex plugin | Each bootstrap, align or versioning run installs any that are missing into the project's `.agents/skills/` (symlinked to each host, recorded in `skills-lock.json`), and re-checks before it finishes. |
+| `npx skills add`, or the Codex plugin | Before the first question, each run checks `<repo>/.agents/skills/` (project folder only, never counting global or plugin copies) for all 4 core kit skills, `grill-me`, `superpowers` (`using-superpowers` + `brainstorming`), and every other skill used by this plugin/package — installing any missing ones into `.agents/skills/` (symlinked to each host, recorded in `skills-lock.json`), and re-checks before it finishes. |
 
 ### Updating
 
@@ -200,7 +200,9 @@ That's more work than parking a question, not less. The point is that the cost m
 
 Docs are written one at a time in dependency order, each behind an approval gate. On a repo that already has code it reads the code first, so you confirm what's there instead of restating it from memory.
 
-Two passes go further than a question:
+Three passes go further than a question:
+
+**The product is wireframed live as you explain it (`grill-me` + `superpowers:brainstorming`).** Before anything else, bootstrap checks that the core kit skills, `grill-me`, `superpowers` (`using-superpowers` + `brainstorming`), and every other skill used by this plugin/package are installed in the **project folder** (`.agents/skills/`, never counting global copies). Then during `PRODUCT.md`, you and the assistant go back and forth over a **clickable interactive HTML wireframe** (via superpowers' browser Visual Companion or a standalone `.superpowers/wireframes/v1-app-wireframe.html` fallback) — updated after every turn with real domain copy, working navigation, forms, and `Populated` / `Empty` / `Error` toggles so you can see and click how your idea actually works as an app before a single doc is drafted. During `DESIGN.md`, candidate palettes, typography, and component states can be previewed right onto that wireframe.
 
 **Architecture is presented, not described.** Before a word of `ARCHITECTURE.md` is written, you get the stack block, an ASCII repo tree and a system diagram with the binding constraint annotated where it bites — and you approve the picture. A paragraph gets nodded at; a diagram gets corrected. On an existing repo you get two: what's there, what's proposed, and every delta named.
 

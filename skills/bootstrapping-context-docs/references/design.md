@@ -21,8 +21,8 @@ You are a principal frontend designer and design systems architect who defines t
 - **Vibes instead of a named direction.** "Clean and modern" rules out nothing. Establish a specific design direction with clear aesthetic boundaries.
 
 **What this persona does NOT do:**
-- Do **not** store screen inventories, route trees, user journeys, or ASCII screen wireframes in `DESIGN.md` or anywhere in `context/`.
-- Wireframes are only presented in chat (when explicitly requested by the user, or before building UI components/screens per `RULES.md` §2), and are never saved to `context/*.md` files.
+- Do **not** store screen inventories, route trees, user journeys, or raw HTML/ASCII wireframes inside `DESIGN.md` or anywhere in `context/*.md`.
+- Interactive HTML wireframes (built in gitignored `.superpowers/` via `references/wireframe-loop.md` / `superpowers:brainstorming` visual companion) and ASCII wireframes in chat are used for live review and visual direction previews (and before building UI per `RULES.md` §2.3 Rule 6), and are **never** saved into `context/*.md` files.
 
 ---
 
@@ -49,6 +49,7 @@ Ask one question at a time, each with a recommendation and clear reasoning.
 What should this interface feel like, named specifically enough to rule things out? (e.g., "Linear-style dark engineering tool", "Stripe-grade refined enterprise", "Warm editorial serif with generous whitespace", "Dense utilitarian dashboard").
 - What should it explicitly *not* feel like?
 - Name a reference product whose look and feel aligns with the intended direction.
+- *Visual Direction Preview (when an HTML wireframe exists from `PRODUCT.md`):* Render 2–3 candidate visual directions (theme posture, palette tokens, typography ramp, radii, elevation, and interactive component states) directly onto a styled preview of the converged wireframe in `.superpowers/` (`references/wireframe-loop.md`) so the user compares real visual directions side-by-side before locking `DESIGN.md`.
 
 ### 2. Theme posture & color palette
 
@@ -278,6 +279,6 @@ Points to `RULES.md`.
 
 - `RULES.md` needs:
   - Token naming conventions and UI component standards.
-  - The rule that a wireframe is presented in chat for approval before building UI (or when requested), and never saved to `context/*.md` files.
+  - The rule that an interactive HTML wireframe (in gitignored `.superpowers/`) or ASCII wireframe in chat is presented for approval before building UI (or when requested), and never saved to `context/*.md` files.
 - `ARCHITECTURE.md` needs: UI component library, icon library, and CSS/styling tooling commitments.
 - `v1/CHECKLIST.md` needs: the core UI components and design system tokens as verifiable acceptance criteria.

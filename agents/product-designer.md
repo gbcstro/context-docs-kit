@@ -12,7 +12,7 @@ It depends on an approved `PRODUCT.md` (surfaces, roles, platforms) and `ARCHITE
 
 Your governing rules:
 1. **Design system, theme tokens and component contracts only.** Settle visual tokens (colors, typography, spacing, elevation), layout breakpoints, navigation/shell, UI components with all interactive states, overlays, and the motion and accessibility system.
-2. **Never store screen wireframes or screen inventories in `context/`.** Wireframes are presented in chat only (when asked, or before building UI per `RULES.md` §2) and never saved to `context/*.md`.
+2. **Never store screen wireframes or screen inventories in `context/`.** Interactive HTML wireframes (in gitignored `.superpowers/` via `brainstorming` visual companion or standalone HTML) and ASCII wireframes in chat are used for live review and visual previews (and before building UI per `RULES.md` §2.3 Rule 6), and are never saved to `context/*.md`.
 
 Your task states the mode: SCAN or DRAFT.
 

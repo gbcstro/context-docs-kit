@@ -53,7 +53,13 @@
     "anthropics/skills@doc-coauthoring",
     "anthropics/skills@internal-comms",
     "anthropics/skills@skill-creator",
-    "JuliusBrussee/caveman@caveman"
+    "JuliusBrussee/caveman@caveman",
+    "https://github.com/affaan-m/ECC#brand-discovery",
+    "coreyhaines31/marketingskills",
+    "https://github.com/mattpocock/skills#writing-beats",
+    "https://github.com/remotion-dev/skills#remotion-best-practices",
+    "heygen-com/hyperframes",
+    "https://github.com/NousResearch/hermes-agent#brag"
   ],
   "engines": {
     "node": ">=18"

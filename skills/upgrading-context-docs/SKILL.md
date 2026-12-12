@@ -32,7 +32,7 @@ wiring, and the project's own content is moved as it is.
 1. **`references/hosts.md`** — which host, and whether the agent file uses `@file` import or the inlined rules block.
 2. **`references/kit-changelog.md`** — what each kit release changes in a project. This is the source for the report.
 3. **`references/kit-upgrade.md`** — the exact template blocks, the layout migration and the stamp.
-4. **`references/dependencies.md`** — the companion-skill preflight. Run it now, and again before the closing summary.
+4. **`references/dependencies.md`** — the project-folder-only skill preflight (core + all plugin-used skills in `<repo>/.agents/skills/`, never global). Run it now, and again before the closing summary.
 
 ## Step 1 — Find where the project stands
 
