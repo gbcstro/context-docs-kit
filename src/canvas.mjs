@@ -9,7 +9,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { ensureGitignore, resolveKitPaths, slugify } from './kit-paths.mjs';
-import { renderCanvasHtml } from './canvas-html.mjs';
+import { injectBridgeIntoWireframe, renderCanvasHtml } from './canvas-html.mjs';
 
 const FILE_PATH_RE = /`([a-zA-Z0-9_./-]+\.[a-zA-Z0-9]+)`/g;
 
@@ -307,8 +307,9 @@ export async function startCanvasServer(
       const feedback = fs.existsSync(feedbackPath)
         ? JSON.parse(fs.readFileSync(feedbackPath, 'utf8'))
         : null;
+      const wireframeSrcDoc = fresh.mode === 'wireframe' ? injectBridgeIntoWireframe(fresh.wireframeHtml) : '';
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ...fresh, feedback, chat: readChat(), version: getVersion() }));
+      res.end(JSON.stringify({ ...fresh, wireframeSrcDoc, feedback, chat: readChat(), version: getVersion() }));
       return;
     }
 
@@ -340,6 +341,17 @@ export async function startCanvasServer(
           fs.writeFileSync(chatPath, JSON.stringify(messages, null, 2) + '\n');
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: true, entry, messages }));
+          if (role === 'user') {
+            const fresh = loadFresh();
+            resolveFeedback({
+              verdict: 'chat',
+              mode: fresh.mode,
+              sourcePath: fresh.sourcePath,
+              message: entry,
+              chat: messages,
+              submittedAt: entry.at,
+            });
+          }
         } catch (err) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ error: err.message }));

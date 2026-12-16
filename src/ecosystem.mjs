@@ -15,7 +15,7 @@ export const TARGET_TO_SKILLS_AGENT = {
 };
 
 /**
- * The 6 startup/company skill ecosystem pillars integrated with context-docs-kit.
+ * The 5 external startup/company skill ecosystem pillars complementing the 11 built-in core skills.
  */
 export const ECOSYSTEM_CATEGORIES = {
   documentation: {
@@ -26,14 +26,14 @@ export const ECOSYSTEM_CATEGORIES = {
   },
   'dev-workflow': {
     id: 'dev-workflow',
-    label: 'Dev Workflow, Testing & Interrogation',
-    description: 'Relentless requirement grilling, disciplined TDD/superpowers execution, Playwright webapp E2E testing, context orchestration, and custom skill creation.',
+    label: 'Web QA Verification',
+    description: 'Playwright browser E2E verification complementing built-in grilling-and-planning, engineering-craft, and skill-authoring.',
     docs: ['ARCHITECTURE.md', 'RULES.md', 'vN/CHECKLIST.md'],
   },
   'ui-design': {
     id: 'ui-design',
-    label: 'UI Principles, Brand & Frontend Craft',
-    description: 'Sequenced 4-layer UI pipeline: Brand guidelines -> Anti-slop taste calibration -> Frontend component construction -> Impeccable polish.',
+    label: 'Brand Governance',
+    description: 'Brand identity and palette/type governance complementing built-in frontend-craft.',
     docs: ['DESIGN.md', 'PRODUCT.md', 'RULES.md'],
   },
   'marketing-seo': {
@@ -41,12 +41,6 @@ export const ECOSYSTEM_CATEGORIES = {
     label: 'Marketing, SEO & Brand Discovery',
     description: 'Unified with Product: brand discovery, positioning, conversion rate optimization (CRO), copywriting, SEO, and GTM launch playbooks.',
     docs: ['PRODUCT.md', 'DESIGN.md'],
-  },
-  'tokens-saving': {
-    id: 'tokens-saving',
-    label: 'Token Saving & Context Efficiency',
-    description: 'Ultra-compressed token-efficient agent communication paired with present-tense docs and 30-day changelog compaction.',
-    docs: ['RULES.md', 'AGENTS.md', 'vN/changelog/'],
   },
   'video-generation': {
     id: 'video-generation',
@@ -57,9 +51,10 @@ export const ECOSYSTEM_CATEGORIES = {
 };
 
 /**
- * Canonical registry of external skills and CLI tools integrated into context-docs-kit.
- * All entries pull directly from their upstream Git repositories or `@latest` npm packages
- * so teams always receive the newest upstream versions.
+ * Canonical registry of external skills integrated into context-docs-kit.
+ * Planning, engineering craft, frontend craft, comms/prose, memory, MCP, and skill authoring
+ * are built into the 11 core skills; these 10 external skills pull directly from upstream Git
+ * repositories so teams always receive the newest upstream versions.
  */
 export const ECOSYSTEM_ITEMS = [
   // 1. Documentation
@@ -88,23 +83,7 @@ export const ECOSYSTEM_ITEMS = [
     summary: 'Turns vN/changelog/ and vN/CHECKLIST.md milestones into 3P updates, company newsletters, incident reports, and release notes.',
   },
 
-  // 2. Dev Workflow
-  {
-    id: 'using-superpowers',
-    category: 'dev-workflow',
-    kind: 'skills-cli',
-    // The whole library, not just the entry skill: bootstrap uses brainstorming
-    // (including its visual companion) and RULES.md §2.1 routes to brainstorming,
-    // systematic-debugging, test-driven-development and verification-before-completion.
-    detectSkills: ['using-superpowers', 'brainstorming'],
-    packageSpec: 'obra/superpowers',
-    repo: 'obra/superpowers',
-    skill: null,
-    command: 'npx skills add obra/superpowers',
-    roles: ['engineering'],
-    docs: ['PRODUCT.md', 'ARCHITECTURE.md', 'DESIGN.md', 'RULES.md', 'vN/CHECKLIST.md'],
-    summary: 'Enforces disciplined brainstorming (with HTML visual companion), step-by-step planning, TDD, and systematic root-cause debugging.',
-  },
+  // 2. Web QA Verification
   {
     id: 'webapp-testing',
     category: 'dev-workflow',
@@ -117,68 +96,8 @@ export const ECOSYSTEM_ITEMS = [
     docs: ['ARCHITECTURE.md', 'RULES.md', 'vN/CHECKLIST.md'],
     summary: 'Playwright browser testing to verify live web UI behavior and provide concrete evidence before ticking vN/CHECKLIST.md acceptance criteria.',
   },
-  {
-    id: 'skill-creator',
-    category: 'dev-workflow',
-    kind: 'skills-cli',
-    packageSpec: 'anthropics/skills@skill-creator',
-    repo: 'anthropics/skills',
-    skill: 'skill-creator',
-    command: 'npx skills add anthropics/skills@skill-creator',
-    roles: ['engineering', 'ops'],
-    docs: ['RULES.md', 'AGENTS.md'],
-    summary: 'Creates and refines custom project-scoped agent skills when repeatable team workflows or runbooks emerge in RULES.md.',
-  },
-  {
-    id: 'ponytail',
-    category: 'dev-workflow',
-    kind: 'skills-cli',
-    packageSpec: 'DietrichGebert/ponytail',
-    repo: 'DietrichGebert/ponytail',
-    skill: null,
-    command: 'npx skills add DietrichGebert/ponytail',
-    roles: ['engineering'],
-    docs: ['ARCHITECTURE.md', 'RULES.md'],
-    summary: 'Structured developer workflow and context management across multi-step engineering tasks.',
-  },
-  {
-    id: 'grill-me',
-    category: 'dev-workflow',
-    kind: 'skills-cli',
-    packageSpec: 'https://github.com/mattpocock/skills',
-    repo: 'https://github.com/mattpocock/skills',
-    skill: 'grill-me',
-    command: 'npx skills add https://github.com/mattpocock/skills --skill grill-me',
-    roles: ['product', 'growth', 'engineering', 'design', 'leadership'],
-    docs: ['PRODUCT.md', 'ARCHITECTURE.md', 'SCHEMA.md', 'DESIGN.md', 'RULES.md'],
-    summary: 'Relentless single-question interrogation tree that walks every branch of a design or plan until shared understanding is reached.',
-  },
 
-  // 3. UI Principles and Approaches
-  {
-    id: 'design-taste-frontend',
-    category: 'ui-design',
-    kind: 'skills-cli',
-    packageSpec: 'Leonxlnx/taste-skill@design-taste-frontend',
-    repo: 'Leonxlnx/taste-skill',
-    skill: 'design-taste-frontend',
-    command: 'npx skills add Leonxlnx/taste-skill@design-taste-frontend',
-    roles: ['design', 'engineering'],
-    docs: ['DESIGN.md', 'RULES.md'],
-    summary: 'Anti-slop frontend design taste calibration with strict pre-flight checks, layout variance, and visual hierarchy.',
-  },
-  {
-    id: 'frontend-design',
-    category: 'ui-design',
-    kind: 'skills-cli',
-    packageSpec: 'anthropics/skills@frontend-design',
-    repo: 'anthropics/skills',
-    skill: 'frontend-design',
-    command: 'npx skills add anthropics/skills@frontend-design',
-    roles: ['design', 'engineering'],
-    docs: ['DESIGN.md', 'RULES.md'],
-    summary: 'Production-grade frontend implementation with distinctive typography, semantic tokens, and cohesive aesthetic direction.',
-  },
+  // 3. Brand Governance
   {
     id: 'brand-guidelines',
     category: 'ui-design',
@@ -190,19 +109,6 @@ export const ECOSYSTEM_ITEMS = [
     roles: ['design', 'product', 'growth'],
     docs: ['DESIGN.md', 'PRODUCT.md'],
     summary: 'Enforces consistent brand identity, color ramps, typography, and visual voice across UI components, web pages, and social videos.',
-  },
-  {
-    id: 'impeccable',
-    category: 'ui-design',
-    kind: 'custom-cli',
-    packageSpec: 'impeccable',
-    repo: 'impeccable',
-    skill: null,
-    command: 'npx impeccable install',
-    updateCommand: 'npx impeccable@latest install',
-    roles: ['design', 'engineering'],
-    docs: ['DESIGN.md', 'RULES.md'],
-    summary: 'Impeccable UI/UX design craft, interaction polish, and component quality verification.',
   },
 
   // 4. Marketing & SEO
@@ -231,22 +137,7 @@ export const ECOSYSTEM_ITEMS = [
     summary: 'Extracts brand positioning, audience psychology, differentiation narrative, and voice directly into PRODUCT.md and DESIGN.md.',
   },
 
-  // 5. Tokens Saving
-  {
-    id: 'caveman',
-    category: 'tokens-saving',
-    kind: 'custom-cli',
-    packageSpec: '@caveman-ai/cli@latest',
-    repo: '@caveman-ai/cli',
-    skill: null,
-    command: 'npx @caveman-ai/cli@latest',
-    updateCommand: 'npx @caveman-ai/cli@latest',
-    roles: ['engineering', 'product', 'growth', 'design', 'all'],
-    docs: ['RULES.md', 'AGENTS.md', 'vN/changelog/'],
-    summary: 'Cuts LLM output and context token usage via terse, high-signal communication alongside 30-day changelog compaction.',
-  },
-
-  // 6. Video Generation
+  // 5. Video Generation
   {
     id: 'remotion-best-practices',
     category: 'video-generation',
@@ -339,7 +230,6 @@ export const COMPANION_SKILLS = [
 ];
 
 const UNIFIED_PRODUCT_GROWTH_ITEMS = [
-  'grill-me',
   'doc-coauthoring',
   'internal-comms',
   'brand-discovery',
@@ -349,7 +239,6 @@ const UNIFIED_PRODUCT_GROWTH_ITEMS = [
   'remotion-best-practices',
   'hyperframes',
   'brag',
-  'caveman',
 ];
 
 /**
@@ -363,61 +252,57 @@ export const TEAM_PRESETS = {
     items: COMPANION_SKILLS,
   },
   'full-team': {
-    label: 'Full Startup / Company Team (All 6 Pillars)',
-    description: 'Complete 18-tool stack across Documentation, Dev Workflow, UI/Brand, Marketing/SEO, Token Saving, and Video Generation.',
+    label: 'Full Startup / Company Team (All 5 External Pillars)',
+    description: 'Complete 10-skill external ecosystem across Documentation, Web QA, Brand, Marketing/SEO, and Video Generation (complementing the 11 built-in core skills).',
     categories: [
       'documentation',
       'dev-workflow',
       'ui-design',
       'marketing-seo',
-      'tokens-saving',
       'video-generation',
     ],
   },
   startup: {
     label: 'Startup All-in-One (Alias for full-team)',
-    description: 'Complete 18-tool stack for fast-moving startup teams.',
+    description: 'Complete 10-skill external ecosystem for fast-moving startup teams.',
     categories: [
       'documentation',
       'dev-workflow',
       'ui-design',
       'marketing-seo',
-      'tokens-saving',
       'video-generation',
     ],
   },
   company: {
     label: 'Company / Enterprise Team (Alias for full-team)',
-    description: 'Complete 18-tool stack for cross-functional company teams.',
+    description: 'Complete 10-skill external ecosystem for cross-functional company teams.',
     categories: [
       'documentation',
       'dev-workflow',
       'ui-design',
       'marketing-seo',
-      'tokens-saving',
       'video-generation',
     ],
   },
   all: {
     label: 'All Ecosystem Skills',
-    description: 'Every integrated skill and CLI across all 6 categories.',
+    description: 'Every external ecosystem skill across all 5 categories.',
     categories: [
       'documentation',
       'dev-workflow',
       'ui-design',
       'marketing-seo',
-      'tokens-saving',
       'video-generation',
     ],
   },
   product: {
     label: 'Product, Brand & Growth Pod (Unified)',
-    description: 'Unified Product & Growth stack: grill-me, brand-discovery, brand-guidelines, marketingskills, doc-coauthoring, internal-comms, video suite (writing-beats, remotion, hyperframes, brag), and caveman.',
+    description: 'Unified Product & Growth stack: brand-discovery, brand-guidelines, marketingskills, doc-coauthoring, internal-comms, and video suite (writing-beats, remotion, hyperframes, brag).',
     items: UNIFIED_PRODUCT_GROWTH_ITEMS,
   },
   growth: {
     label: 'Product, Brand & Growth Pod (Unified — same as product)',
-    description: 'Unified Product & Growth stack: brand-discovery, brand-guidelines, marketingskills, grill-me, doc-coauthoring, internal-comms, video suite (writing-beats, remotion, hyperframes, brag), and caveman.',
+    description: 'Unified Product & Growth stack: brand-discovery, brand-guidelines, marketingskills, doc-coauthoring, internal-comms, and video suite (writing-beats, remotion, hyperframes, brag).',
     items: UNIFIED_PRODUCT_GROWTH_ITEMS,
   },
   'product-growth': {
@@ -427,46 +312,34 @@ export const TEAM_PRESETS = {
   },
   engineering: {
     label: 'Engineering & QA Pod',
-    description: 'Dev workflow, Playwright webapp testing, superpowers, ponytail, skill-creator, grill-me, doc co-authoring, internal comms, brag docs, and token saving.',
+    description: 'Playwright webapp testing, doc co-authoring, internal comms, and brag docs (complementing built-in grilling-and-planning, engineering-craft, unified-memory, mcp-engineering, and skill-authoring).',
     items: [
       'doc-coauthoring',
       'internal-comms',
-      'using-superpowers',
       'webapp-testing',
-      'skill-creator',
-      'ponytail',
-      'grill-me',
-      'caveman',
       'brag',
     ],
   },
   design: {
     label: 'Design, Brand & Frontend Pod',
-    description: '4-layer UI craft (brand-guidelines -> design-taste-frontend -> frontend-design -> impeccable), brand-discovery, Remotion video, visual webapp testing, grill-me, and caveman.',
+    description: 'Brand guidelines, brand-discovery, Remotion video, and visual webapp testing (complementing built-in frontend-craft).',
     items: [
       'brand-guidelines',
-      'design-taste-frontend',
-      'frontend-design',
-      'impeccable',
       'brand-discovery',
       'webapp-testing',
       'remotion-best-practices',
-      'grill-me',
-      'caveman',
     ],
   },
   video: {
     label: 'Social Media & Website Video Production Pod',
-    description: 'Complete media pipeline: brag -> writing-beats -> remotion-best-practices & hyperframes + brand-guidelines, design-taste-frontend, marketingskills, and caveman.',
+    description: 'Complete media pipeline: brag -> writing-beats -> remotion-best-practices & hyperframes + brand-guidelines and marketingskills.',
     items: [
       'writing-beats',
       'remotion-best-practices',
       'hyperframes',
       'brag',
       'brand-guidelines',
-      'design-taste-frontend',
       'marketingskills',
-      'caveman',
     ],
   },
 };

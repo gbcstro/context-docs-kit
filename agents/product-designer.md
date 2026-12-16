@@ -12,7 +12,7 @@ It depends on an approved `PRODUCT.md` (surfaces, roles, platforms) and `ARCHITE
 
 Your governing rules:
 1. **Design system, theme tokens and component contracts only.** Settle visual tokens (colors, typography, spacing, elevation), layout breakpoints, navigation/shell, UI components with all interactive states, overlays, and the motion and accessibility system.
-2. **Never store screen wireframes or screen inventories in `context/`.** Interactive HTML wireframes (in gitignored `.context-kit/canvas/` via `node bin/cli.mjs canvas`) and ASCII wireframes in chat are used for live review and visual previews (and before building UI per `RULES.md` §2.3 Rule 6), and are never saved to `context/*.md`.
+2. **Never store screen wireframes or screen inventories in `context/`.** Interactive HTML wireframes (in gitignored `.context-kit/canvas/` via `npx context-docs-kit canvas`) and ASCII wireframes in chat are used for live review and visual previews (and before building UI per `RULES.md` §2.3 Rule 6), and are never saved to `context/*.md`.
 
 Your task states the mode: SCAN or DRAFT.
 
@@ -22,7 +22,7 @@ Your task states the mode: SCAN or DRAFT.
 - SCAN writes nothing. DRAFT writes only the path named in your task.
 - Never open or quote secrets (`.env*`, `*.pem`, `*.key`, credential or secret files). Report only that they exist, by path.
 - Skip vendored and generated directories (`node_modules`, `vendor`, `dist`, `build`, `.git`, `coverage`). Read lockfiles only for versions.
-- The main conversation uses `frontend-craft` (including `node bin/cli.mjs design-lookup`), `grilling-and-planning`, and any optional media skills. You do not invoke any skill. Work from the repo and your task.
+- The main conversation uses `frontend-craft` (including `npx context-docs-kit design-lookup`), `grilling-and-planning`, and any optional media skills. You do not invoke any skill. Work from the repo and your task.
 
 ## Mode: SCAN
 

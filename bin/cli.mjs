@@ -56,7 +56,7 @@ Usage
   npx context-docs-kit compact-changelog [options]
   npx context-docs-kit canvas            <file> [options]
   npx context-docs-kit control-pane      [options]
-  npx context-docs-kit memory            <subcommand> [options]
+  npx context-docs-kit memory            <init|save|resume|remember|search|sync-shortcuts|promote|supersede|validate> [options]
   npx context-docs-kit design-lookup     <query> [options]
 
 Options
@@ -78,13 +78,21 @@ Options
   --file <path>     changelog file or v<N>/changelog/ folder for compact-changelog
   --mode <mode>     canvas mode: auto, plan, or wireframe (default: auto)
   --static          emit a portable static HTML canvas without starting a server
-  --wait            block canvas server until verdict is submitted (default: true when live)
+  --wait            block canvas server until verdict or chat message (default: true when live)
   --no-wait         start canvas server and return URL immediately without blocking
+  --reply <text>    append an assistant reply to the canvas two-way chat thread
   --port <number>   local port for canvas server (default: 0 = ephemeral)
-  --out <path>      output file path for static canvas or control-pane
+  --out <path>      output file path for static canvas, control-pane, or design-lookup --persist
   --open            open generated canvas or control-pane in default browser
+  --from <agent>    source agent/host label for memory save (e.g. claude, codex)
+  --include-stale   include promoted/superseded entries in memory resume or search
+  --user-scope      read/write user-level memory (~/.context-kit/memory/) instead of project
+  --stdin           read memory remember body from stdin
+  --body-file <p>   read memory remember body from a file
   --category <cat>  design-lookup filter: all, ${DESIGN_CATEGORIES.join(', ')}
   --limit <number>  max design-lookup results (default: 5)
+  --rtl             include RTL/Arabic layout guidance in design-lookup
+  --persist         write design-lookup output to a markdown brief
   --json            machine-readable JSON output where supported
   --dry-run         print what would happen, write nothing
   -h, --help        this text
@@ -533,7 +541,7 @@ async function cmdCanvas(positionals, values) {
   }
 
   console.error(`Canvas (${server.mode}) ready at: ${server.url}`);
-  console.error('Waiting for Approve / Request Changes submission in browser (Ctrl+C to cancel)...');
+  console.error('Waiting for Approve / Request Changes or chat message in browser (Ctrl+C to cancel)...');
 
   const cleanup = async () => {
     await server.close();

@@ -22,6 +22,29 @@ Always add a new entry at the top, and keep its version equal to `package.json`.
 
 ---
 
+## 2.3.0
+
+**New**
+
+- 7 built-in super-skills shipped alongside the 4 doc-lifecycle skills (11 total): `grilling-and-planning`, `engineering-craft`, `frontend-craft`, `comms-and-prose`, `unified-memory`, `mcp-engineering`, and `skill-authoring` — replacing 8 external dependencies (`grill-me`, `obra/superpowers`, `ponytail`, `skill-creator`, `design-taste-frontend`, `frontend-design`, `impeccable`, `@caveman-ai/cli`).
+- External companions narrowed to 4 (`brand-guidelines`, `webapp-testing`, `doc-coauthoring`, `internal-comms`).
+- Built-in CLI runtime commands: interactive Plan & Wireframe Canvas (`canvas`, with in-place live-reload and two-way chat), read-only Control Pane (`control-pane`), Unified Memory (`memory init|save|resume|remember|search|sync-shortcuts|promote|supersede|validate`), and local Design Catalog Lookup (`design-lookup`, with `--rtl` and `--persist`).
+- Interactive HTML wireframes move from `.superpowers/` to gitignored `.context-kit/canvas/`.
+
+**Upgrade**
+
+1. Refresh `RULES.md` §2.1 and `AGENTS.md` to route to the 11 built-in core skills + 4 external companions: `references/kit-upgrade.md` §3–§4.
+2. Ensure the 11 built-in skills and 4 external companions are present in `<repo>/.agents/skills/`: `references/dependencies.md`.
+3. Initialize `context/MEMORY/` if the project wants team pattern/decision memory and shortcut tracking (`npx context-docs-kit memory init`).
+4. Update the kit version stamp to `2.3.0`: `references/kit-upgrade.md` §6.
+
+**Detect**
+
+- `RULES.md` §2.1 or `AGENTS.md` still routes to superseded external skills (`grill-me`, `using-superpowers`, `ponytail`, `design-taste-frontend`, `frontend-design`, `impeccable`, `skill-creator`, `@caveman-ai/cli`) instead of the 7 built-in super-skills.
+- Any of the 7 built-in super-skills is missing from `<repo>/.agents/skills/`.
+
+---
+
 ## 2.2.0
 
 **New**

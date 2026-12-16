@@ -30,11 +30,12 @@ Restart your assistant after any install.
 
 The same from a shell: `claude plugin marketplace add <repo>` for each, then `claude plugin install context-docs-kit@context-docs-kit`. If you added the kit before its dependencies, add the missing marketplaces and run `/reload-plugins`. Claude Code then installs what it can resolve.
 
-**Option 2: the kit's CLI.** The package is not on npm, so run it from a clone of this repo (see [Development](#development)). Installs the skills, the persona subagents to `~/.claude/agents`, and offers to install any missing companion skills:
+**Option 2: the kit's CLI.** Until the package is published to npm, install the CLI globally from a clone (`npm install -g .` or `npm link`) so `npx context-docs-kit ...` resolves in any project, or run `node bin/cli.mjs` directly from the clone (see [Development](#development)). Installs the skills, the persona subagents to `~/.claude/agents`, and offers to install any missing companion skills:
 
 ```bash
-node bin/cli.mjs install                # your user account
-node bin/cli.mjs install --project      # this repo (.claude/), shared with the team
+npm install -g .                        # makes `npx context-docs-kit` work in any repo
+context-docs-kit install                # your user account
+context-docs-kit install --project      # this repo (.claude/), shared with the team
 ```
 
 **Option 3: the `skills` CLI.**
@@ -97,7 +98,7 @@ Planning, TDD/debugging/review, frontend craft, terse/humanized prose, unified m
 |---|---|
 | Claude Code plugin | `/plugin marketplace update context-docs-kit`, then `/plugin update context-docs-kit@context-docs-kit` |
 | Codex plugin | `codex plugin marketplace upgrade`, then reinstall from `/plugins` |
-| the kit's CLI | `git pull`, then `node bin/cli.mjs update`: updates the kit's skills and persona agents, offers any missing companions, runs `npx skills update -y`, and refreshes the `@latest` CLIs (`impeccable`, `@caveman-ai/cli`) |
+| the kit's CLI | `git pull`, then `node bin/cli.mjs update` (or `context-docs-kit update`): updates the kit's skills and persona agents, offers any missing companions, and runs `npx skills update -y` |
 | `skills` CLI | `npx skills update` (the kit, and any companions installed the same way) |
 
 ### After updating
@@ -276,30 +277,29 @@ Bootstrap ends when the skill exits. §2 is what stops the docs drifting on ever
 
 ## Startup & Company Team Skill Ecosystem
 
-`context-docs-kit` acts as the conductor and shared source of truth (`context/`) for an always-updated ecosystem of 18 external skills and CLI tools across 6 company pillars:
+`context-docs-kit` ships **11 built-in core skills** (covering doc lifecycle, grilling/planning, engineering craft, frontend craft, comms/prose, unified memory, MCP engineering, and skill authoring) and acts as the conductor and shared source of truth (`context/`) for **10 external upstream skills** across 5 external pillars:
 
 ```bash
-# Install context-docs-kit + all 18 startup/company ecosystem skills across all assistants
-node bin/cli.mjs install --target all --ecosystem
+# Install context-docs-kit + all 10 external startup/company ecosystem skills across all assistants
+npx context-docs-kit install --target all --ecosystem
 
 # Or install by team pod (--bundle)
-node bin/cli.mjs install --bundle full-team      # All 6 categories (18 integrations)
-node bin/cli.mjs install --bundle product        # Unified Product, Brand & Growth pod (same as --bundle growth)
-node bin/cli.mjs install --bundle engineering    # Dev workflow, Playwright QA, docs, brag, caveman
-node bin/cli.mjs install --bundle design         # 4-layer UI craft, brand, Remotion, QA
-node bin/cli.mjs install --bundle video          # Social media & website video production suite
+npx context-docs-kit install --bundle full-team      # All 5 external pillars (10 skills)
+npx context-docs-kit install --bundle product        # Unified Product, Brand & Growth pod (same as --bundle growth)
+npx context-docs-kit install --bundle engineering    # Playwright QA, docs, internal comms, brag
+npx context-docs-kit install --bundle design         # Brand guidelines, brand-discovery, Remotion, QA
+npx context-docs-kit install --bundle video          # Social media & website video production suite
 
 # Always keep context-docs-kit + all upstream skills updated
-node bin/cli.mjs update
+npx context-docs-kit update
 ```
 
-| Pillar | Integrated Skills & Tools | How `context-docs-kit` Orchestrates Them |
+| Pillar | Integrated External Skills | How `context-docs-kit` Orchestrates Them |
 |---|---|---|
 | **Documentation & Internal Comms** | `anthropics/skills@doc-coauthoring`, `anthropics/skills@internal-comms` | Co-authors `PRODUCT.md`, `ARCHITECTURE.md`, and RFCs; turns `vN/changelog/` & `vN/CHECKLIST.md` into 3P updates and release notes |
-| **Dev Workflow & QA** | `obra/superpowers`, `anthropics/skills@webapp-testing`, `anthropics/skills@skill-creator`, `DietrichGebert/ponytail`, `mattpocock/skills` (`grill-me`) | Single-question interrogation (`grill-me`), TDD execution (`using-superpowers`, `ponytail`), live Playwright browser verification (`webapp-testing`), and custom repo skills (`skill-creator`) |
-| **UI Principles, Brand & Craft** | `anthropics/skills@brand-guidelines` -> `Leonxlnx/taste-skill@design-taste-frontend` -> `anthropics/skills@frontend-design` -> `npx impeccable install` | Sequenced 4-layer pipeline around `DESIGN.md` and `RULES.md` §2 Rule 6 |
+| **Web QA Verification** | `anthropics/skills@webapp-testing` | Live Playwright browser verification before ticking web acceptance criteria (complements built-in `grilling-and-planning`, `engineering-craft`, `unified-memory`, `mcp-engineering`, and `skill-authoring`) |
+| **Brand Governance** | `anthropics/skills@brand-guidelines` | Brand identity, color ramps, and typographic voice paired with built-in `frontend-craft` (`npx context-docs-kit design-lookup`) and `RULES.md` §2 Rule 6 |
 | **Marketing, SEO & Brand (Unified with Product)** | `coreyhaines31/marketingskills`, `affaan-m/ECC` (`brand-discovery`) | Unified directly into `PRODUCT.md` and the `product`/`growth` pod: brand voice, positioning, CRO, copywriting, technical/programmatic SEO, and GTM launch playbooks |
-| **Token Efficiency** | `npx @caveman-ai/cli@latest` + `compact-changelog` | High-signal low-token communication paired with present-tense docs and 30-day changelog compaction |
 | **Video Generation, Social/Web Media & Brag** | `NousResearch/hermes-agent` (`brag`) -> `mattpocock/skills` (`writing-beats`) -> `remotion-dev/skills` (`remotion-best-practices`) / `heygen-com/hyperframes` | 4-step pipeline for social media reels (`16:9` / `9:16`), website hero walkthroughs, AI avatar explainers, and sprint brag docs |
 
 ### Creating Videos & Media for Social Media or Websites
@@ -307,7 +307,7 @@ node bin/cli.mjs update
 When you ask your assistant to create a launch video, social media reel, or website hero demo, `RULES.md` §2 Rule 6 and `AGENTS.md` automatically run a 4-step pipeline:
 1. **Harvest `context/` Truth:** Reads `PRODUCT.md` (brand voice, incumbent pain, differentiation, CRO hook), `DESIGN.md` (exact semantic color tokens, fonts, radii, motion curves), and `vN/changelog/` / `vN/CHECKLIST.md` (via `brag`).
 2. **Beat-Sheet Gate (`writing-beats`):** Presents a 30–60s narrative Beat Sheet (*Hook -> Mechanism -> Live Proof -> CTA*) in chat for your approval before rendering.
-3. **Render by Target Channel:** Uses `remotion-best-practices` + `design-taste-frontend` + `frontend-design` for programmatic React/UI videos (website embeds or `16:9` / `9:16` social reels), or `hyperframes` for HeyGen AI presenter/storyboard videos.
+3. **Render by Target Channel:** Uses `remotion-best-practices` + `frontend-craft` for programmatic React/UI videos (website embeds or `16:9` / `9:16` social reels), or `hyperframes` for HeyGen AI presenter/storyboard videos.
 4. **Companion Copy (`marketingskills`):** Writes the matching X thread, LinkedIn post, or landing page copy aligned with the video beats.
 
 ## Layout

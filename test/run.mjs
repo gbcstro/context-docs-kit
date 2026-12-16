@@ -535,11 +535,11 @@ test('compactChangelogDir rolls day files older than 30 days into a month file',
 
 console.log('\necosystem & startup team integration');
 
-test('ecosystem registers all 6 categories and 18 upstream integrations', () => {
-  assert.equal(Object.keys(ECOSYSTEM_CATEGORIES).length, 6);
-  assert.equal(ECOSYSTEM_ITEMS.length, 18);
+test('ecosystem registers all 5 external categories and 10 upstream integrations', () => {
+  assert.equal(Object.keys(ECOSYSTEM_CATEGORIES).length, 5);
+  assert.equal(ECOSYSTEM_ITEMS.length, 10);
   const fullTeam = resolveEcosystemSelection('full-team');
-  assert.equal(fullTeam.length, 18);
+  assert.equal(fullTeam.length, 10);
   assert.deepEqual(
     resolveEcosystemSelection('startup').map((i) => i.id),
     fullTeam.map((i) => i.id),
@@ -558,7 +558,6 @@ test('product and growth presets use the exact same unified skill stack', () => 
   assert.deepEqual(productSkills, growthSkills, 'product and growth presets must be identical');
   assert.deepEqual(productSkills, pgSkills, 'product-growth preset must match');
   for (const required of [
-    'grill-me',
     'doc-coauthoring',
     'internal-comms',
     'brand-discovery',
@@ -568,40 +567,32 @@ test('product and growth presets use the exact same unified skill stack', () => 
     'remotion-best-practices',
     'hyperframes',
     'brag',
-    'caveman',
   ]) {
     assert.ok(productSkills.includes(required), `missing ${required} in unified product/growth preset`);
   }
 });
 
-test('buildEcosystemInstallCommands builds skills-cli and custom-cli commands accurately', () => {
-  const items = resolveEcosystemSelection('grill-me,impeccable,caveman');
+test('buildEcosystemInstallCommands builds skills-cli commands accurately', () => {
+  const items = resolveEcosystemSelection('brand-guidelines,writing-beats,marketingskills');
   const globalCmds = buildEcosystemInstallCommands(items, { targets: ['claude', 'antigravity'], project: false });
   assert.equal(globalCmds.length, 3);
 
-  const grillCmd = globalCmds.find((c) => c.id === 'grill-me');
-  assert.match(grillCmd.fullCommand, /npx skills add https:\/\/github\.com\/mattpocock\/skills --skill grill-me -g -a claude-code -a antigravity -y/);
+  const beatsCmd = globalCmds.find((c) => c.id === 'writing-beats');
+  assert.match(beatsCmd.fullCommand, /npx skills add https:\/\/github\.com\/mattpocock\/skills --skill writing-beats -g -a claude-code -a antigravity -y/);
 
-  const impCmd = globalCmds.find((c) => c.id === 'impeccable');
-  assert.equal(impCmd.fullCommand, 'npx --yes impeccable install');
-
-  const cavemanCmd = globalCmds.find((c) => c.id === 'caveman');
-  assert.equal(cavemanCmd.fullCommand, 'npx --yes @caveman-ai/cli@latest');
+  const brandCmd = globalCmds.find((c) => c.id === 'brand-guidelines');
+  assert.match(brandCmd.fullCommand, /npx skills add anthropics\/skills@brand-guidelines -g -a claude-code -a antigravity -y/);
 
   const projCmds = buildEcosystemInstallCommands(items, { targets: ['codex'], project: true });
-  const projGrill = projCmds.find((c) => c.id === 'grill-me');
-  assert.ok(!projGrill.args.includes('-g'), 'project scope should not include -g');
-  assert.ok(projGrill.args.includes('codex'));
-  const projImp = projCmds.find((c) => c.id === 'impeccable');
-  assert.ok(projImp.args.includes('--scope=project'), 'impeccable project install must pass --scope=project');
+  const projBeats = projCmds.find((c) => c.id === 'writing-beats');
+  assert.ok(!projBeats.args.includes('-g'), 'project scope should not include -g');
+  assert.ok(projBeats.args.includes('codex'));
 });
 
-test('buildEcosystemUpdateCommands updates skills and @latest custom CLIs', () => {
+test('buildEcosystemUpdateCommands updates skills via npx skills update', () => {
   const cmds = buildEcosystemUpdateCommands({ project: false, includeCustomCli: true });
-  assert.equal(cmds.length, 3);
+  assert.equal(cmds.length, 1);
   assert.equal(cmds[0].fullCommand, 'npx skills update -g -y');
-  assert.equal(cmds[1].fullCommand, 'npx --yes impeccable@latest install');
-  assert.equal(cmds[2].fullCommand, 'npx --yes @caveman-ai/cli@latest');
 });
 
 test('every skill ships references/ecosystem.md and points to it in SKILL.md', () => {
@@ -625,8 +616,6 @@ test('CLI ecosystem list, ecosystem install --dry-run, and update --dry-run work
 
   const updateDry = execFileSync(process.execPath, [binPath, 'update', '--dry-run']).toString();
   assert.match(updateDry, /npx skills update/);
-  assert.match(updateDry, /impeccable@latest install/);
-  assert.match(updateDry, /@caveman-ai\/cli@latest/);
 });
 
 console.log('\ncompanion skills');
@@ -1049,6 +1038,11 @@ await testAsync('canvas extracts mermaid diagrams, supports live-reload /api/ver
   const srv = await startCanvasServer(planFile, { cwd: repo });
   try {
     const base = `http://127.0.0.1:${srv.port}`;
+    const pageHtml = await (await fetch(`${base}/?key=${srv.token}`)).text();
+    assert.ok(!/window\.location\.reload/.test(pageHtml), 'live-reload must update in place without window.location.reload');
+    assert.match(pageHtml, /syncLiveState/, 'live-reload must fetch /api/state in place');
+    assert.match(pageHtml, /sessionStorage/, 'draft pins must be persisted in sessionStorage');
+
     const v1 = (await (await fetch(`${base}/api/version?key=${srv.token}`)).json()).version;
     appendCanvasReply(planFile, 'Looks good, split step 2.', { cwd: repo });
     const chatRes = await (await fetch(`${base}/api/chat?key=${srv.token}`)).json();
@@ -1056,6 +1050,17 @@ await testAsync('canvas extracts mermaid diagrams, supports live-reload /api/ver
     assert.equal(chatRes.messages[0].role, 'assistant');
     const v2 = (await (await fetch(`${base}/api/version?key=${srv.token}`)).json()).version;
     assert.notEqual(v1, v2, 'version must change after reply/file update');
+
+    const postRes = await fetch(`${base}/api/chat?key=${srv.token}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'user', text: 'Can we move auth to step 1?' }),
+    });
+    assert.equal(postRes.status, 200);
+    const woken = await srv.waitForFeedback();
+    assert.equal(woken.verdict, 'chat');
+    assert.equal(woken.message.text, 'Can we move auth to step 1?');
+    assert.equal(woken.chat.length, 2);
   } finally {
     await srv.close();
     fs.rmSync(repo, { recursive: true, force: true });

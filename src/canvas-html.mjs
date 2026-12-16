@@ -125,7 +125,7 @@ function buildWireframeBridgeScript() {
 </script>`;
 }
 
-function injectBridgeIntoWireframe(html) {
+export function injectBridgeIntoWireframe(html) {
   const bridge = buildWireframeBridgeScript();
   if (/<\/body>/i.test(html)) {
     return html.replace(/<\/body>/i, `${bridge}\n</body>`);
@@ -249,13 +249,28 @@ export function renderCanvasHtml({
   var selectedLabelEl = document.getElementById('selected-label');
   var statusEl = document.getElementById('status-banner');
 
+  var STORAGE_KEY = 'cdk-canvas-pins:' + (DATA.sourcePath || DATA.title || 'canvas');
+  function loadSavedPins() {
+    try {
+      var raw = window.sessionStorage && window.sessionStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) { return []; }
+  }
+  function savePins() {
+    try {
+      if (window.sessionStorage) window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(ui.annotations));
+    } catch (_) {}
+  }
+
   var ui = {
     view: 'cards',
     viewport: 'desktop',
     wfState: 'populated',
     annotateMode: false,
     selected: { id: 'general', label: 'General / Overview', anchorText: '' },
-    annotations: [],
+    annotations: loadSavedPins(),
     chat: Array.isArray(DATA.chatMessages) ? DATA.chatMessages.slice() : [],
   };
 
@@ -478,7 +493,7 @@ export function renderCanvasHtml({
         el('div', { className: 'anno-meta' }, [
           el('span', { className: 'tag ' + a.kind, text: a.kind }),
           el('span', { text: a.targetLabel }),
-          el('button', { type: 'button', className: 'btn small', text: '×', onClick: function () { ui.annotations.splice(idx, 1); renderAnnotations(); } }),
+          el('button', { type: 'button', className: 'btn small', text: '×', onClick: function () { ui.annotations.splice(idx, 1); savePins(); renderAnnotations(); } }),
         ]),
       ];
       if (a.anchorText) children.push(el('div', { className: 'anchor-quote', text: '"' + a.anchorText + '"' }));
@@ -535,6 +550,7 @@ export function renderCanvasHtml({
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      try { if (window.sessionStorage) window.sessionStorage.removeItem(STORAGE_KEY); } catch (_) {}
       showStatus('Submitted "' + verdict + '" to context-docs-kit. You can return to your terminal/assistant.', 'ok');
     } catch (err) {
       showStatus('Submit failed: ' + err.message, 'warn');
@@ -566,6 +582,7 @@ export function renderCanvasHtml({
     };
     if (ui.selected.anchorText) entry.anchorText = ui.selected.anchorText;
     ui.annotations.push(entry);
+    savePins();
     input.value = '';
     selectTarget(ui.selected.id, ui.selected.label, '');
     renderAnnotations();
@@ -592,6 +609,7 @@ export function renderCanvasHtml({
         ui.chat = json.messages || ui.chat;
         input.value = '';
         renderChat();
+        showStatus('Message sent to assistant.', 'ok');
       }
     } catch (_) {}
   });
@@ -620,6 +638,37 @@ export function renderCanvasHtml({
   renderAnnotations();
   renderChat();
 
+  async function syncLiveState() {
+    var sRes = await fetch('/api/state?key=' + encodeURIComponent(DATA.token));
+    if (!sRes.ok) return;
+    var fresh = await sRes.json();
+    if (fresh.title && fresh.title !== DATA.title) {
+      DATA.title = fresh.title;
+      var titleEl = document.querySelector('.topbar .title');
+      if (titleEl) titleEl.textContent = fresh.title;
+      document.title = fresh.title + ' — context-docs-kit Canvas';
+    }
+    if (DATA.mode === 'wireframe') {
+      if (typeof fresh.wireframeSrcDoc === 'string' && fresh.wireframeSrcDoc !== DATA.wireframeSrcDoc) {
+        DATA.wireframeSrcDoc = fresh.wireframeSrcDoc;
+        var frame = document.getElementById('wireframe-frame');
+        if (frame) frame.srcdoc = fresh.wireframeSrcDoc;
+        else renderWireframeMain();
+      }
+    } else if (fresh.planData) {
+      var prevJson = JSON.stringify(DATA.planData || null);
+      var nextJson = JSON.stringify(fresh.planData);
+      if (nextJson !== prevJson) {
+        DATA.planData = fresh.planData;
+        renderPlanMain();
+      }
+    }
+    if (Array.isArray(fresh.chat)) {
+      ui.chat = fresh.chat;
+      renderChat();
+    }
+  }
+
   if (DATA.liveMode) {
     var lastVer = null;
     setInterval(async function () {
@@ -630,7 +679,7 @@ export function renderCanvasHtml({
         if (lastVer === null) { lastVer = j.version; return; }
         if (j.version && j.version !== lastVer) {
           lastVer = j.version;
-          window.location.reload();
+          await syncLiveState();
         }
       } catch (_) {}
     }, 1500);
