@@ -550,6 +550,7 @@ export function renderCanvasHtml({
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       try { if (window.sessionStorage) window.sessionStorage.removeItem(STORAGE_KEY); } catch (_) {}
       showStatus('Submitted "' + verdict + '" to context-docs-kit. You can return to your terminal/assistant.', 'ok');
     } catch (err) {
@@ -602,7 +603,7 @@ export function renderCanvasHtml({
       var res = await fetch('/api/chat?key=' + encodeURIComponent(DATA.token), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: 'user', text: text }),
+        body: JSON.stringify({ role: 'user', text: text, annotations: ui.annotations.slice() }),
       });
       if (res.ok) {
         var json = await res.json();
@@ -669,19 +670,28 @@ export function renderCanvasHtml({
     }
   }
 
+  var pollTimer = null;
   if (DATA.liveMode) {
     var lastVer = null;
-    setInterval(async function () {
+    var pollFailures = 0;
+    pollTimer = setInterval(async function () {
       try {
         var r = await fetch('/api/version?key=' + encodeURIComponent(DATA.token));
         if (!r.ok) return;
+        pollFailures = 0;
         var j = await r.json();
         if (lastVer === null) { lastVer = j.version; return; }
         if (j.version && j.version !== lastVer) {
           lastVer = j.version;
           await syncLiveState();
         }
-      } catch (_) {}
+      } catch (_) {
+        pollFailures += 1;
+        if (pollFailures >= 3 && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
     }, 1500);
   }
 })();

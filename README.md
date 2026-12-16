@@ -1,6 +1,6 @@
 # context-docs-kit
 
-Eleven built-in Agent Skills — **4 foundation-doc lifecycle skills** (`bootstrapping-context-docs`, `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs`) plus **7 engineering, design, and memory super-skills** (`grilling-and-planning`, `engineering-craft`, `frontend-craft`, `comms-and-prose`, `unified-memory`, `mcp-engineering`, `skill-authoring`) — and 11 persona agents that build a project's `context/` foundation docs by **interviewing you** rather than filling in a template, then keep code, design, and docs aligned.
+Eleven built-in Agent Skills — **4 foundation-doc lifecycle skills** (`bootstrapping-context-docs`, `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs`) plus **7 engineering, design, and memory super-skills** (`grilling-and-planning`, `engineering-craft`, `frontend-craft`, `comms-and-prose`, `unified-memory`, `mcp-engineering`, `skill-authoring`) — and 12 persona agents that build a project's `context/` foundation docs by **interviewing you** rather than filling in a template, then keep code, design, and docs aligned.
 
 Every project should start with these docs. The problem is that generated docs and decided docs look identical and behave nothing alike: a template is full of gaps nobody can see. A grilled doc has none — every question in it was closed before it was written. This kit exists to produce the second kind, and to stop the first kind quietly replacing it six weeks later.
 
@@ -197,7 +197,7 @@ Docs are written one at a time in dependency order, each behind an approval gate
 
 Three passes go further than a question:
 
-**The product is wireframed live as you explain it (`grill-me` + `superpowers:brainstorming`).** Before anything else, bootstrap checks that the core kit skills, `grill-me`, `superpowers` (`using-superpowers` + `brainstorming`), and every other skill used by this plugin/package are installed in the **project folder** (`.agents/skills/`, never counting global copies). Then during `PRODUCT.md`, you and the assistant go back and forth over a **clickable interactive HTML wireframe** (via superpowers' browser Visual Companion or a standalone `.superpowers/wireframes/v1-app-wireframe.html` fallback) — updated after every turn with real domain copy, working navigation, forms, and `Populated` / `Empty` / `Error` toggles so you can see and click how your idea actually works as an app before a single doc is drafted. During `DESIGN.md`, candidate palettes, typography, and component states can be previewed right onto that wireframe.
+**The product is wireframed live as you explain it (`grilling-and-planning` + built-in Canvas).** Before anything else, bootstrap checks that the 11 built-in kit skills and the 4 external companion skills are installed in the **project folder** (`.agents/skills/`, never counting global copies). Then during `PRODUCT.md`, you and the assistant go back and forth over a **clickable interactive HTML wireframe** (launched via `npx context-docs-kit canvas .context-kit/canvas/v1-app-wireframe.html --mode wireframe --open`, or `--static` in headless environments) — updated in place after every turn with real domain copy, working navigation, forms, and `Populated` / `Empty` / `Error` toggles so you can see and click how your idea actually works as an app before a single doc is drafted. During `DESIGN.md`, candidate palettes, typography, and component states can be previewed right onto that wireframe.
 
 **Architecture is presented, not described.** Before a word of `ARCHITECTURE.md` is written, you get the stack block, an ASCII repo tree and a system diagram with the binding constraint annotated where it bites — and you approve the picture. A paragraph gets nodded at; a diagram gets corrected. On an existing repo you get two: what's there, what's proposed, and every delta named.
 
@@ -217,7 +217,7 @@ context/
       changelog/        one YYYY-MM-DD.md per day: completed tasks, session
                         logs, why anything changed (older than 30 days
                         rolled into YYYY-MM.md)
-      specs/            design specs (superpowers brainstorming)
+      specs/            design specs (grilling-and-planning)
       plans/            implementation plans (superpowers writing-plans)
       sdd/              finished subagent-driven-development ledgers
 ```

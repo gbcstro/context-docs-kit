@@ -138,7 +138,7 @@ After every other upgrade step is applied, write the kit version into the agent
 file, directly under its `# ` title, replacing any older stamp:
 
 ```markdown
-<!-- context-docs-kit:version 2.2.0 -->
+<!-- context-docs-kit:version 2.3.0 -->
 ```
 
 The version is the newest entry in `references/kit-changelog.md`. Stamp last:

@@ -1,7 +1,7 @@
 {
   "name": "context-docs-kit",
   "version": "2.3.0",
-  "description": "Eleven built-in Agent Skills (4 doc-lifecycle skills: bootstrapping-context-docs, aligning-context-docs, versioning-context-docs, upgrading-context-docs; plus 7 super-skills: grilling-and-planning, engineering-craft, frontend-craft, comms-and-prose, unified-memory, mcp-engineering, skill-authoring) and 11 persona agents that build and maintain a project's context/ foundation docs, plans, UI craft, and memory.",
+  "description": "Eleven built-in Agent Skills (4 doc-lifecycle skills: bootstrapping-context-docs, aligning-context-docs, versioning-context-docs, upgrading-context-docs; plus 7 super-skills: grilling-and-planning, engineering-craft, frontend-craft, comms-and-prose, unified-memory, mcp-engineering, skill-authoring) and 12 persona agents that build and maintain a project's context/ foundation docs, plans, UI craft, and memory.",
   "author": {
     "name": "Gabriel Castro"
   },
@@ -12,7 +12,7 @@
   "interface": {
     "displayName": "Context Docs Kit",
     "shortDescription": "Interview-driven product, architecture, schema, design and rules docs",
-    "longDescription": "Eleven built-in Agent Skills and 11 persona agents that interview you into context/ foundation docs, enforce engineering and frontend craft, manage session and team memory, and keep code, design, and docs aligned.",
+    "longDescription": "Eleven built-in Agent Skills and 12 persona agents that interview you into context/ foundation docs, enforce engineering and frontend craft, manage session and team memory, and keep code, design, and docs aligned.",
     "developerName": "Gabriel Castro",
     "category": "Productivity"
   }

@@ -348,6 +348,7 @@ export async function startCanvasServer(
               mode: fresh.mode,
               sourcePath: fresh.sourcePath,
               message: entry,
+              annotations: Array.isArray(parsed.annotations) ? parsed.annotations : [],
               chat: messages,
               submittedAt: entry.at,
             });

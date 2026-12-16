@@ -33,7 +33,7 @@ Never ask the user facts the repository already answers:
 
 ## Stage 2 — Brainstorm & Grill (One Question at a Time)
 
-Combine `superpowers:brainstorming` (open discovery of purpose, constraints, and success criteria) with `grill-me` (walking every branch of the decision tree):
+Combine open discovery (purpose, constraints, and success criteria) with systematic decision-tree grilling (walking every branch before locking a design):
 
 1. **Dependencies before dependents.** Settle user capability, data ownership, and trust boundaries before picking libraries, schemas, or UI layout.
 2. **One question per turn.** Never dump a 10-question survey. Prefer crisp multiple-choice options when branches are bounded; keep it open-ended when exploring product intent.
@@ -47,7 +47,7 @@ Combine `superpowers:brainstorming` (open discovery of purpose, constraints, and
 
 ## Stage 3 — Design Spec First (Mandatory Before Any Plan)
 
-Like `superpowers:brainstorming`, **never write an implementation plan until the Design Spec is written, reviewed, and approved**. All scratch HTML stays in gitignored `.context-kit/canvas/` (never inside `context/*.md`).
+**Never write an implementation plan until the Design Spec is written, reviewed, and approved.** All scratch HTML stays in gitignored `.context-kit/canvas/` (never inside `context/*.md`).
 
 1. **UI / User-Facing Flows (Wireframe Loop):** Build a clickable multi-screen prototype and launch it via:
    ```bash

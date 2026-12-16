@@ -1054,12 +1054,17 @@ await testAsync('canvas extracts mermaid diagrams, supports live-reload /api/ver
     const postRes = await fetch(`${base}/api/chat?key=${srv.token}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role: 'user', text: 'Can we move auth to step 1?' }),
+      body: JSON.stringify({
+        role: 'user',
+        text: 'Can we move auth to step 1?',
+        annotations: [{ targetId: 'sec-1-flow', targetLabel: 'Flow', kind: 'change', comment: 'Reorder step' }],
+      }),
     });
     assert.equal(postRes.status, 200);
     const woken = await srv.waitForFeedback();
     assert.equal(woken.verdict, 'chat');
     assert.equal(woken.message.text, 'Can we move auth to step 1?');
+    assert.equal(woken.annotations.length, 1);
     assert.equal(woken.chat.length, 2);
   } finally {
     await srv.close();
