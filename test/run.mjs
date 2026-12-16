@@ -51,6 +51,7 @@ import {
   persistDesignBrief,
 } from '../src/design-lookup.mjs';
 import { runUiCheck, formatUiCheck } from '../src/ui-check.mjs';
+import { formatSyncSkillsReport, syncSkills } from '../src/sync-skills.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -1204,6 +1205,69 @@ test('canvas --mode variants supports directory and JSON manifests for side-by-s
   );
   assert.equal(cliOut.mode, 'variants');
   assert.ok(fs.existsSync(cliOut.htmlPath));
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+test('syncSkills tracks added/updated/removed skills, flags unrouted custom skills, and emits rereadPaths', () => {
+  const repo = tmpHome();
+  const skillDir = (name) => path.join(repo, '.agents', 'skills', name);
+  fs.mkdirSync(skillDir('grilling-and-planning'), { recursive: true });
+  fs.writeFileSync(
+    path.join(skillDir('grilling-and-planning'), 'SKILL.md'),
+    '---\nname: grilling-and-planning\ndescription: Grill and plan.\n---\n# Grill\n',
+  );
+  fs.mkdirSync(skillDir('custom-deploy'), { recursive: true });
+  fs.writeFileSync(
+    path.join(skillDir('custom-deploy'), 'SKILL.md'),
+    '---\nname: custom-deploy\ndescription: Deploy workflow.\n---\n# Deploy\n',
+  );
+  fs.mkdirSync(path.join(repo, 'context'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'context', 'RULES.md'), '# Rules\n');
+  fs.writeFileSync(path.join(repo, 'AGENTS.md'), '# Repo\n<!-- context-docs-kit:version 2.3.0 -->\n');
+
+  const first = syncSkills({ cwd: repo });
+  assert.equal(first.counts.total, 2);
+  assert.deepEqual(first.diff.added, ['custom-deploy', 'grilling-and-planning']);
+  assert.deepEqual(first.unroutedCustomSkills, ['custom-deploy']);
+  assert.equal(first.needsTemplateUpgrade, true);
+  assert.equal(first.rereadPaths.length, 2);
+
+  // Second run with no edits has empty rereadPaths
+  const second = syncSkills({ cwd: repo });
+  assert.deepEqual(second.rereadPaths, []);
+  assert.equal(second.diff.unchanged.length, 2);
+
+  // Editing one skill surfaces only that skill in rereadPaths
+  fs.writeFileSync(
+    path.join(skillDir('custom-deploy'), 'SKILL.md'),
+    '---\nname: custom-deploy\ndescription: Deploy workflow v2.\n---\n# Deploy v2\n',
+  );
+  const third = syncSkills({ cwd: repo });
+  assert.deepEqual(third.diff.updated, ['custom-deploy']);
+  assert.deepEqual(third.rereadPaths, ['.agents/skills/custom-deploy/SKILL.md']);
+
+  // --all returns all skills even when unchanged
+  const fourth = syncSkills({ cwd: repo, all: true });
+  assert.equal(fourth.rereadPaths.length, 2);
+  assert.match(formatSyncSkillsReport(fourth), /Re-read from disk in this session:/);
+
+  // Removing a skill records removal
+  fs.rmSync(skillDir('custom-deploy'), { recursive: true, force: true });
+  const fifth = syncSkills({ cwd: repo });
+  assert.deepEqual(fifth.diff.removed, ['custom-deploy']);
+
+  // CLI sync-skills --apply --json + --pull --dry-run
+  const binPath = path.join(ROOT, 'bin', 'cli.mjs');
+  const cliOut = JSON.parse(
+    execFileSync(process.execPath, [binPath, 'sync-skills', '--apply', '--json'], { cwd: repo }).toString(),
+  );
+  assert.equal(cliOut.counts.core, CORE_SKILLS.length);
+  assert.equal(cliOut.missingCore.length, 0);
+
+  const pullDry = execFileSync(process.execPath, [binPath, 'sync-skills', '--pull', '--dry-run'], { cwd: repo }).toString();
+  assert.match(pullDry, /\[dry-run\] npx --yes skills add gbcstro\/context-docs-kit/);
+  assert.match(pullDry, /\[dry-run\] npx --yes skills update -p -y/);
+
   fs.rmSync(repo, { recursive: true, force: true });
 });
 

@@ -1,6 +1,6 @@
 {
   "name": "context-docs-kit",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "11 built-in Agent Skills (4 context/ doc-lifecycle skills + 7 engineering/design/memory super-skills) and 12 persona agents that interview you into foundation docs and keep code, design, and docs aligned. Installs into Claude Code, Codex, Gemini CLI or Antigravity.",
   "type": "module",
   "license": "MIT",

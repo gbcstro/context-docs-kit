@@ -51,9 +51,11 @@ Invoke the matching skill from `.agents/skills/` **before** acting:
 | Creating or packaging repeatable repo skills | `skill-authoring` |
 | Long-form collaborative specs, RFCs, ADRs | `doc-coauthoring` |
 | Release notes, 3P status updates | `internal-comms` |
-| Context docs drift, version close, or kit upgrade | `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs` |
+| Context docs drift, version close, kit upgrade, or sync/reload skills | `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs` |
 
 **Auto-invoke `grilling-and-planning`.** Before starting any new feature, plan, or design or architecture decision, and whenever a requirement is ambiguous, run `grilling-and-planning` without being asked: one question at a time until every branch is resolved, then act. Skip it only for trivial, fully specified changes (typo, rename, a bug with a known fix).
+
+**Skill sync & reload ("sync skills" / "look at the skills again").** When asked to sync, update, refresh, or re-read skills, run `npx context-docs-kit sync-skills` (add `--pull` to fetch upstream updates, or `--all` to re-read every skill), read the returned `SKILL.md` paths in `.agents/skills/` directly from disk so the active session adopts edits immediately, and run `upgrading-context-docs` if `RULES.md` §2.1 or the kit stamp fell behind.
 
 **Every work artifact lives in `context/`.** All planning, execution, memory, and change records for the current version go under `context/PROGRESS/v<current>/` (and `context/MEMORY/` for cross-session team memory). This overrides every skill's default location:
 

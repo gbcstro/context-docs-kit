@@ -99,11 +99,16 @@ Planning, TDD/debugging/review, frontend craft, terse/humanized prose, unified m
 | Claude Code plugin | `/plugin marketplace update context-docs-kit`, then `/plugin update context-docs-kit@context-docs-kit` |
 | Codex plugin | `codex plugin marketplace upgrade`, then reinstall from `/plugins` |
 | the kit's CLI | `git pull`, then `node bin/cli.mjs update` (or `context-docs-kit update`): updates the kit's skills and persona agents, offers any missing companions, and runs `npx skills update -y` |
-| `skills` CLI | `npx skills update` (the kit, and any companions installed the same way) |
+| `skills` CLI (project) | `npx context-docs-kit sync-skills --pull` (pulls upstream updates for the kit & companions, diffs `.agents/skills/`, and lists changed `SKILL.md` files to re-read) |
+| `skills` CLI (global) | `npx skills update` (the kit, and any companions installed the same way) |
 
 ### After updating
 
-1. **Restart your assistant.** Skills are loaded at startup.
+1. **Sync & re-read mid-session (no restart needed for `.agents/skills/`):**
+   ```
+   > sync the skills and look at them again
+   ```
+   `upgrading-context-docs` runs `npx context-docs-kit sync-skills` (add `--pull` to fetch upstream updates), re-reads changed `SKILL.md` files directly from disk so the active chat adopts them immediately, and flags any custom skills missing from `RULES.md` §2.1. *(Restart your assistant if you also need host `/slash` autocomplete menus refreshed.)*
 2. **New projects:** nothing else. `set up the context docs for this project` writes the current template.
 3. **Projects that already have `context/` docs:** ask
 
@@ -172,16 +177,40 @@ Later, when things have moved:
 > v1 is done, let's start v2
 ```
 
-## The four skills
+## The 11 built-in skills
+
+Four doc-lifecycle skills plus seven standalone super-skills — so you do not have to install or wire external marketplaces separately:
 
 | Skill | Runs when |
 |---|---|
 | **`bootstrapping-context-docs`** | there are no foundation docs yet, or the set is partial |
 | **`aligning-context-docs`** | the docs and the code have drifted, or a decision changes inside the current version |
 | **`versioning-context-docs`** | a version is finished and the next one opens |
-| **`upgrading-context-docs`** | the kit was updated and an existing project should move onto the new template |
+| **`upgrading-context-docs`** | the kit was updated, an existing project should move onto the new template, or you ask to sync/re-read skills (`npx context-docs-kit sync-skills`) |
+| **`grilling-and-planning`** | starting any new feature, spec, plan, ADR, interactive HTML Canvas review, or worktree SDD |
+| **`engineering-craft`** | writing, fixing, TDD, debugging, security hardening, DB/API design, refactoring, or code review |
+| **`frontend-craft`** | designing or building UI, running `design-lookup` / `ui-check`, modern web platform APIs, or craft audits |
+| **`comms-and-prose`** | terse chat output (`caveman`) and removing AI writing patterns from docs/PRs/copy (`humanizer`) |
+| **`unified-memory`** | saving/resuming cross-session handoffs, team `context/MEMORY/`, `shortcut:` debt, or the pure-read Control Pane |
+| **`mcp-engineering`** | designing, implementing, securing, and evaluating MCP servers |
+| **`skill-authoring`** | packaging repeatable workflows or promoted patterns into `.agents/skills/` with evals |
 
 Each has one job and one trigger, so your assistant picks the right one without being told.
+
+### Built-in super-skills & upstream lineage
+
+The 7 built-in super-skills and 6 engineering/review persona agents (`code-reviewer`, `security-auditor`, `test-engineer`, `debugger`, `performance-optimizer`, `refactor-architect`) synthesize and credit these open-source projects:
+
+| Built-in Super-Skill / Agents | Source Skills & Repositories Combined | What Was Integrated |
+|---|---|---|
+| **`grilling-and-planning`** | • [Grill Me](https://github.com/mattpocock/skills/blob/main/docs/productivity/grill-me.md) ([mattpocock/skills](https://github.com/mattpocock/skills))<br>• [Superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `using-git-worktrees`, `subagent-driven-development`)<br>• [Everything Claude Code (ECC)](https://github.com/affaan-m/everything-claude-code) (`plan-canvas`)<br>• [WS Hobson Agents](https://github.com/wshobson/agents) (`architecture-patterns`, `architecture-decision-records`) | Single-question decision-tree interrogation, Socratic brainstorming, 2–3 approach comparison, Design Spec First + Spec Self-Review gate, micro-step plans, interactive HTML Plan/Wireframe Canvas (`npx context-docs-kit canvas`), ADRs, git worktrees, and two-stage SDD review |
+| **`engineering-craft`** | • [Ponytail](https://github.com/DietrichGebert/ponytail)<br>• [Superpowers](https://github.com/obra/superpowers) (`test-driven-development`, `systematic-debugging`, `verification-before-completion`)<br>• [Everything Claude Code (ECC)](https://github.com/affaan-m/everything-claude-code)<br>• [WS Hobson Agents](https://github.com/wshobson/agents) (`api-design-principles`, `database-design`, `database-migrations`, `comprehensive-review`, `code-refactoring`, `debugging-toolkit`, testing patterns) | Smallest complete diff, reuse-first search, rule of three, `shortcut:` debt tags, red-green-refactor TDD, 4-phase root-cause debugging, verification-before-completion, trust-boundary security guardrails, API/DB patterns, and safe refactoring |
+| **`frontend-craft`** | • [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)<br>• [Taste](https://github.com/Leonxlnx/taste-skill) (`design-taste-frontend`)<br>• [Anthropic Frontend](https://github.com/anthropics/skills/tree/main/skills/frontend-design)<br>• [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance)<br>• [Impeccable](https://github.com/pbakaus/impeccable)<br>• [WS Hobson Agents](https://github.com/wshobson/agents) (`tailwind-design-system`, `responsive-design`, `frontend-developer`) | Pure-Node design catalog (`design-lookup` + `--brief` + `--rtl`), anti-slop taste dials, cohesive aesthetic direction, native web APIs (`<dialog>`, Popover, Anchor Positioning, `@container`, Subgrid, `oklch()`, View Transitions, INP/LCP/CLS), visual steering/audit passes, and deterministic `ui-check` |
+| **`comms-and-prose`** | • [Caveman](https://github.com/JuliusBrussee/caveman)<br>• [Humanizer](https://github.com/blader/humanizer) | Dual-scope contract: terse, zero-filler `caveman` chat/terminal replies paired with `humanizer` AI-pattern removal on committed docs, PRs, release notes, and copy |
+| **`unified-memory`** | • [Everything Claude Code (ECC)](https://github.com/affaan-m/everything-claude-code) (`unified-memory`, `control-pane`)<br>• [Ponytail](https://github.com/DietrichGebert/ponytail) (`shortcut:` ledger) | Committed team patterns/decisions (`context/MEMORY/`), gitignored session handoffs (`.context-kit/sessions/`), `shortcut:` debt sync, pattern promotion/superseding, and pure-read HTML Control Pane |
+| **`mcp-engineering`** | • [MCP Builder (Anthropic)](https://github.com/anthropics/skills/tree/main/skills/mcp-builder) | 4-phase MCP server workflow: API research & workflow tools, TypeScript/Python SDK patterns, `stdio`/HTTP security review, and multi-step evaluation suites |
+| **`skill-authoring`** | • [Skill Creator (Anthropic)](https://github.com/anthropics/skills/tree/main/skills/skill-creator)<br>• [WS Hobson Agents](https://github.com/wshobson/agents) | Progressive-disclosure `SKILL.md` authoring (8 KB cap), trigger-tuned descriptions, baseline/trigger `evals/evals.json`, and `context/MEMORY/` promotion |
+| **Build & review agents** (`agents/*.md`) | • [WS Hobson Agents](https://github.com/wshobson/agents)<br>• [Everything Claude Code (ECC)](https://github.com/affaan-m/everything-claude-code)<br>• [Ponytail](https://github.com/DietrichGebert/ponytail) (`ponytail-review`) | Six engineering/review personas (`code-reviewer`, `security-auditor`, `test-engineer`, `debugger`, `performance-optimizer`, `refactor-architect`) alongside the 6 doc-bootstrap personas |
 
 ## What it actually does
 
@@ -313,15 +342,22 @@ When you ask your assistant to create a launch video, social media reel, or webs
 ## Layout
 
 ```
-bin/cli.mjs                    install / uninstall / list
-src/                           targets, installer, manifest, shared-reference sync
+bin/cli.mjs                    install / update / sync-skills / uninstall / list / canvas / control-pane / memory / design-lookup / ui-check
+src/                           targets, installer, manifest, runtime tools, shared-reference sync
 shared/references/             canonical copies of everything more than one skill needs
 skills/
   bootstrapping-context-docs/  process, gates, grilling, architecture gate, worked-example loop
   aligning-context-docs/       three-way drift scan, in-version change protocol, cascade
   versioning-context-docs/     close a version, account for every item, open the next
-  upgrading-context-docs/      what's new in the kit, migrate a project onto it
-agents/                        five doc personas + the critic (source; rendered to TOML for Codex)
+  upgrading-context-docs/      what's new in the kit, migrate a project, sync & re-read skills
+  grilling-and-planning/       grill + brainstorm + spec-first + plan canvas + worktrees/SDD
+  engineering-craft/           minimal diffs + TDD + debugging + API/DB + security + review
+  frontend-craft/              design-lookup + taste + modern web + impeccable audit + ui-check
+  comms-and-prose/             caveman chat mode + humanizer prose cleanup
+  unified-memory/              team memory + session handoffs + shortcut debt + control pane
+  mcp-engineering/             4-phase MCP server design, security, and evals
+  skill-authoring/             progressive-disclosure skill authoring and evals
+agents/                        6 doc personas + 6 engineering/review personas (rendered to TOML for Codex)
 .claude-plugin/                Claude Code plugin + marketplace manifests (Codex reads the marketplace too)
 .codex-plugin/                 Codex plugin manifest
 ```

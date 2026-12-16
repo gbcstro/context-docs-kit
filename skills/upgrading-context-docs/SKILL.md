@@ -1,6 +1,6 @@
 ---
 name: upgrading-context-docs
-description: Use when the context-docs-kit skills were updated and an existing project's context/ docs should move to the newest kit template - the user asks what's new in the kit, asks to upgrade or migrate the context docs to the latest kit, or the project's agent file has an older context-docs-kit:version stamp (or none). It reports what changed since the project's kit version and applies each migration on a yes. Do not use to create docs that do not exist yet (use bootstrapping-context-docs), to fix drift between the docs and the code (use aligning-context-docs), or to close a version (use versioning-context-docs).
+description: Use when the context-docs-kit skills were updated, when the user asks to sync, update, refresh, reload, or look at the skills again ("sync skills", "update the skills", "look at the skills again"), or when an existing project's context/ docs should move to the newest kit template - the user asks what's new in the kit, asks to upgrade or migrate the context docs to the latest kit, or the project's agent file has an older context-docs-kit:version stamp (or none). It syncs and re-reads updated SKILL.md files from disk, reports what changed since the project's kit version, and applies each migration on a yes. Do not use to create docs that do not exist yet (use bootstrapping-context-docs), to fix drift between the docs and the code (use aligning-context-docs), or to close a version (use versioning-context-docs).
 license: MIT
 ---
 
@@ -21,11 +21,21 @@ wiring, and the project's own content is moved as it is.
 ## When to Use
 
 - The user updated the kit and asks what's new, or how a project gets it
+- The user asks to **sync, update, refresh, reload, or re-read skills** ("sync skills", "update the skills", "look at the skills again")
 - The user asks to upgrade, migrate or refresh the context docs to the latest kit
 - The agent file's `<!-- context-docs-kit:version X.Y.Z -->` stamp is older than the newest entry in `references/kit-changelog.md`, or missing
 - `aligning-context-docs` found a kit-upgrade finding and the user wants the full walk
 
 **Do NOT use for:** a project with no `context/` docs (`bootstrapping-context-docs`); docs that disagree with the code (`aligning-context-docs`); closing a version (`versioning-context-docs`).
+
+## Skill Sync & Reload Mode ("sync skills" / "look at the skills again")
+
+Assistants load skill catalogs at session startup, so editing or updating files in `.agents/skills/` is invisible to the active session unless the files are re-read from disk. Whenever the user asks to sync, update, refresh, or look at the skills again:
+
+1. **Run `npx context-docs-kit sync-skills --json`** (pass `--pull` if the user wants upstream updates fetched from GitHub; pass `--all` when the user wants every skill re-inspected rather than only changed ones).
+2. **Re-read from disk right now:** For every path in `rereadPaths`, read `<repo>/<path>` directly with your file-reading tool so this session immediately adopts the updated skill instructions without waiting for a restart.
+3. **Check gaps & custom routing:** Report `diff` (`+added`, `~updated`, `-removed`), any `missingCore` / `missingCompanions`, any `oversized` (`> 8 KB`) `SKILL.md`, and any `unroutedCustomSkills` not yet listed in `context/RULES.md` §2.1 (offer to add them if `RULES.md` exists).
+4. **Cascade to template upgrade if behind:** If `needsTemplateUpgrade` is `true`, continue directly into **Step 1 — Find where the project stands** below. Otherwise close with a concise summary (and note in one line if a host restart is still needed to refresh host `/slash` autocomplete menus).
 
 ## Before You Start
 

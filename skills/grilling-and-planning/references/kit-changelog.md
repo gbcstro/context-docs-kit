@@ -22,6 +22,23 @@ Always add a new entry at the top, and keep its version equal to `package.json`.
 
 ---
 
+## 2.3.1
+
+**New**
+
+- `sync-skills` CLI command (`npx context-docs-kit sync-skills [--pull] [--apply] [--all]`) + Skill Sync & Reload protocol in `upgrading-context-docs` and `RULES.md` §2.1: updates project-local skills, indexes `.agents/skills/` changes in gitignored `.context-kit/skills-index.json`, flags unrouted custom skills, and tells the active assistant which `SKILL.md` files to re-read from disk immediately when you prompt *"sync skills"* or *"look at the skills again"*.
+
+**Upgrade**
+
+1. Refresh `RULES.md` §2.1 and `AGENTS.md` to add the Skill Sync & Reload trigger: `references/kit-upgrade.md` §3–§4.
+2. Stamp `AGENTS.md` with `2.3.1`: `references/kit-upgrade.md` §6.
+
+**Detect**
+
+- `RULES.md` §2.1 or `AGENTS.md` lacks the `Skill sync & reload` rule.
+
+---
+
 ## 2.3.0
 
 **New**
