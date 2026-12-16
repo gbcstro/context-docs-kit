@@ -1,12 +1,12 @@
 ---
 name: frontend-craft
-description: Use when designing, building, reviewing, or polishing any web UI, design system, landing page, or frontend component. Unifies zero-Python design-catalog lookup (npx context-docs-kit design-lookup), anti-slop Taste calibration and business-kind gating, cohesive frontend construction, Google Modern Web Guidance (Baseline fallbacks, SSR/React traps, Tailwind v4, React 19), and Impeccable Surface Modes and bounded critique/hardening passes.
+description: Use when designing, building, reshaping, steering, auditing, hardening, or polishing any web UI, design system, landing page, dashboard, or frontend component. Unifies zero-Python design-system brief generation (npx context-docs-kit design-lookup --brief), static UI defect checks (npx context-docs-kit ui-check), two-pass anti-slop design planning, Taste dials, modern web platform recipes (Baseline fallbacks, Tailwind v4, React 19), full Impeccable-style command playbooks, and clean delegation to upstream impeccable when installed.
 license: MIT
 ---
 
 # Frontend Craft
 
-Build distinctive, accessible, fast web interfaces backed by real tokens, native browser capabilities, and a systematic craft audit — never generic AI templates.
+Build distinctive, accessible, fast web interfaces backed by real tokens, native browser capabilities, and systematic craft playbooks — never generic AI templates.
 
 ## Shared Context
 
@@ -14,50 +14,61 @@ Read `references/hosts.md`, `references/dependencies.md`, `references/closing-qu
 
 ---
 
-## Stage 1 — Business-Kind Gate, Catalog Lookup & Taste Calibration
+## Mandatory Setup & Pre-Edit Rule
 
-1. **Read `context/DESIGN.md` and `context/PRODUCT.md` first** when present. Use existing semantic tokens (`--bg-base`, `--surface`, `--text-primary`, `--accent-primary`) rather than inventing new hex values.
-2. **Apply the Business-Kind Gate first:**
-   - **`software / gaming / tech`:** Structural dark/light workbenches, precision grids, and subtle shaders/data visualizations fit.
-   - **`product / service / place` (cafes, clinics, shops, hospitality, physical goods):** Dark tech/shader/neon effects are **forbidden**. Lead with real or realistic stand-in photography, natural surfaces, and clear service/booking actions.
-3. **Query the built-in Node design catalog** (curated baseline seed — override/extend in `context/DESIGN.md`):
+1. **Read `context/DESIGN.md` and `context/PRODUCT.md` first** when present (never invent conflicting hex tokens if semantic tokens already exist).
+2. **Always read `references/craft-floor.md` before any UI edit**, including small refinements. It enforces *"The brief wins"*, *"Refinement preserves; redesign replaces"*, the 5 AI-tell bans, all 8 interactive states, and UI copywriting rules.
+3. **Load only the playbook(s) needed for the current task** from the command router below.
+
+---
+
+## Command & Playbook Router
+
+| Task / Command | Load Reference | When to Use |
+|---|---|---|
+| **Any UI edit (mandatory)** | `references/craft-floor.md` | Quality floor, core laws, AI-tell bans, 8 states, UI copy rules |
+| **New UI / redesign / `shape` / `document` / `extract` / `onboard`** | `references/design-process.md` | Business-Kind Gate, Taste dials, Two-Pass Design Plan, token extraction, empty/first-run flows |
+| **Surface modes & visual steering (`bolder`, `quieter`, `distill`, `colorize`, `typeset`, `layout`, `animate`, `delight`, `overdrive`, `adapt`)** | `references/steer-and-enhance.md` | Pick `Persuade` / `Operate` / `Read` / `Experience`, steer off-tone UI, add purposeful motion or responsive craft |
+| **Platform code (`<dialog>`, `popover`, Anchor Positioning, `@container`, Subgrid, `oklch()`, Tailwind v4, React 19)** | `references/modern-web-platform.md` | Copy-ready native CSS/HTML recipes, `@supports` fallbacks, SSR/React 19 traps, 3-layer `@theme` tokens |
+| **Evaluate, fix & ship (`critique`, `audit`, `harden`, `clarify`, `optimize`, `polish`)** | `references/impeccable-audit.md` | 6-point UX rubric, a11y/semantics audit, edge-case hardening, microcopy clarity, CWV perf, bounded polish ceiling |
+
+---
+
+## Core 4-Stage Workflow (New Surface or Redesign)
+
+### Stage 1 — Brief, Business-Kind Gate & Two-Pass Plan
+1. Read `references/design-process.md` and `references/craft-floor.md`.
+2. Generate a baseline Design System Brief (palette, fonts, style, Surface Mode, Taste dials, UX/stack rules, anti-patterns):
    ```bash
-   npx context-docs-kit design-lookup "<industry or stack>" [--category palette|font|style|ux|stack|chart|icon|rtl] [--rtl] [--persist]
+   npx context-docs-kit design-lookup "<industry and stack>" --brief [--rtl] [--persist]
    ```
-4. **Calibrate Taste dials explicitly** before coding:
-   - `DESIGN_VARIANCE` (1–10): structural boldness & asymmetry vs. disciplined workbench symmetry
-   - `MOTION_INTENSITY` (1–10): quiet <120ms micro-transitions vs. expressive reveals
-   - `VISUAL_DENSITY` (1–10): airy editorial vs. compact high-density tables/dashboards
-5. **Layout, Copy & Hygiene Guardrails:**
-   - **Two-pass uniqueness check:** Reject generic AI clichés — purple-cyan gradients, warm cream + terracotta `#D97757` defaults, arbitrary `01/02/03` numbering, identical 3-box icon grids, and cards nested inside cards.
-   - **Screen discipline:** One primary section per screen on marketing/landing pages, no redundant captions under self-explanatory visuals, and a ~60–80 word/screen copy ceiling on visual heroes.
-   - **UI copywriting:** Keep button-to-toast verb parity (`"Publish"` → `"Published"`, `"Archive"` → `"Archived"`), and write non-apologetic, actionable error messages.
-   - **PII & placeholder hygiene:** Never use Lorem Ipsum, real postcodes, real phone numbers, or real emails — use `.example` domains and realistic domain data.
+   *(Use `--category palette|font|style|ux|stack|chart|icon|rtl` for targeted lookups.)*
+3. Complete the **Two-Pass Design Plan** (Pass 1: tokens, type roles, ASCII wireframe, signature focal point -> Pass 2: uniqueness critique against the 5 AI-tell clusters) before writing production code.
+
+### Stage 2 — Interactive Wireframe Gate
+For multi-screen interfaces or when `context/DESIGN.md` exists:
+- Preview layout structure in the built-in Canvas (`npx context-docs-kit canvas <wireframe.html> --mode wireframe --open`, or `--static`) with `Populated | Empty | Error` and `Desktop | Mobile 390px` toggles.
+- Keep raw HTML wireframes in gitignored `.context-kit/canvas/`, never inside `context/*.md`.
+
+### Stage 3 — Modern Web Construction
+Load `references/modern-web-platform.md` and build with:
+- Semantic tokens in `oklch()` / Tailwind v4 `@theme`, `@layer` specificity hygiene, and `100dvh` mobile sizing.
+- Native `<dialog>`, `popover`, CSS Anchor Positioning (with `@supports` fallbacks), `@container`, Subgrid, and `:has()`.
+- All 8 interactive states (`default`, `hover`, `active`, `focus-visible`, `disabled`, `loading`, `empty`, `error`) and tight React 19 `'use client'` boundaries.
+
+### Stage 4 — Static Check, Critique & Bounded Polish
+Load `references/impeccable-audit.md` before shipping:
+1. Run the built-in static craft & anti-slop scanner:
+   ```bash
+   npx context-docs-kit ui-check <target-dir-or-file>
+   ```
+2. Follow the **Bounded Polish Ceiling**: one batched inspect pass across **`1440px`, `1024px`, `768px`, and `390px`** (via `webapp-testing` / Playwright / Chrome DevTools if installed), one consolidated fix batch, and at most one confirmation pass.
 
 ---
 
-## Stage 2 — Interactive Wireframe Gate
+## Ecosystem Delegation (When Upstream Tools Are Installed)
 
-Before implementing production UI surfaces (when `context/DESIGN.md` exists or building a multi-screen interface):
-- Preview the layout in the built-in Canvas (`npx context-docs-kit canvas <wireframe.html> --mode wireframe --open`, or `--static`) with `Populated | Empty | Error` states and `Desktop | Mobile 390px` toggles.
-- Never save raw HTML wireframes inside `context/*.md`; keep them in gitignored `.context-kit/canvas/`.
-
----
-
-## Stage 3 — Modern Web Construction
-
-Load `references/modern-web-platform.md` for native platform standards, Baseline fallbacks, SSR/React 19 traps, and Tailwind v4 conventions:
-- **Layout:** Prefer CSS Grid, Subgrid, `@container` queries, logical properties (`inline`/`block`), and `100dvh` on mobile.
-- **Native Overlays:** Prefer `<dialog>`, HTML `popover`, and CSS Anchor Positioning with Baseline progressive-enhancement fallbacks.
-- **Color, Specificity & Motion:** Use semantic CSS custom properties (`oklch()` / `color-mix()`), low flat CSS specificity (`@layer`), animate only `transform` and `opacity`, and honor `prefers-reduced-motion: reduce`.
-- **All 8 Interactive States:** Every interactive control handles `default`, `hover`, `active`, `focus-visible`, `disabled`, `loading`, `empty`, and `error`.
-
----
-
-## Stage 4 — Impeccable Critique, Harden & Bounded Polish
-
-Load `references/impeccable-audit.md` before shipping UI work:
-- **Pick the Surface Mode** (`Persuade`, `Operate`, `Read`, `Experience`) so density and hierarchy match the surface's job.
-- **Steer when off-tone:** `bolder`, `quieter`, `distill`, `colorize`, `typeset`, `layout`.
-- **Bounded polish ceiling:** One batched inspect pass, one fix batch, at most one confirm pass — stop over-iterating.
-- **4-Viewport Live Verification:** Inspect in a real browser (`playwright` / Chrome DevTools / `webapp-testing` if installed) across **`1440px`, `1024px`, `768px`, and `390px`** before ticking UI acceptance criteria.
+`frontend-craft` is fully self-contained for all planning, building, steering, and auditing passes. When optional companion or external skills are present, delegate their specialized runtime capabilities:
+- **Upstream `impeccable`** (if installed): delegate interactive browser variant picking (`live`), multi-variant live browser generation (`generate`), post-edit detector hooks (`hooks`), artifact drift repair (`doctor`), and native iOS/Android audits (`audit.native` / `adapt.native`).
+- **`webapp-testing` / Playwright / Chrome DevTools MCP**: delegate live 4-viewport screenshots, console/network checks, and keyboard/focus verification.
+- **`brand-guidelines` / `brand-discovery`**: delegate brand voice, positioning, and visual identity governance when present.

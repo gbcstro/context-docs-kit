@@ -105,7 +105,11 @@ export function lookupDesign(
     }
   }
 
-  results.sort((a, b) => b.score - a.score || a.category.localeCompare(b.category));
+  results.sort(
+    (a, b) =>
+      b.score - a.score ||
+      DESIGN_CATEGORIES.indexOf(a.category) - DESIGN_CATEGORIES.indexOf(b.category),
+  );
   const sliced = results.slice(0, Math.max(1, limit));
 
   if (rtl) {
@@ -118,6 +122,155 @@ export function lookupDesign(
   }
 
   return sliced;
+}
+
+function pickTop(catalog, key, tokens) {
+  const list = catalog[key] || [];
+  if (!list.length) return null;
+  let best = list[0];
+  let bestScore = -1;
+  for (const item of list) {
+    const score = scoreItem(item, tokens);
+    if (score > bestScore) {
+      bestScore = score;
+      best = item;
+    }
+  }
+  return best;
+}
+
+function pickTopN(catalog, key, tokens, count) {
+  const list = catalog[key] || [];
+  return list
+    .map((item) => ({ item, score: scoreItem(item, tokens) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, count)
+    .map((entry) => entry.item);
+}
+
+/**
+ * Synthesize a cohesive Design System Brief (palette + font + style + dials + UX + stack + anti-patterns).
+ *
+ * @param {string} query
+ * @param {{ rtl?: boolean, catalogPath?: string }} [options]
+ */
+export function synthesizeDesignBrief(query, { rtl = false, catalogPath = DEFAULT_CATALOG_PATH } = {}) {
+  const catalog = loadDesignCatalog(catalogPath);
+  const tokens = tokenize(query);
+
+  const palette = pickTop(catalog, 'palettes', tokens);
+  const font = pickTop(catalog, 'fonts', rtl ? [...tokens, 'arabic', 'rtl'] : tokens);
+  const style = pickTop(catalog, 'styles', tokens);
+  const stack = pickTop(catalog, 'stacks', tokens);
+  const ux = pickTopN(catalog, 'ux', tokens, 4);
+  const rtlRules = rtl ? catalog.rtl || [] : [];
+
+  const antiPatterns = [...new Set([...(palette?.antiPatterns || []), ...(style?.avoid || [])])];
+
+  return {
+    query: query || 'Baseline Seed',
+    businessKind: palette?.businessKind || 'software',
+    surfaceMode: style?.surfaceMode || 'Operate',
+    dials: style?.dials || { DESIGN_VARIANCE: 5, MOTION_INTENSITY: 3, VISUAL_DENSITY: 5 },
+    palette,
+    font,
+    style,
+    stack,
+    ux,
+    rtl: rtlRules,
+    antiPatterns,
+  };
+}
+
+/**
+ * Format a synthesized Design System Brief as concise Markdown/terminal text.
+ *
+ * @param {ReturnType<typeof synthesizeDesignBrief>} brief
+ */
+export function formatDesignBrief(brief) {
+  const lines = [
+    `# Design System Brief — ${brief.query}`,
+    '',
+    `- **Business Kind:** \`${brief.businessKind}\``,
+    `- **Surface Mode:** \`${brief.surfaceMode}\``,
+    `- **Taste Dials:** \`DESIGN_VARIANCE=${brief.dials.DESIGN_VARIANCE}\` | \`MOTION_INTENSITY=${brief.dials.MOTION_INTENSITY}\` | \`VISUAL_DENSITY=${brief.dials.VISUAL_DENSITY}\``,
+    '',
+  ];
+
+  if (brief.palette) {
+    lines.push(`## Palette — ${brief.palette.name} (\`${brief.palette.id}\`)`);
+    for (const [k, v] of Object.entries(brief.palette.tokens || {})) {
+      lines.push(`- \`${k}\`: \`${v}\``);
+    }
+    if (brief.palette.contrastNote) lines.push(`- **Contrast:** ${brief.palette.contrastNote}`);
+    lines.push('');
+  }
+
+  if (brief.font) {
+    lines.push(`## Typography — ${brief.font.name} (\`${brief.font.id}\`)`);
+    lines.push(`- **Display:** ${brief.font.display}`);
+    lines.push(`- **Body:** ${brief.font.body}`);
+    lines.push(`- **Mono:** ${brief.font.mono}`);
+    if (brief.font.scaleRatio) lines.push(`- **Scale Ratio:** ${brief.font.scaleRatio}`);
+    if (brief.font.notes) lines.push(`- **Notes:** ${brief.font.notes}`);
+    lines.push('');
+  }
+
+  if (brief.style) {
+    lines.push(`## Layout & Style — ${brief.style.name} (\`${brief.style.id}\`)`);
+    for (const p of brief.style.principles || []) lines.push(`- ${p}`);
+    lines.push('');
+  }
+
+  if (brief.stack) {
+    lines.push(`## Stack Guidance — ${brief.stack.name}`);
+    for (const g of brief.stack.guidance || []) lines.push(`- ${g}`);
+    lines.push('');
+  }
+
+  if (brief.ux?.length) {
+    lines.push('## Core UX & Platform Rules');
+    for (const u of brief.ux) lines.push(`- **${u.name}:** ${u.rule}`);
+    lines.push('');
+  }
+
+  if (brief.rtl?.length) {
+    lines.push('## RTL & BiDi Rules');
+    for (const r of brief.rtl) lines.push(`- **${r.name}:** ${r.rule}`);
+    lines.push('');
+  }
+
+  if (brief.antiPatterns?.length) {
+    lines.push('## Anti-Patterns to Reject');
+    for (const a of brief.antiPatterns) lines.push(`- ${a}`);
+    lines.push('');
+  }
+
+  return lines.join('\n').trimEnd();
+}
+
+/**
+ * Persist a synthesized Design System Brief as Markdown.
+ *
+ * @param {string} query
+ * @param {ReturnType<typeof synthesizeDesignBrief>} brief
+ * @param {{ outPath?: string, cwd?: string }} [options]
+ */
+export function persistDesignBrief(query, brief, { outPath, cwd = process.cwd() } = {}) {
+  const root = path.resolve(cwd);
+  const dest = outPath
+    ? path.resolve(root, outPath)
+    : path.join(root, '.context-kit', 'design-brief.md');
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+
+  const content = [
+    formatDesignBrief(brief),
+    '',
+    `_Generated by \`npx context-docs-kit design-lookup --brief\` on ${new Date().toISOString().slice(0, 10)}_`,
+    '',
+  ].join('\n');
+  fs.writeFileSync(dest, content);
+  return { outPath: dest };
 }
 
 /**

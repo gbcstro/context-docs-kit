@@ -42,7 +42,15 @@ import {
 } from '../src/memory.mjs';
 import { parsePlanMarkdown, writeStaticCanvas, startCanvasServer, appendCanvasReply } from '../src/canvas.mjs';
 import { collectControlPaneData, generateControlPane } from '../src/control-pane.mjs';
-import { lookupDesign, formatDesignLookup, persistDesignLookup } from '../src/design-lookup.mjs';
+import {
+  lookupDesign,
+  formatDesignLookup,
+  persistDesignLookup,
+  synthesizeDesignBrief,
+  formatDesignBrief,
+  persistDesignBrief,
+} from '../src/design-lookup.mjs';
+import { runUiCheck, formatUiCheck } from '../src/ui-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -1083,6 +1091,83 @@ test('design-lookup supports chart, icon, rtl categories, --rtl flag, and persis
   const persisted = persistDesignLookup('fintech dashboard', withRtl, { cwd: repo });
   assert.ok(fs.existsSync(persisted.outPath));
   fs.rmSync(repo, { recursive: true, force: true });
+});
+
+test('design-lookup --brief synthesizes a full design system brief and persists cleanly', () => {
+  const repo = tmpHome();
+  const brief = synthesizeDesignBrief('cafe hospitality booking', { rtl: true });
+  assert.equal(brief.businessKind, 'place');
+  assert.equal(brief.palette.id, 'hospitality-linen');
+  assert.ok(brief.font && brief.style && brief.stack && brief.ux.length >= 3);
+  assert.ok(brief.rtl.length >= 2);
+  const md = formatDesignBrief(brief);
+  assert.match(md, /Design System Brief/);
+  assert.match(md, /Taste Dials/);
+
+  const saved = persistDesignBrief('cafe hospitality booking', brief, { cwd: repo });
+  assert.ok(fs.existsSync(saved.outPath));
+
+  const binPath = path.join(ROOT, 'bin', 'cli.mjs');
+  const cliBrief = JSON.parse(
+    execFileSync(process.execPath, [binPath, 'design-lookup', 'fintech react dashboard', '--brief', '--json'], {
+      cwd: repo,
+    }).toString(),
+  );
+  assert.equal(cliBrief.palette.id, 'fintech-ledger');
+  assert.equal(cliBrief.stack.id, 'react-nextjs-tailwind');
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+test('ui-check catches craft/a11y/anti-slop defects and passes clean UI files', () => {
+  const repo = tmpHome();
+  fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+  fs.writeFileSync(
+    path.join(repo, 'src', 'bad.html'),
+    '<div style="height: 100vh; color: #D97757; transition: all 0.2s"><img src="a.png"><p>Lorem ipsum</p><a href="https://example.com" target="_blank">x</a></div>\n',
+  );
+  fs.writeFileSync(
+    path.join(repo, 'src', 'bad.css'),
+    'button:focus { outline: none; }\n.x { color: red !important; }\n',
+  );
+  const report = runUiCheck('src', { cwd: repo });
+  assert.equal(report.filesScanned, 2);
+  assert.ok(report.errors >= 3, `expected >=3 errors, got ${report.errors}`);
+  assert.ok(report.warnings >= 4, `expected >=4 warnings, got ${report.warnings}`);
+  const ruleIds = new Set(report.findings.map((f) => f.rule));
+  assert.ok(ruleIds.has('no-lorem-ipsum'));
+  assert.ok(ruleIds.has('no-img-missing-alt'));
+  assert.ok(ruleIds.has('no-unreplaced-outline-none'));
+  assert.ok(ruleIds.has('no-100vh-mobile'));
+  assert.ok(ruleIds.has('no-transition-all'));
+  assert.ok(ruleIds.has('no-terracotta-ai-default'));
+  assert.match(formatUiCheck(report), /\[ERROR\]/);
+
+  fs.mkdirSync(path.join(repo, 'clean'), { recursive: true });
+  fs.writeFileSync(
+    path.join(repo, 'clean', 'good.html'),
+    '<main style="min-height: 100dvh"><img src="a.png" alt="Product preview"><p>Real copy</p></main>\n',
+  );
+  const binPath = path.join(ROOT, 'bin', 'cli.mjs');
+  const cleanJson = JSON.parse(
+    execFileSync(process.execPath, [binPath, 'ui-check', 'clean', '--json'], { cwd: repo }).toString(),
+  );
+  assert.equal(cleanJson.errors, 0);
+  assert.equal(cleanJson.warnings, 0);
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+test('frontend-craft ships all 5 deep progressive-disclosure playbooks', () => {
+  const dir = path.join(ROOT, 'skills', 'frontend-craft', 'references');
+  for (const file of [
+    'craft-floor.md',
+    'design-process.md',
+    'steer-and-enhance.md',
+    'impeccable-audit.md',
+    'modern-web-platform.md',
+  ]) {
+    const full = path.join(dir, file);
+    assert.ok(fs.existsSync(full), `missing frontend-craft reference: ${file}`);
+  }
 });
 
 console.log(`\n${passed} passed, ${failed} failed\n`);

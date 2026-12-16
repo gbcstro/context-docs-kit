@@ -23,10 +23,14 @@ import { appendCanvasReply, startCanvasServer, writeStaticCanvas } from '../src/
 import { collectControlPaneData, generateControlPane } from '../src/control-pane.mjs';
 import {
   DESIGN_CATEGORIES,
+  formatDesignBrief,
   formatDesignLookup,
   lookupDesign,
+  persistDesignBrief,
   persistDesignLookup,
+  synthesizeDesignBrief,
 } from '../src/design-lookup.mjs';
+import { formatUiCheck, runUiCheck } from '../src/ui-check.mjs';
 import {
   ECOSYSTEM_CATEGORIES,
   ECOSYSTEM_ITEMS,
@@ -58,6 +62,7 @@ Usage
   npx context-docs-kit control-pane      [options]
   npx context-docs-kit memory            <init|save|resume|remember|search|sync-shortcuts|promote|supersede|validate> [options]
   npx context-docs-kit design-lookup     <query> [options]
+  npx context-docs-kit ui-check          [path] [options]
 
 Options
   --target <list>   ${TARGET_NAMES.join(', ')}, or all      (default: ${DEFAULT_TARGET})
@@ -91,6 +96,7 @@ Options
   --body-file <p>   read memory remember body from a file
   --category <cat>  design-lookup filter: all, ${DESIGN_CATEGORIES.join(', ')}
   --limit <number>  max design-lookup results (default: 5)
+  --brief           synthesize a full Design System Brief in design-lookup
   --rtl             include RTL/Arabic layout guidance in design-lookup
   --persist         write design-lookup output to a markdown brief
   --json            machine-readable JSON output where supported
@@ -113,7 +119,8 @@ Examples
   npx context-docs-kit canvas context/PROGRESS/v1/plans/feature.md --reply "Split Step 2 into auth + tests."
   npx context-docs-kit control-pane
   npx context-docs-kit memory save --task "Implement auth middleware" --next "Add refresh token test"
-  npx context-docs-kit design-lookup "fintech dark dashboard" --rtl
+  npx context-docs-kit design-lookup "fintech dark dashboard" --brief --rtl
+  npx context-docs-kit ui-check src/
 `.trimStart();
 
 const ACTION_LABEL = {
@@ -682,6 +689,26 @@ function cmdDesignLookup(positionals, values) {
   const limit = values.limit ? Number.parseInt(values.limit, 10) : 5;
   if (Number.isNaN(limit) || limit < 1) return fail(`invalid --limit value: ${values.limit}`);
 
+  if (values.brief) {
+    const brief = synthesizeDesignBrief(query, { rtl: Boolean(values.rtl) });
+    if (values.persist) {
+      const saved = persistDesignBrief(query, brief, { outPath: values.out });
+      if (values.json) {
+        console.log(JSON.stringify({ persisted: saved.outPath, brief }, null, 2));
+      } else {
+        console.log(formatDesignBrief(brief));
+        console.log(`\nPersisted design brief: ${saved.outPath}`);
+      }
+      return;
+    }
+    if (values.json) {
+      console.log(JSON.stringify(brief, null, 2));
+    } else {
+      console.log(formatDesignBrief(brief));
+    }
+    return;
+  }
+
   const results = lookupDesign(query, {
     category: values.category || 'all',
     limit,
@@ -704,6 +731,17 @@ function cmdDesignLookup(positionals, values) {
   } else {
     console.log(formatDesignLookup(results));
   }
+}
+
+function cmdUiCheck(positionals, values) {
+  const target = positionals[1] || '.';
+  const report = runUiCheck(target);
+  if (values.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(formatUiCheck(report));
+  }
+  if (report.errors > 0) process.exitCode = 1;
 }
 
 async function main() {
@@ -756,6 +794,7 @@ async function main() {
         reason: { type: 'string' },
         category: { type: 'string' },
         limit: { type: 'string' },
+        brief: { type: 'boolean' },
         rtl: { type: 'boolean' },
         persist: { type: 'boolean' },
         json: { type: 'boolean' },
@@ -807,6 +846,8 @@ async function main() {
       case 'design-lookup':
       case 'design':
         return cmdDesignLookup(positionals, values);
+      case 'ui-check':
+        return cmdUiCheck(positionals, values);
       default:
         return fail(`unknown command: ${command}\n${USAGE}`);
     }

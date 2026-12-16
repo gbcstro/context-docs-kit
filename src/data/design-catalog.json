@@ -1,13 +1,15 @@
 {
   "_meta": {
     "kind": "baseline-seed",
+    "version": "2.0",
     "note": "Curated zero-Python design baseline seed bundled with context-docs-kit (palettes, fonts, styles, UX rules, charts, icons, RTL, and stacks). Extend or override in context/DESIGN.md."
   },
   "palettes": [
     {
       "id": "devtools-obsidian",
       "name": "DevTools Obsidian & Electric Blue",
-      "domains": ["devtools", "cli", "ide", "infrastructure", "observability", "api"],
+      "domains": ["devtools", "cli", "ide", "infrastructure", "observability", "api", "developer"],
+      "businessKind": "software",
       "tokens": {
         "--bg-base": "#0b0e14",
         "--surface": "#131822",
@@ -23,7 +25,8 @@
     {
       "id": "fintech-ledger",
       "name": "Fintech Slate & Emerald Ledger",
-      "domains": ["fintech", "banking", "billing", "accounting", "payments", "analytics"],
+      "domains": ["fintech", "banking", "billing", "accounting", "payments", "analytics", "finance", "dashboard"],
+      "businessKind": "software",
       "tokens": {
         "--bg-base": "#f7f9fb",
         "--surface": "#ffffff",
@@ -38,24 +41,26 @@
     },
     {
       "id": "editorial-warm",
-      "name": "Editorial Paper & Vermilion",
-      "domains": ["editorial", "publishing", "docs", "knowledge", "blog", "content"],
+      "name": "Editorial Paper & Deep Crimson",
+      "domains": ["editorial", "publishing", "docs", "knowledge", "blog", "content", "news"],
+      "businessKind": "software",
       "tokens": {
-        "--bg-base": "#faf7f2",
-        "--surface": "#fffdf9",
-        "--surface-elevated": "#f1ece3",
-        "--text-primary": "#1c1917",
+        "--bg-base": "#f8f6f1",
+        "--surface": "#ffffff",
+        "--surface-elevated": "#efebe2",
+        "--text-primary": "#181715",
         "--text-muted": "#57534e",
-        "--accent-primary": "#c2410c",
-        "--border-subtle": "#e2dad0"
+        "--accent-primary": "#991b1b",
+        "--border-subtle": "#dfd9ce"
       },
       "contrastNote": "Warm off-white avoids glare for long-form reading; keep line measure 60-72ch.",
-      "antiPatterns": ["Pure #000 on #fff harsh contrast", "Cramped line-height < 1.5"]
+      "antiPatterns": ["Pure #000 on #fff harsh contrast", "Cramped line-height < 1.5", "Terracotta #D97757 AI-default cliché"]
     },
     {
       "id": "healthcare-calm",
       "name": "Clinical Calm & Deep Teal",
-      "domains": ["healthcare", "medical", "wellness", "clinical", "patient"],
+      "domains": ["healthcare", "medical", "wellness", "clinical", "patient", "clinic", "dental"],
+      "businessKind": "service",
       "tokens": {
         "--bg-base": "#f4f8f8",
         "--surface": "#ffffff",
@@ -66,12 +71,13 @@
         "--border-subtle": "#cfe0e2"
       },
       "contrastNote": "Target WCAG AAA (7:1) on critical dosage, appointment, and alert text.",
-      "antiPatterns": ["Tiny 11px labels on patient forms", "Ambiguous icon-only critical actions"]
+      "antiPatterns": ["Tiny 11px labels on patient forms", "Ambiguous icon-only critical actions", "Dark-mode neon aesthetic for clinics"]
     },
     {
       "id": "saas-precision",
       "name": "B2B SaaS Neutral & Cobalt",
-      "domains": ["saas", "b2b", "workspace", "crm", "project-management", "productivity"],
+      "domains": ["saas", "b2b", "workspace", "crm", "project-management", "productivity", "dashboard"],
+      "businessKind": "software",
       "tokens": {
         "--bg-base": "#f8fafc",
         "--surface": "#ffffff",
@@ -87,7 +93,8 @@
     {
       "id": "ai-studio-graphite",
       "name": "AI Workbench Graphite & Amber",
-      "domains": ["ai", "llm", "agents", "studio", "ml", "prompt"],
+      "domains": ["ai", "llm", "agents", "studio", "ml", "prompt", "automation"],
+      "businessKind": "software",
       "tokens": {
         "--bg-base": "#111215",
         "--surface": "#181a1f",
@@ -103,7 +110,8 @@
     {
       "id": "commerce-minimal",
       "name": "Commerce Stone & Forest",
-      "domains": ["ecommerce", "storefront", "retail", "marketplace", "checkout"],
+      "domains": ["ecommerce", "storefront", "retail", "marketplace", "checkout", "shop"],
+      "businessKind": "product",
       "tokens": {
         "--bg-base": "#ffffff",
         "--surface": "#f9fafb",
@@ -115,13 +123,132 @@
       },
       "contrastNote": "Keep product photography uncropped with neutral frames; high-contrast sticky checkout CTA.",
       "antiPatterns": ["Competing discount badges", "Hidden shipping/tax surprises in cart"]
+    },
+    {
+      "id": "hospitality-linen",
+      "name": "Hospitality Linen & Espresso",
+      "domains": ["cafe", "restaurant", "bakery", "hotel", "hospitality", "dining", "coffee", "place"],
+      "businessKind": "place",
+      "tokens": {
+        "--bg-base": "#f9f6f0",
+        "--surface": "#fffdf9",
+        "--surface-elevated": "#efe9de",
+        "--text-primary": "#231c17",
+        "--text-muted": "#66584d",
+        "--accent-primary": "#6b3e26",
+        "--border-subtle": "#e0d6c6"
+      },
+      "contrastNote": "Let real photography carry warmth; reserve accent for reservation/menu CTAs.",
+      "antiPatterns": ["Dark tech/shader/neon themes on physical venues", "Hidden hours, address, or booking button"]
+    },
+    {
+      "id": "luxury-atelier",
+      "name": "Atelier Alabaster & Onyx",
+      "domains": ["luxury", "fashion", "jewelry", "architecture", "gallery", "portfolio", "watch"],
+      "businessKind": "product",
+      "tokens": {
+        "--bg-base": "#fcfbf9",
+        "--surface": "#ffffff",
+        "--surface-elevated": "#f3f1ed",
+        "--text-primary": "#141413",
+        "--text-muted": "#5c5a55",
+        "--accent-primary": "#141413",
+        "--border-subtle": "#e5e2dc"
+      },
+      "contrastNote": "Restrained monochrome framing lets craft photography and typography carry authority.",
+      "antiPatterns": ["Faux-gold gradients", "Cluttered promotional banners or countdown timers"]
+    },
+    {
+      "id": "education-campus",
+      "name": "Campus Ivory & Indigo",
+      "domains": ["education", "lms", "course", "university", "learning", "edtech", "study"],
+      "businessKind": "service",
+      "tokens": {
+        "--bg-base": "#f8fafc",
+        "--surface": "#ffffff",
+        "--surface-elevated": "#eef2ff",
+        "--text-primary": "#1e293b",
+        "--text-muted": "#475569",
+        "--accent-primary": "#3730a3",
+        "--border-subtle": "#dbe3ef"
+      },
+      "contrastNote": "High legibility for long study sessions; clear visual separation between lesson body and progress chrome.",
+      "antiPatterns": ["Gamified confetti on every click", "Dense walls of unchunked text"]
+    },
+    {
+      "id": "security-ops",
+      "name": "SecOps Carbon & Signal Cyan",
+      "domains": ["security", "cybersecurity", "soc", "compliance", "audit", "monitoring", "cloud"],
+      "businessKind": "software",
+      "tokens": {
+        "--bg-base": "#090d12",
+        "--surface": "#111720",
+        "--surface-elevated": "#192230",
+        "--text-primary": "#e2e8f0",
+        "--text-muted": "#8b9cb5",
+        "--accent-primary": "#06b6d4",
+        "--border-subtle": "#243244"
+      },
+      "contrastNote": "Reserve red/amber/green strictly for severity tiers; pair every severity badge with text and shape.",
+      "antiPatterns": ["Matrix-rain / hacker-movie clichés", "Low-contrast red text on dark backgrounds"]
+    },
+    {
+      "id": "civic-trust",
+      "name": "Civic Paper & Federal Blue",
+      "domains": ["government", "civic", "legal", "nonprofit", "public", "policy", "charity"],
+      "businessKind": "service",
+      "tokens": {
+        "--bg-base": "#ffffff",
+        "--surface": "#f5f7fa",
+        "--surface-elevated": "#e8eef5",
+        "--text-primary": "#1b1b1b",
+        "--text-muted": "#525252",
+        "--accent-primary": "#005ea2",
+        "--border-subtle": "#c9d2dc"
+      },
+      "contrastNote": "Target WCAG AAA where possible; underline links inside prose and keep form steps explicit.",
+      "antiPatterns": ["Clever jargon over plain language", "Unlabeled icons or carousel-hidden notices"]
+    },
+    {
+      "id": "fitness-kinetic",
+      "name": "Athletic Chalk & Volt Orange",
+      "domains": ["fitness", "sports", "gym", "running", "coaching", "outdoor", "active"],
+      "businessKind": "service",
+      "tokens": {
+        "--bg-base": "#f6f6f4",
+        "--surface": "#ffffff",
+        "--surface-elevated": "#ebebea",
+        "--text-primary": "#121314",
+        "--text-muted": "#54575c",
+        "--accent-primary": "#ea580c",
+        "--border-subtle": "#dcdcd8"
+      },
+      "contrastNote": "High-energy single accent on crisp light ground; large readable workout/metric numerals.",
+      "antiPatterns": ["Unreadable neon-on-dark outdoor mobile screens", "Tiny tap targets during active use"]
+    },
+    {
+      "id": "climate-botanical",
+      "name": "Botanical Chalk & Deep Moss",
+      "domains": ["climate", "sustainability", "agriculture", "energy", "organic", "food", "garden"],
+      "businessKind": "product",
+      "tokens": {
+        "--bg-base": "#f6f8f5",
+        "--surface": "#ffffff",
+        "--surface-elevated": "#e8efe5",
+        "--text-primary": "#162419",
+        "--text-muted": "#4b6150",
+        "--accent-primary": "#166534",
+        "--border-subtle": "#d1dfd0"
+      },
+      "contrastNote": "Grounded natural greens with dark pine ink; avoid washed-out pastel green text on white.",
+      "antiPatterns": ["Generic stock leaf-globe icons", "Low-contrast lime green buttons with white text"]
     }
   ],
   "fonts": [
     {
       "id": "precision-sans-mono",
       "name": "Inter + JetBrains Mono",
-      "domains": ["saas", "devtools", "dashboard", "productivity", "ai"],
+      "domains": ["saas", "devtools", "dashboard", "productivity", "ai", "admin"],
       "display": "'Inter', system-ui, -apple-system, sans-serif",
       "body": "'Inter', system-ui, -apple-system, sans-serif",
       "mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
@@ -131,7 +258,7 @@
     {
       "id": "editorial-serif-sans",
       "name": "Newsreader + Plus Jakarta Sans",
-      "domains": ["editorial", "docs", "marketing", "brand", "publishing"],
+      "domains": ["editorial", "docs", "marketing", "brand", "publishing", "hospitality"],
       "display": "'Newsreader', Georgia, serif",
       "body": "'Plus Jakarta Sans', system-ui, sans-serif",
       "mono": "'IBM Plex Mono', ui-monospace, monospace",
@@ -141,7 +268,7 @@
     {
       "id": "geometric-product",
       "name": "Space Grotesk + IBM Plex Sans",
-      "domains": ["fintech", "hardware", "robotics", "analytics", "landing"],
+      "domains": ["fintech", "hardware", "robotics", "analytics", "landing", "security"],
       "display": "'Space Grotesk', system-ui, sans-serif",
       "body": "'IBM Plex Sans', system-ui, sans-serif",
       "mono": "'IBM Plex Mono', ui-monospace, monospace",
@@ -151,7 +278,7 @@
     {
       "id": "humanist-calm",
       "name": "Source Sans 3 + Lora",
-      "domains": ["healthcare", "education", "civic", "onboarding"],
+      "domains": ["healthcare", "education", "civic", "onboarding", "nonprofit", "clinic"],
       "display": "'Lora', Georgia, serif",
       "body": "'Source Sans 3', system-ui, sans-serif",
       "mono": "'JetBrains Mono', ui-monospace, monospace",
@@ -167,6 +294,56 @@
       "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
       "scaleRatio": 1.2,
       "notes": "Zero font-network overhead, instant FCP/LCP, zero layout shift (CLS = 0)."
+    },
+    {
+      "id": "atelier-contrast-serif",
+      "name": "Cormorant Garamond + DM Sans",
+      "domains": ["luxury", "fashion", "architecture", "gallery", "portfolio", "hotel"],
+      "display": "'Cormorant Garamond', Georgia, serif",
+      "body": "'DM Sans', system-ui, sans-serif",
+      "mono": "'IBM Plex Mono', ui-monospace, monospace",
+      "scaleRatio": 1.414,
+      "notes": "Reserve display serif for 32px+ headings only; keep body copy crisp in DM Sans at 15-16px."
+    },
+    {
+      "id": "grotesque-commerce",
+      "name": "Instrument Sans + Instrument Serif",
+      "domains": ["ecommerce", "storefront", "consumer", "brand", "product", "climate"],
+      "display": "'Instrument Serif', Georgia, serif",
+      "body": "'Instrument Sans', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, monospace",
+      "scaleRatio": 1.333,
+      "notes": "Distinctive, modern retail pairing with strong hierarchy and clean price/spec legibility."
+    },
+    {
+      "id": "kinetic-condensed",
+      "name": "Barlow Condensed + Public Sans",
+      "domains": ["fitness", "sports", "media", "events", "gaming", "outdoor"],
+      "display": "'Barlow Condensed', system-ui, sans-serif",
+      "body": "'Public Sans', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, monospace",
+      "scaleRatio": 1.333,
+      "notes": "High-impact condensed display headlines with rock-solid geometric readability for schedules and stats."
+    },
+    {
+      "id": "technical-mono-accent",
+      "name": "Geist + Geist Mono",
+      "domains": ["devtools", "cloud", "api", "documentation", "ai", "infrastructure"],
+      "display": "'Geist', system-ui, sans-serif",
+      "body": "'Geist', system-ui, sans-serif",
+      "mono": "'Geist Mono', ui-monospace, monospace",
+      "scaleRatio": 1.25,
+      "notes": "Cohesive neo-grotesque pairing for developer platforms; avoid overusing monospace for prose."
+    },
+    {
+      "id": "arabic-latin-bilingual",
+      "name": "IBM Plex Sans Arabic + IBM Plex Sans",
+      "domains": ["rtl", "arabic", "bilingual", "i18n", "mena", "localization"],
+      "display": "'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif",
+      "body": "'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, sans-serif",
+      "mono": "'IBM Plex Mono', ui-monospace, monospace",
+      "scaleRatio": 1.25,
+      "notes": "Matched x-height and stroke weight across Arabic and Latin scripts; bump line-height >= 1.65 for Arabic."
     }
   ],
   "styles": [
@@ -174,6 +351,7 @@
       "id": "swiss-grid-editorial",
       "name": "Swiss Grid & Hairline Craft",
       "domains": ["saas", "editorial", "devtools", "documentation", "landing"],
+      "surfaceMode": "Persuade",
       "dials": { "DESIGN_VARIANCE": 6, "MOTION_INTENSITY": 3, "VISUAL_DENSITY": 5 },
       "principles": [
         "Asymmetric 12-column grid with explicit 1px structural dividers instead of floating drop shadows",
@@ -185,7 +363,8 @@
     {
       "id": "dense-command-workbench",
       "name": "Dense Command Workbench",
-      "domains": ["ide", "analytics", "devtools", "ai", "fintech", "admin"],
+      "domains": ["ide", "analytics", "devtools", "ai", "fintech", "admin", "security"],
+      "surfaceMode": "Operate",
       "dials": { "DESIGN_VARIANCE": 3, "MOTION_INTENSITY": 2, "VISUAL_DENSITY": 8 },
       "principles": [
         "Keyboard-first navigation (Cmd+K / shortcuts), split panes, and sticky column headers",
@@ -198,6 +377,7 @@
       "id": "tactile-bento-showcase",
       "name": "Tactile Bento Product Showcase",
       "domains": ["product-launch", "marketing", "consumer", "mobile", "ecommerce"],
+      "surfaceMode": "Persuade",
       "dials": { "DESIGN_VARIANCE": 7, "MOTION_INTENSITY": 6, "VISUAL_DENSITY": 4 },
       "principles": [
         "Varied bento tile spans showcasing real interactive product fragments instead of abstract stock art",
@@ -205,6 +385,71 @@
         "Purposeful scroll/hover reveals honoring prefers-reduced-motion"
       ],
       "avoid": ["Lorem ipsum or fake metrics", "Equal-height 4-box feature rows"]
+    },
+    {
+      "id": "editorial-longform-reader",
+      "name": "Editorial Longform Reader",
+      "domains": ["docs", "blog", "knowledge", "publishing", "changelog", "education"],
+      "surfaceMode": "Read",
+      "dials": { "DESIGN_VARIANCE": 4, "MOTION_INTENSITY": 1, "VISUAL_DENSITY": 4 },
+      "principles": [
+        "60-72ch reading measure with >= 1.55 body line-height and clear heading rhythm",
+        "Sticky minimal TOC / section anchors that recede while reading",
+        "Callouts and code blocks differentiated by subtle surface shifts rather than heavy borders"
+      ],
+      "avoid": ["Wide 1200px full-bleed text lines", "Competing sidebars or floating chat bubbles over prose"]
+    },
+    {
+      "id": "photographic-place-showcase",
+      "name": "Photographic Place & Service Showcase",
+      "domains": ["cafe", "restaurant", "hotel", "clinic", "hospitality", "retail", "place"],
+      "surfaceMode": "Persuade",
+      "dials": { "DESIGN_VARIANCE": 6, "MOTION_INTENSITY": 3, "VISUAL_DENSITY": 3 },
+      "principles": [
+        "Full-bleed real photography above the fold with immediate hours, location, and booking/order action",
+        "Natural matte surfaces and warm typography — zero sci-fi dark shaders or glassmorphic clichés",
+        "Scannable menu, pricing, or service list without accordion-hiding core facts"
+      ],
+      "avoid": ["Dark neon SaaS hero on a physical business", "Stock clipart icons replacing real photos"]
+    },
+    {
+      "id": "gallery-artifact-canvas",
+      "name": "Full-Bleed Artifact Canvas",
+      "domains": ["portfolio", "gallery", "architecture", "design-studio", "showcase", "creative"],
+      "surfaceMode": "Experience",
+      "dials": { "DESIGN_VARIANCE": 8, "MOTION_INTENSITY": 6, "VISUAL_DENSITY": 2 },
+      "principles": [
+        "Let the artifact lead from pixel zero; navigation and metadata recede to a minimal edge HUD",
+        "One signature interactive moment or transition rather than scattered micro-animations",
+        "Generous framing and uncropped aspect ratios that honor the work"
+      ],
+      "avoid": ["Heavy marketing copy blocks above the work", "Identical boxed thumbnail grids with generic hover zoom"]
+    },
+    {
+      "id": "trust-first-service-portal",
+      "name": "Trust-First Service & Intake Portal",
+      "domains": ["healthcare", "civic", "legal", "banking", "insurance", "onboarding"],
+      "surfaceMode": "Operate",
+      "dials": { "DESIGN_VARIANCE": 2, "MOTION_INTENSITY": 1, "VISUAL_DENSITY": 5 },
+      "principles": [
+        "Single-column progressive forms with visible labels, inline validation, and save-and-resume",
+        "Plain-language microcopy with high contrast (WCAG AA/AAA) and 44x44px touch targets",
+        "Explicit confirmation summaries before irreversible submissions"
+      ],
+      "avoid": ["Placeholder-only inputs without labels", "Multi-column form layouts that confuse tab order"]
+    },
+    {
+      "id": "catalog-storefront-grid",
+      "name": "Editorial Commerce Storefront",
+      "domains": ["ecommerce", "fashion", "marketplace", "shop", "product", "climate"],
+      "surfaceMode": "Persuade",
+      "dials": { "DESIGN_VARIANCE": 5, "MOTION_INTENSITY": 4, "VISUAL_DENSITY": 5 },
+      "principles": [
+        "Clean product photography with consistent aspect ratios and instant variant/size selection",
+        "Transparent pricing, stock, and shipping upfront with sticky add-to-cart on mobile",
+        "Faceted filtering that updates URL state without losing scroll context"
+      ],
+      "avoid": ["Popup modals blocking first paint", "Fake urgency countdowns or competing promo badges"]
     }
   ],
   "ux": [
@@ -249,6 +494,48 @@
       "domains": ["performance", "inp", "lcp", "cls", "cwv", "modern-web"],
       "rule": "Reserve explicit `aspect-ratio` / skeleton dimensions to keep CLS near 0, yield long main-thread work with `scheduler.yield()` (or macrotask chunking), and mark LCP hero media `fetchpriority=\"high\"` without lazy-loading.",
       "reference": "Modern Web Guidance — Core Web Vitals"
+    },
+    {
+      "id": "destructive-friction-undo",
+      "name": "Proportional Friction & Undo Over Modal Spam",
+      "domains": ["ux", "forms", "dashboard", "saas", "impeccable", "safety"],
+      "rule": "Make reversible actions instant with an Undo toast instead of a confirm modal. Reserve confirmation dialogs (or typed-name confirmation) strictly for irreversible destructive actions, naming the exact consequence on the confirm button.",
+      "reference": "Impeccable Critique + Harden"
+    },
+    {
+      "id": "empty-states-actionable",
+      "name": "Actionable Empty & First-Run States",
+      "domains": ["onboarding", "empty-state", "saas", "dashboard", "impeccable"],
+      "rule": "Never leave a blank box or 'No data found.' Explain what belongs here in one sentence and provide the primary creation/import action directly inside the empty state.",
+      "reference": "Impeccable Onboard + Clarify"
+    },
+    {
+      "id": "copy-verb-parity",
+      "name": "Action-to-Feedback Verb Parity & Non-Apologetic Errors",
+      "domains": ["copy", "microcopy", "forms", "toasts", "errors", "impeccable"],
+      "rule": "Match button verbs to toast/status verbs ('Publish' -> 'Published', 'Archive' -> 'Archived'). Write errors that state what failed and how to recover without apologizing or exposing raw stack traces.",
+      "reference": "Anthropic Frontend Design + Impeccable Clarify"
+    },
+    {
+      "id": "touch-targets-mobile",
+      "name": "44x44px Touch Targets & 100dvh Mobile Hygiene",
+      "domains": ["mobile", "responsive", "a11y", "touch", "ios", "android"],
+      "rule": "Enforce >= 44x44px interactive hit areas on mobile, use `min-height: 100dvh` (not `100vh`), honor `env(safe-area-inset-*)`, and verify zero horizontal overflow at 390px.",
+      "reference": "Impeccable Adapt + Modern Web Guidance"
+    },
+    {
+      "id": "keyboard-focus-landmarks",
+      "name": "Semantic Landmarks, Focus Return & Roving Tabindex",
+      "domains": ["a11y", "keyboard", "modal", "navigation", "wcag"],
+      "rule": "Provide `<header>`, `<nav>`, `<main>`, skip-to-content link, single `<h1>`, Escape-to-close on overlays, focus restoration to the triggering control on close, and roving tabindex for menus/tabs.",
+      "reference": "Impeccable Audit + WCAG 2.2 AA"
+    },
+    {
+      "id": "anti-slop-uniqueness",
+      "name": "Spend Boldness in One Place (Anti-Slop Gate)",
+      "domains": ["design", "taste", "landing", "brand", "ui"],
+      "rule": "Reject default AI clusters (warm cream + #D97757, purple-cyan gradients, 01/02/03 non-sequential labels, identical 3-card icon grids, ALL-CAPS eyebrows over every heading). Let one focal element be bold and keep everything around it disciplined.",
+      "reference": "Anthropic Frontend Design + Taste"
     }
   ],
   "stacks": [
@@ -258,8 +545,8 @@
       "domains": ["react", "nextjs", "tailwind", "typescript", "shadcn"],
       "guidance": [
         "Use Server Components for data fetching and keep `'use client'` boundaries tight at interactive leaves.",
-        "Map semantic tokens in `@theme` CSS variables so components never hardcode hex colors.",
-        "Prefer native `<dialog>` / Popover API or accessible Radix primitives with full keyboard navigation."
+        "Define 3-layer tokens in Tailwind v4 `@theme` (primitive -> semantic -> component) and `@custom-variant dark (&:where(.dark, .dark *));`.",
+        "Prefer native `<dialog>` / Popover API or accessible Radix primitives; invoke `.showModal()` / `.showPopover()` in effects/handlers, never during render."
       ]
     },
     {
@@ -301,6 +588,16 @@
         "Use native NavigationStack, sheets, and Materials rather than custom web-style chrome.",
         "Respect `accessibilityReduceMotion` and VoiceOver labels on every icon-only control."
       ]
+    },
+    {
+      "id": "design-system-tokens",
+      "name": "Multi-Brand Token & Component Architecture",
+      "domains": ["design-system", "tokens", "storybook", "components", "css-variables", "theme"],
+      "guidance": [
+        "Separate primitive scales (`--gray-900`), semantic aliases (`--text-primary`), and component slots (`--btn-bg`).",
+        "Compose variants via explicit data attributes or CVA maps; never pass arbitrary unvalidated Tailwind strings.",
+        "Document every component with all 8 interactive states and keyboard contract before promoting to shared UI."
+      ]
     }
   ],
   "charts": [
@@ -321,6 +618,18 @@
       "name": "Distribution, Correlation & Funnel Charts",
       "domains": ["distribution", "scatter", "heatmap", "funnel", "cohort", "retention"],
       "rule": "Use sequential single-hue or perceptually uniform palettes (`oklch`) for heatmaps/cohorts, annotate medians/outliers on scatter plots, and provide a tabular/text summary fallback for screen readers."
+    },
+    {
+      "id": "kpi-sparkline-delta",
+      "name": "KPI Stat Cards & Sparklines",
+      "domains": ["kpi", "metrics", "fintech", "executive", "summary", "dashboard"],
+      "rule": "Pair every KPI headline number (`tabular-nums`) with its comparison period and signed delta (+4.2% vs last 30d). Keep sparklines axis-free with a highlighted current endpoint and accessible `aria-label`."
+    },
+    {
+      "id": "part-to-whole-stacked",
+      "name": "Part-to-Whole Stacked Bar & Treemap",
+      "domains": ["breakdown", "budget", "allocation", "fintech", "storage", "billing"],
+      "rule": "Prefer a single horizontal 100% stacked bar with direct percentage labels over pie charts for budget/storage breakdowns; group long tails below 3% into 'Other'."
     }
   ],
   "icons": [
@@ -328,13 +637,19 @@
       "id": "stroke-consistency-grid",
       "name": "Unified Icon Family, Grid & Stroke Weight",
       "domains": ["icons", "svg", "ui", "navigation", "toolbar", "a11y"],
-      "rule": "Pick ONE icon family per app (e.g., Lucide, Phosphor, Heroicons, or SF Symbols) on a single grid (20px or 24px) with uniform stroke weight (1.5px–2px). Pair icon-only controls with `aria-label` + visible tooltip; mark decorative icons `aria-hidden=\"true\"`."
+      "rule": "Pick ONE icon family per app (e.g., Lucide, Phosphor, Heroicons, or SF Symbols) on a single grid (20px or 24px) with uniform stroke weight (1.5px-2px). Pair icon-only controls with `aria-label` + visible tooltip; mark decorative icons `aria-hidden=\"true\"`."
     },
     {
       "id": "semantic-status-icons",
       "name": "Non-Color-Only Status & Directional Icons",
       "domains": ["status", "alerts", "badges", "a11y", "fintech", "healthcare"],
       "rule": "Never rely on color alone for status (success/warn/error/trend): pair a distinct icon shape + short text label. Mirror directional icons (arrows, chevrons, undo/redo) in RTL layouts."
+    },
+    {
+      "id": "no-emoji-ui-chrome",
+      "name": "Real Vector Icons Over Raw Emoji Chrome",
+      "domains": ["icons", "chrome", "navigation", "buttons", "saas", "enterprise"],
+      "rule": "Never use raw Unicode emoji as UI chrome (nav icons, feature bullets, table statuses) — emoji render inconsistently across OSes and read as AI-generated filler. Use crisp inline SVG icons inheriting `currentColor`."
     }
   ],
   "rtl": [
@@ -349,6 +664,12 @@
       "name": "BiDi Isolation, Directional Icons & Numerals",
       "domains": ["rtl", "bidi", "i18n", "forms", "numbers", "icons"],
       "rule": "Wrap embedded LTR tokens (emails, URLs, code, phone numbers) in `<bdi>` or `dir=\"ltr\"`, flip navigation chevrons/arrows (`[dir=\"rtl\"] .icon-directional { transform: scaleX(-1); }`), and never flip clocks, checkmarks, or media play buttons."
+    },
+    {
+      "id": "rtl-typography-spacing",
+      "name": "Arabic/Hebrew Line-Height & Letter-Spacing Hygiene",
+      "domains": ["rtl", "arabic", "hebrew", "typography", "fonts", "i18n"],
+      "rule": "Never apply positive `letter-spacing` to Arabic (it breaks cursive ligatures). Increase Arabic body `line-height` to 1.65-1.8 and avoid italicized Arabic display text."
     }
   ]
 }
