@@ -78,8 +78,19 @@ textarea { min-height: 68px; resize: vertical; }
 .row { display: flex; gap: 8px; }
 .row > * { flex: 1; }
 .wireframe-shell { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: width .2s ease; width: 100%; height: calc(100vh - 96px); }
+.wireframe-shell.tablet { width: 768px; }
 .wireframe-shell.mobile { width: 390px; }
 .wireframe-shell iframe { width: 100%; height: 100%; border: 0; display: block; }
+.variants-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; width: 100%; }
+.variants-grid.focus-mode { display: flex; justify-content: center; }
+.variant-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; width: 100%; }
+.variant-card.winner { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+.variant-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--panel-2); }
+.variant-frame-wrap { display: flex; justify-content: center; background: #0a0c10; padding: 10px; flex: 1; }
+.variant-frame { width: 100%; height: 520px; border: 1px solid var(--border); border-radius: 6px; background: #fff; transition: width .2s ease; }
+.variant-frame.tablet { width: 768px; max-width: 100%; }
+.variant-frame.mobile { width: 390px; max-width: 100%; }
+.variants-grid.focus-mode .variant-frame { height: calc(100vh - 170px); }
 .status-banner { padding: 8px 10px; border-radius: 7px; font-size: 12px; display: none; }
 .status-banner.show { display: block; }
 .status-banner.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(63,185,80,.35); }
@@ -95,11 +106,13 @@ textarea { min-height: 68px; resize: vertical; }
 @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } .sidebar { border-left: 0; border-top: 1px solid var(--border); max-height: 48vh; } }
 `;
 
-function buildWireframeBridgeScript() {
+function buildWireframeBridgeScript(variantId = '', variantLabel = '') {
+  const vMeta = safeJsonForHtml({ variantId, variantLabel });
   return `
 <script>
 (function () {
   var annotate = false;
+  var META = ${vMeta};
   window.addEventListener('message', function (ev) {
     if (!ev.data || typeof ev.data !== 'object') return;
     if (ev.data.type === 'cdk:set-state') {
@@ -119,14 +132,16 @@ function buildWireframeBridgeScript() {
     var label = (el.getAttribute && (el.getAttribute('aria-label') || el.getAttribute('data-testid'))) ||
       (el.textContent || '').trim().slice(0, 60) || el.tagName.toLowerCase();
     var id = el.id ? '#' + el.id : el.tagName.toLowerCase();
-    window.parent.postMessage({ type: 'cdk:wireframe-pick', targetId: id, targetLabel: label }, '*');
+    var fullId = META.variantId ? META.variantId + ':' + id : id;
+    var fullLabel = META.variantLabel ? '[' + META.variantLabel + '] ' + label : label;
+    window.parent.postMessage({ type: 'cdk:wireframe-pick', targetId: fullId, targetLabel: fullLabel }, '*');
   }, true);
 })();
 </script>`;
 }
 
-export function injectBridgeIntoWireframe(html) {
-  const bridge = buildWireframeBridgeScript();
+export function injectBridgeIntoWireframe(html, variantId = '', variantLabel = '') {
+  const bridge = buildWireframeBridgeScript(variantId, variantLabel);
   if (/<\/body>/i.test(html)) {
     return html.replace(/<\/body>/i, `${bridge}\n</body>`);
   }
@@ -152,10 +167,20 @@ export function renderCanvasHtml({
   sourcePath,
   planData = null,
   wireframeHtml = '',
+  variants = [],
   token = '',
   liveMode = false,
   chatMessages = [],
 }) {
+  const variantFrames =
+    mode === 'variants'
+      ? variants.map((v) => ({
+          id: v.id,
+          label: v.label,
+          notes: v.notes || '',
+          srcDoc: injectBridgeIntoWireframe(v.html || '', v.id, v.label),
+        }))
+      : [];
   const state = {
     mode,
     title,
@@ -165,6 +190,7 @@ export function renderCanvasHtml({
     planData,
     chatMessages,
     wireframeSrcDoc: mode === 'wireframe' ? injectBridgeIntoWireframe(wireframeHtml) : '',
+    variantFrames,
   };
 
   return `<!DOCTYPE html>
@@ -266,6 +292,9 @@ export function renderCanvasHtml({
 
   var ui = {
     view: 'cards',
+    variantLayout: 'grid',
+    activeVariantId: (DATA.variantFrames && DATA.variantFrames[0] && DATA.variantFrames[0].id) || '',
+    selectedVariantId: '',
     viewport: 'desktop',
     wfState: 'populated',
     annotateMode: false,
@@ -365,6 +394,32 @@ export function renderCanvasHtml({
       return;
     }
 
+    function broadcastToFrames(msg) {
+      var frames = document.querySelectorAll('#wireframe-frame, .variant-frame');
+      frames.forEach(function (f) {
+        if (f && f.contentWindow) f.contentWindow.postMessage(msg, '*');
+      });
+    }
+
+    if (DATA.mode === 'variants') {
+      var layoutSeg = el('div', { className: 'seg' }, [
+        el('button', { type: 'button', className: ui.variantLayout === 'grid' ? 'active' : '', text: 'Compare Grid', onClick: function () { ui.variantLayout = 'grid'; renderToolbar(); renderVariantsMain(); } }),
+        el('button', { type: 'button', className: ui.variantLayout === 'focus' ? 'active' : '', text: 'Focus', onClick: function () { ui.variantLayout = 'focus'; renderToolbar(); renderVariantsMain(); } }),
+      ]);
+      toolbarEl.appendChild(layoutSeg);
+      if (ui.variantLayout === 'focus' && DATA.variantFrames && DATA.variantFrames.length) {
+        var tabSeg = el('div', { className: 'seg' }, DATA.variantFrames.map(function (v) {
+          return el('button', {
+            type: 'button',
+            className: ui.activeVariantId === v.id ? 'active' : '',
+            text: v.label,
+            onClick: function () { ui.activeVariantId = v.id; renderToolbar(); renderVariantsMain(); },
+          });
+        }));
+        toolbarEl.appendChild(tabSeg);
+      }
+    }
+
     var stateSeg = el('div', { className: 'seg' }, ['populated', 'empty', 'error'].map(function (st) {
       return el('button', {
         type: 'button',
@@ -372,8 +427,7 @@ export function renderCanvasHtml({
         text: st[0].toUpperCase() + st.slice(1),
         onClick: function () {
           ui.wfState = st;
-          var frame = document.getElementById('wireframe-frame');
-          if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: 'cdk:set-state', state: st }, '*');
+          broadcastToFrames({ type: 'cdk:set-state', state: st });
           renderToolbar();
         },
       });
@@ -381,17 +435,17 @@ export function renderCanvasHtml({
 
     var vpSeg = el('div', { className: 'seg' }, [
       el('button', { type: 'button', className: ui.viewport === 'desktop' ? 'active' : '', text: 'Desktop', onClick: function () { ui.viewport = 'desktop'; updateWireframeFrame(); renderToolbar(); } }),
+      el('button', { type: 'button', className: ui.viewport === 'tablet' ? 'active' : '', text: 'Tablet 768px', onClick: function () { ui.viewport = 'tablet'; updateWireframeFrame(); renderToolbar(); } }),
       el('button', { type: 'button', className: ui.viewport === 'mobile' ? 'active' : '', text: 'Mobile 390px', onClick: function () { ui.viewport = 'mobile'; updateWireframeFrame(); renderToolbar(); } }),
     ]);
 
     var annBtn = el('button', {
       type: 'button',
       className: ui.annotateMode ? 'btn primary' : 'btn',
-      text: ui.annotateMode ? 'Annotate: ON' : 'Annotate: OFF',
+      text: ui.annotateMode ? 'Pick Element: ON' : 'Pick Element: OFF',
       onClick: function () {
         ui.annotateMode = !ui.annotateMode;
-        var frame = document.getElementById('wireframe-frame');
-        if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: 'cdk:set-annotate', enabled: ui.annotateMode }, '*');
+        broadcastToFrames({ type: 'cdk:set-annotate', enabled: ui.annotateMode });
         renderToolbar();
       },
     });
@@ -468,8 +522,11 @@ export function renderCanvasHtml({
   }
 
   function updateWireframeFrame() {
+    var vpClass = ui.viewport === 'mobile' ? ' mobile' : ui.viewport === 'tablet' ? ' tablet' : '';
     var shell = document.getElementById('wireframe-shell');
-    if (shell) shell.className = 'wireframe-shell' + (ui.viewport === 'mobile' ? ' mobile' : '');
+    if (shell) shell.className = 'wireframe-shell' + vpClass;
+    var vFrames = document.querySelectorAll('.variant-frame');
+    vFrames.forEach(function (f) { f.className = 'variant-frame' + vpClass; });
   }
 
   function renderWireframeMain() {
@@ -479,6 +536,57 @@ export function renderCanvasHtml({
     iframe.srcdoc = DATA.wireframeSrcDoc;
     shell.appendChild(iframe);
     mainEl.appendChild(shell);
+  }
+
+  function renderVariantsMain() {
+    mainEl.innerHTML = '';
+    var list = DATA.variantFrames || [];
+    if (!list.length) {
+      mainEl.appendChild(el('div', { className: 'empty', text: 'No UI variants found.' }));
+      return;
+    }
+    var visible = ui.variantLayout === 'focus'
+      ? list.filter(function (v) { return v.id === ui.activeVariantId; })
+      : list;
+    if (!visible.length) visible = [list[0]];
+    var vpClass = ui.viewport === 'mobile' ? ' mobile' : ui.viewport === 'tablet' ? ' tablet' : '';
+    var grid = el('div', { className: 'variants-grid' + (ui.variantLayout === 'focus' ? ' focus-mode' : '') });
+    visible.forEach(function (v) {
+      var isWinner = ui.selectedVariantId === v.id;
+      var card = el('section', { className: 'variant-card' + (isWinner ? ' winner' : '') });
+      var head = el('div', { className: 'variant-head' }, [
+        el('div', {}, [
+          el('strong', { text: v.label }),
+          v.notes ? el('span', { className: 'chip', style: 'margin-left:8px;', text: v.notes }) : null,
+        ]),
+        el('div', { style: 'display:flex;gap:6px;' }, [
+          el('button', {
+            type: 'button',
+            className: 'btn small',
+            text: 'Pin Note',
+            onClick: function () { selectTarget('variant:' + v.id, '[' + v.label + ']'); },
+          }),
+          el('button', {
+            type: 'button',
+            className: isWinner ? 'btn small approve' : 'btn small primary',
+            text: isWinner ? 'Winner Selected' : 'Pick Winner',
+            onClick: function () {
+              ui.selectedVariantId = v.id;
+              renderVariantsMain();
+              showStatus('Selected "' + v.label + '" as preferred variant. Click Approve to submit.', 'ok');
+            },
+          }),
+        ]),
+      ]);
+      var wrap = el('div', { className: 'variant-frame-wrap' });
+      var iframe = el('iframe', { className: 'variant-frame' + vpClass, title: v.label });
+      iframe.srcdoc = v.srcDoc;
+      wrap.appendChild(iframe);
+      card.appendChild(head);
+      card.appendChild(wrap);
+      grid.appendChild(card);
+    });
+    mainEl.appendChild(grid);
   }
 
   function renderAnnotations() {
@@ -526,6 +634,7 @@ export function renderCanvasHtml({
       verdict: verdict,
       mode: DATA.mode,
       sourcePath: DATA.sourcePath,
+      selectedVariant: ui.selectedVariantId || null,
       submittedAt: new Date().toISOString(),
       summary: document.getElementById('summary-text').value.trim(),
       annotations: ui.annotations.slice(),
@@ -635,6 +744,7 @@ export function renderCanvasHtml({
 
   renderToolbar();
   if (DATA.mode === 'wireframe') renderWireframeMain();
+  else if (DATA.mode === 'variants') renderVariantsMain();
   else renderPlanMain();
   renderAnnotations();
   renderChat();
@@ -655,6 +765,11 @@ export function renderCanvasHtml({
         var frame = document.getElementById('wireframe-frame');
         if (frame) frame.srcdoc = fresh.wireframeSrcDoc;
         else renderWireframeMain();
+      }
+    } else if (DATA.mode === 'variants') {
+      if (Array.isArray(fresh.variantFrames) && JSON.stringify(fresh.variantFrames) !== JSON.stringify(DATA.variantFrames)) {
+        DATA.variantFrames = fresh.variantFrames;
+        renderVariantsMain();
       }
     } else if (fresh.planData) {
       var prevJson = JSON.stringify(DATA.planData || null);

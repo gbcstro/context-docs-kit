@@ -1156,7 +1156,7 @@ test('ui-check catches craft/a11y/anti-slop defects and passes clean UI files', 
   fs.rmSync(repo, { recursive: true, force: true });
 });
 
-test('frontend-craft ships all 5 deep progressive-disclosure playbooks', () => {
+test('frontend-craft ships all 5 deep progressive-disclosure playbooks with zero external impeccable delegation', () => {
   const dir = path.join(ROOT, 'skills', 'frontend-craft', 'references');
   for (const file of [
     'craft-floor.md',
@@ -1168,6 +1168,43 @@ test('frontend-craft ships all 5 deep progressive-disclosure playbooks', () => {
     const full = path.join(dir, file);
     assert.ok(fs.existsSync(full), `missing frontend-craft reference: ${file}`);
   }
+  const skillMd = fs.readFileSync(path.join(ROOT, 'skills', 'frontend-craft', 'SKILL.md'), 'utf8');
+  assert.ok(!/delegate.*impeccable/i.test(skillMd), 'frontend-craft must be self-contained and not delegate to external impeccable');
+});
+
+test('canvas --mode variants supports directory and JSON manifests for side-by-side UI comparison', () => {
+  const repo = tmpHome();
+  const varDir = path.join(repo, 'hero-variants');
+  fs.mkdirSync(varDir, { recursive: true });
+  fs.writeFileSync(path.join(varDir, 'a-editorial.html'), '<main><h1>Variant A</h1></main>');
+  fs.writeFileSync(path.join(varDir, 'b-workbench.html'), '<main><h1>Variant B</h1></main>');
+
+  const resDir = writeStaticCanvas(varDir, { cwd: repo, mode: 'variants' });
+  assert.equal(resDir.mode, 'variants');
+  assert.equal(resDir.variants.length, 2);
+  const htmlDir = fs.readFileSync(resDir.htmlPath, 'utf8');
+  assert.match(htmlDir, /Compare Grid/);
+  assert.match(htmlDir, /Pick Winner/);
+  assert.match(htmlDir, /Variant A/);
+
+  const manifestPath = path.join(repo, 'variants.json');
+  fs.writeFileSync(
+    manifestPath,
+    JSON.stringify({
+      title: 'Pricing Variants',
+      variants: [
+        { id: 'v1', label: 'Tiered Grid', file: 'hero-variants/a-editorial.html' },
+        { id: 'v2', label: 'Single Focus', html: '<section><h2>Focus</h2></section>' },
+      ],
+    }),
+  );
+  const binPath = path.join(ROOT, 'bin', 'cli.mjs');
+  const cliOut = JSON.parse(
+    execFileSync(process.execPath, [binPath, 'canvas', 'variants.json', '--static', '--json'], { cwd: repo }).toString(),
+  );
+  assert.equal(cliOut.mode, 'variants');
+  assert.ok(fs.existsSync(cliOut.htmlPath));
+  fs.rmSync(repo, { recursive: true, force: true });
 });
 
 console.log(`\n${passed} passed, ${failed} failed\n`);

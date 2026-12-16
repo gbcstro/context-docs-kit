@@ -121,10 +121,10 @@ export function parsePlanMarkdown(markdown, fallbackTitle = 'Plan') {
 }
 
 /**
- * Load a plan or wireframe input file and infer mode (`plan` vs `wireframe`).
+ * Load a plan, wireframe, or variants input file/directory and infer mode.
  *
  * @param {string} inputPath
- * @param {{ cwd?: string, mode?: 'auto'|'plan'|'wireframe', title?: string }} [options]
+ * @param {{ cwd?: string, mode?: 'auto'|'plan'|'wireframe'|'variants', title?: string }} [options]
  */
 export function loadCanvasInput(inputPath, { cwd = process.cwd(), mode = 'auto', title } = {}) {
   const root = path.resolve(cwd);
@@ -133,15 +133,87 @@ export function loadCanvasInput(inputPath, { cwd = process.cwd(), mode = 'auto',
     throw new Error(`canvas input file not found: ${abs}`);
   }
 
-  const raw = fs.readFileSync(abs, 'utf8');
-  const ext = path.extname(abs).toLowerCase();
-  const resolvedMode = mode === 'auto' ? (ext === '.html' || ext === '.htm' ? 'wireframe' : 'plan') : mode;
-  if (!['plan', 'wireframe'].includes(resolvedMode)) {
-    throw new Error(`invalid canvas mode: ${resolvedMode} (expected plan or wireframe)`);
+  const stat = fs.statSync(abs);
+  const rel = path.relative(root, abs).replace(/\\/g, '/');
+
+  if (stat.isDirectory()) {
+    const htmlFiles = fs
+      .readdirSync(abs)
+      .filter((f) => /\.html?$/i.test(f))
+      .sort();
+    if (!htmlFiles.length) {
+      throw new Error(`canvas variants directory has no .html files: ${abs}`);
+    }
+    const variants = htmlFiles.map((file, idx) => {
+      const base = path.basename(file, path.extname(file));
+      return {
+        id: slugify(base, `variant-${idx + 1}`),
+        label: base.replace(/[-_]+/g, ' '),
+        notes: file,
+        html: fs.readFileSync(path.join(abs, file), 'utf8'),
+      };
+    });
+    return {
+      mode: 'variants',
+      title: title || path.basename(abs),
+      sourcePath: rel || '.',
+      planData: null,
+      wireframeHtml: '',
+      variants,
+    };
   }
 
-  const rel = path.relative(root, abs).replace(/\\/g, '/');
+  const raw = fs.readFileSync(abs, 'utf8');
+  const ext = path.extname(abs).toLowerCase();
   const baseTitle = title || path.basename(abs, ext);
+
+  let parsedJson = null;
+  if (ext === '.json') {
+    parsedJson = JSON.parse(raw);
+  }
+
+  const resolvedMode =
+    mode === 'auto'
+      ? parsedJson && Array.isArray(parsedJson.variants)
+        ? 'variants'
+        : ext === '.html' || ext === '.htm'
+          ? 'wireframe'
+          : 'plan'
+      : mode;
+
+  if (!['plan', 'wireframe', 'variants'].includes(resolvedMode)) {
+    throw new Error(`invalid canvas mode: ${resolvedMode} (expected plan, wireframe, or variants)`);
+  }
+
+  if (resolvedMode === 'variants') {
+    const baseDir = path.dirname(abs);
+    const list = parsedJson && Array.isArray(parsedJson.variants) ? parsedJson.variants : [];
+    if (!list.length) {
+      throw new Error(`canvas variants manifest must contain a non-empty variants array: ${abs}`);
+    }
+    const variants = list.map((v, idx) => {
+      const html =
+        typeof v.html === 'string'
+          ? v.html
+          : v.file
+            ? fs.readFileSync(path.resolve(baseDir, v.file), 'utf8')
+            : '';
+      return {
+        id: slugify(v.id || v.label || `variant-${idx + 1}`, `variant-${idx + 1}`),
+        label: String(v.label || v.id || `Variant ${idx + 1}`),
+        notes: String(v.notes || ''),
+        html,
+      };
+    });
+    return {
+      mode: 'variants',
+      title: title || parsedJson.title || baseTitle,
+      sourcePath: rel,
+      planData: null,
+      wireframeHtml: '',
+      variants,
+    };
+  }
 
   if (resolvedMode === 'wireframe') {
     return {
@@ -150,15 +222,15 @@ export function loadCanvasInput(inputPath, { cwd = process.cwd(), mode = 'auto',
       sourcePath: rel,
       planData: null,
       wireframeHtml: raw,
+      variants: [],
     };
   }
 
   let planData;
-  if (ext === '.json') {
-    const parsed = JSON.parse(raw);
-    planData = Array.isArray(parsed.sections)
-      ? parsed
-      : { title: parsed.title || baseTitle, sections: [{ id: 'sec-1', title: baseTitle, body: JSON.stringify(parsed, null, 2), tasks: [], files: [] }] };
+  if (parsedJson) {
+    planData = Array.isArray(parsedJson.sections)
+      ? parsedJson
+      : { title: parsedJson.title || baseTitle, sections: [{ id: 'sec-1', title: baseTitle, body: JSON.stringify(parsedJson, null, 2), tasks: [], files: [] }] };
   } else {
     planData = parsePlanMarkdown(raw, baseTitle);
   }
@@ -169,6 +241,7 @@ export function loadCanvasInput(inputPath, { cwd = process.cwd(), mode = 'auto',
     sourcePath: rel,
     planData,
     wireframeHtml: '',
+    variants: [],
   };
 }
 
@@ -308,8 +381,19 @@ export async function startCanvasServer(
         ? JSON.parse(fs.readFileSync(feedbackPath, 'utf8'))
         : null;
       const wireframeSrcDoc = fresh.mode === 'wireframe' ? injectBridgeIntoWireframe(fresh.wireframeHtml) : '';
+      const variantFrames =
+        fresh.mode === 'variants'
+          ? (fresh.variants || []).map((v) => ({
+              id: v.id,
+              label: v.label,
+              notes: v.notes || '',
+              srcDoc: injectBridgeIntoWireframe(v.html || '', v.id, v.label),
+            }))
+          : [];
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ...fresh, wireframeSrcDoc, feedback, chat: readChat(), version: getVersion() }));
+      res.end(
+        JSON.stringify({ ...fresh, wireframeSrcDoc, variantFrames, feedback, chat: readChat(), version: getVersion() }),
+      );
       return;
     }
 

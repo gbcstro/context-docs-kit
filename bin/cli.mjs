@@ -31,6 +31,7 @@ import {
   synthesizeDesignBrief,
 } from '../src/design-lookup.mjs';
 import { formatUiCheck, runUiCheck } from '../src/ui-check.mjs';
+import { formatSyncSkillsReport, syncSkills } from '../src/sync-skills.mjs';
 import {
   ECOSYSTEM_CATEGORIES,
   ECOSYSTEM_ITEMS,
@@ -54,6 +55,7 @@ context-docs-kit ${packageVersion()}
 Usage
   npx context-docs-kit install           [options]
   npx context-docs-kit update            [options]
+  npx context-docs-kit sync-skills       [options]
   npx context-docs-kit ecosystem         [list|install|update] [options]
   npx context-docs-kit uninstall         [options]
   npx context-docs-kit list
@@ -81,7 +83,7 @@ Options
   --force           replace files this tool did not install
   --days <number>   cutoff age in days for compact-changelog (default: 30)
   --file <path>     changelog file or v<N>/changelog/ folder for compact-changelog
-  --mode <mode>     canvas mode: auto, plan, or wireframe (default: auto)
+  --mode <mode>     canvas mode: auto, plan, wireframe, or variants (default: auto)
   --static          emit a portable static HTML canvas without starting a server
   --wait            block canvas server until verdict or chat message (default: true when live)
   --no-wait         start canvas server and return URL immediately without blocking
@@ -99,6 +101,9 @@ Options
   --brief           synthesize a full Design System Brief in design-lookup
   --rtl             include RTL/Arabic layout guidance in design-lookup
   --persist         write design-lookup output to a markdown brief
+  --pull            fetch upstream skill updates via npx skills during sync-skills
+  --apply           sync local package core skills into .agents/skills/ during sync-skills
+  --all             include all discovered skills in sync-skills re-read paths
   --json            machine-readable JSON output where supported
   --dry-run         print what would happen, write nothing
   -h, --help        this text
@@ -111,6 +116,8 @@ Examples
   npx context-docs-kit install --target all --bundle startup --project
   npx context-docs-kit install --bundle product,design
   npx context-docs-kit update
+  npx context-docs-kit sync-skills --all
+  npx context-docs-kit sync-skills --pull --target all
   npx context-docs-kit ecosystem list
   npx context-docs-kit ecosystem install --bundle full-team
   npx context-docs-kit ecosystem update
@@ -744,6 +751,25 @@ function cmdUiCheck(positionals, values) {
   if (report.errors > 0) process.exitCode = 1;
 }
 
+function cmdSyncSkills(values) {
+  const targets = parseTargets(values.target);
+  const report = syncSkills({
+    cwd: process.cwd(),
+    targets,
+    pull: Boolean(values.pull),
+    apply: Boolean(values.apply),
+    all: Boolean(values.all),
+    force: Boolean(values.force),
+    dryRun: Boolean(values['dry-run']),
+  });
+
+  if (values.json) {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(formatSyncSkillsReport(report));
+  }
+}
+
 async function main() {
   let parsed;
   try {
@@ -797,6 +823,9 @@ async function main() {
         brief: { type: 'boolean' },
         rtl: { type: 'boolean' },
         persist: { type: 'boolean' },
+        pull: { type: 'boolean' },
+        apply: { type: 'boolean' },
+        all: { type: 'boolean' },
         json: { type: 'boolean' },
         'dry-run': { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
@@ -822,6 +851,10 @@ async function main() {
       case 'up':
       case 'upgrade':
         return await cmdUpdate(values);
+      case 'sync-skills':
+      case 'skills-sync':
+      case 'refresh-skills':
+        return cmdSyncSkills(values);
       case 'ecosystem':
       case 'eco':
       case 'skills':

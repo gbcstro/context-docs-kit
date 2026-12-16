@@ -1,16 +1,16 @@
 ---
 name: frontend-craft
-description: Use when designing, building, reshaping, steering, auditing, hardening, or polishing any web UI, design system, landing page, dashboard, or frontend component. Unifies zero-Python design-system brief generation (npx context-docs-kit design-lookup --brief), static UI defect checks (npx context-docs-kit ui-check), two-pass anti-slop design planning, Taste dials, modern web platform recipes (Baseline fallbacks, Tailwind v4, React 19), full Impeccable-style command playbooks, and clean delegation to upstream impeccable when installed.
+description: Use when designing, building, reshaping, steering, iterating visual variants, auditing, hardening, or polishing any web or mobile UI, design system, landing page, dashboard, or frontend component. Fully self-contained super-skill unifying zero-Python design-system briefs (npx context-docs-kit design-lookup --brief), interactive wireframe & side-by-side variant canvas (npx context-docs-kit canvas --mode wireframe|variants), static UI craft/a11y checks (npx context-docs-kit ui-check), Taste dials, modern web recipes (Tailwind v4, React 19), and all Impeccable-style command playbooks with zero external design-skill dependencies.
 license: MIT
 ---
 
 # Frontend Craft
 
-Build distinctive, accessible, fast web interfaces backed by real tokens, native browser capabilities, and systematic craft playbooks — never generic AI templates.
+Build distinctive, accessible, fast interfaces backed by real tokens, native browser capabilities, interactive variant comparison, and systematic craft playbooks — 100% self-contained inside `context-docs-kit`, with zero external design-skill installs required.
 
 ## Shared Context
 
-Read `references/hosts.md`, `references/dependencies.md`, `references/closing-questions.md`, and `references/ecosystem.md` when resolving host capabilities or optional media/testing add-ons.
+Read `references/hosts.md`, `references/dependencies.md`, `references/closing-questions.md`, and `references/ecosystem.md` when resolving host capabilities or optional QA/brand/media companions.
 
 ---
 
@@ -22,15 +22,15 @@ Read `references/hosts.md`, `references/dependencies.md`, `references/closing-qu
 
 ---
 
-## Command & Playbook Router
+## Built-In Command & Playbook Router
 
-| Task / Command | Load Reference | When to Use |
+| Task / Command | Load Reference | Built-In Capability |
 |---|---|---|
-| **Any UI edit (mandatory)** | `references/craft-floor.md` | Quality floor, core laws, AI-tell bans, 8 states, UI copy rules |
+| **Any UI edit (mandatory)** | `references/craft-floor.md` | Quality floor, core laws, 5 AI-tell bans, all 8 states, UI copy rules |
 | **New UI / redesign / `shape` / `document` / `extract` / `onboard`** | `references/design-process.md` | Business-Kind Gate, Taste dials, Two-Pass Design Plan, token extraction, empty/first-run flows |
-| **Surface modes & visual steering (`bolder`, `quieter`, `distill`, `colorize`, `typeset`, `layout`, `animate`, `delight`, `overdrive`, `adapt`)** | `references/steer-and-enhance.md` | Pick `Persuade` / `Operate` / `Read` / `Experience`, steer off-tone UI, add purposeful motion or responsive craft |
+| **Surface modes, steering & variants (`bolder`, `quieter`, `distill`, `colorize`, `typeset`, `layout`, `animate`, `delight`, `overdrive`, `adapt`, `live`, `generate`)** | `references/steer-and-enhance.md` | `Persuade` / `Operate` / `Read` / `Experience`, visual steering, responsive web + native iOS/Android, built-in Canvas `live` & `generate` variants |
 | **Platform code (`<dialog>`, `popover`, Anchor Positioning, `@container`, Subgrid, `oklch()`, Tailwind v4, React 19)** | `references/modern-web-platform.md` | Copy-ready native CSS/HTML recipes, `@supports` fallbacks, SSR/React 19 traps, 3-layer `@theme` tokens |
-| **Evaluate, fix & ship (`critique`, `audit`, `harden`, `clarify`, `optimize`, `polish`)** | `references/impeccable-audit.md` | 6-point UX rubric, a11y/semantics audit, edge-case hardening, microcopy clarity, CWV perf, bounded polish ceiling |
+| **Evaluate, harden, ship & repair (`critique`, `audit`, `harden`, `clarify`, `optimize`, `polish`, `doctor`)** | `references/impeccable-audit.md` | 6-point UX rubric, web + native mobile a11y audit, edge-case hardening, microcopy clarity, CWV perf, `doctor` drift repair, bounded polish ceiling |
 
 ---
 
@@ -45,10 +45,11 @@ Read `references/hosts.md`, `references/dependencies.md`, `references/closing-qu
    *(Use `--category palette|font|style|ux|stack|chart|icon|rtl` for targeted lookups.)*
 3. Complete the **Two-Pass Design Plan** (Pass 1: tokens, type roles, ASCII wireframe, signature focal point -> Pass 2: uniqueness critique against the 5 AI-tell clusters) before writing production code.
 
-### Stage 2 — Interactive Wireframe Gate
-For multi-screen interfaces or when `context/DESIGN.md` exists:
-- Preview layout structure in the built-in Canvas (`npx context-docs-kit canvas <wireframe.html> --mode wireframe --open`, or `--static`) with `Populated | Empty | Error` and `Desktop | Mobile 390px` toggles.
-- Keep raw HTML wireframes in gitignored `.context-kit/canvas/`, never inside `context/*.md`.
+### Stage 2 — Interactive Wireframe & Visual Variant Gate
+For multi-screen interfaces, redesigns, or `live` / `generate` variant exploration:
+- **Single wireframe / element picking (`live`):** `npx context-docs-kit canvas <wireframe.html> --mode wireframe --open` (or `--static`) with `Populated | Empty | Error`, `Desktop | Tablet 768px | Mobile 390px`, and **Pick Element: ON** annotations.
+- **Side-by-side variants (`generate`):** `npx context-docs-kit canvas <variants-dir-or-json> --mode variants --open` to compare alternatives side-by-side and record the chosen `selectedVariant`.
+- Keep all preview HTML/JSON files in gitignored `.context-kit/canvas/`, never inside `context/*.md`.
 
 ### Stage 3 — Modern Web Construction
 Load `references/modern-web-platform.md` and build with:
@@ -58,17 +59,8 @@ Load `references/modern-web-platform.md` and build with:
 
 ### Stage 4 — Static Check, Critique & Bounded Polish
 Load `references/impeccable-audit.md` before shipping:
-1. Run the built-in static craft & anti-slop scanner:
+1. Run the built-in static craft, a11y & anti-slop detector:
    ```bash
    npx context-docs-kit ui-check <target-dir-or-file>
    ```
-2. Follow the **Bounded Polish Ceiling**: one batched inspect pass across **`1440px`, `1024px`, `768px`, and `390px`** (via `webapp-testing` / Playwright / Chrome DevTools if installed), one consolidated fix batch, and at most one confirmation pass.
-
----
-
-## Ecosystem Delegation (When Upstream Tools Are Installed)
-
-`frontend-craft` is fully self-contained for all planning, building, steering, and auditing passes. When optional companion or external skills are present, delegate their specialized runtime capabilities:
-- **Upstream `impeccable`** (if installed): delegate interactive browser variant picking (`live`), multi-variant live browser generation (`generate`), post-edit detector hooks (`hooks`), artifact drift repair (`doctor`), and native iOS/Android audits (`audit.native` / `adapt.native`).
-- **`webapp-testing` / Playwright / Chrome DevTools MCP**: delegate live 4-viewport screenshots, console/network checks, and keyboard/focus verification.
-- **`brand-guidelines` / `brand-discovery`**: delegate brand voice, positioning, and visual identity governance when present.
+2. Follow the **Bounded Polish Ceiling**: one batched live inspect pass across **`1440px`, `1024px`, `768px`, and `390px`** (using `webapp-testing`, Playwright, or Chrome DevTools MCP if available), one consolidated fix batch, and at most one confirmation pass.

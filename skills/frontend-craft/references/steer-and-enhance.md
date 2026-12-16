@@ -61,7 +61,33 @@ Choose from the requested surface's job — not the company's category. A develo
 - Use only when the brief explicitly calls for an unforgettable showcase (`Experience` or flagship `Persuade`).
 - Commit to **one** high-craft centerpiece (scroll-driven narrative timeline, interactive WebGL/Canvas artifact, fluid shared-element transition) backed by a clean reduced-motion / low-power fallback and `>= 60fps` frame budget.
 
-### `adapt` — Multi-Device & Responsive Craft
-1. Audit across **`1440px` (desktop), `1024px` (laptop), `768px` (tablet), and `390px` (mobile)** — not just desktop + one narrow guess.
-2. Convert desktop hover-only actions into visible/reachable mobile controls; turn multi-column tables into priority columns or structured list rows on narrow viewports.
-3. Enforce `>= 44x44px` tap targets, `100dvh` full-height layouts, `env(safe-area-inset-*)` bottom bars, and zero horizontal scroll.
+### `adapt` — Multi-Device, Responsive Web & Native Mobile Craft
+1. **Web viewports:** Audit across **`1440px` (desktop), `1024px` (laptop), `768px` (tablet), and `390px` (mobile)** — not just desktop + one narrow guess.
+2. **Interaction parity:** Convert desktop hover-only actions into visible/reachable touch controls; turn wide multi-column tables into priority columns or stacked rows on narrow viewports.
+3. **Web mobile hygiene:** Enforce `>= 44x44px` tap targets, `100dvh` full-height layouts, `env(safe-area-inset-*)` bottom bars, and zero horizontal overflow.
+4. **Native iOS (HIG / SwiftUI / Expo):** Honor `44x44pt` touch targets, `SafeAreaView` / safe-area insets, Dynamic Type scaling without clipping, native `NavigationStack`/sheets/materials, `accessibilityReduceMotion`, and VoiceOver labels on every icon-only control.
+5. **Native Android (Material 3 / Compose / Expo):** Honor `48x48dp` touch targets, edge-to-edge system bar insets, font-scale `200%` legibility, TalkBack traversal order, predictive back gestures, and native elevation/tonal surfaces.
+
+---
+
+## 4. Visual Variant Iteration Playbooks (`live` & `generate`)
+
+Built directly into `context-docs-kit` via the interactive HTML Canvas — no external browser-variant plugin required:
+
+### `live [target]` — Element-Picking & Live Browser Iteration
+1. Render the target screen or component preview into a self-contained HTML file under gitignored `.context-kit/canvas/` (importing or inlining the project's real `DESIGN.md` tokens).
+2. Launch the live interactive canvas:
+   ```bash
+   npx context-docs-kit canvas .context-kit/canvas/<screen>.html --mode wireframe --open
+   ```
+3. In the browser, toggle **Pick Element: ON** to click any DOM element and pin change notes, switch `Desktop | Tablet 768px | Mobile 390px` and `Populated | Empty | Error` states, and iterate via two-way chat (`--reply`) until the user clicks **Approve**.
+
+### `generate [n] [action] [element]` — Side-by-Side Visual Variants
+1. Produce `N` distinct, genuinely different HTML/CSS alternatives (default `3`, e.g., *Variant A: Editorial Minimal*, *Variant B: Asymmetric Bold*, *Variant C: Compact Workbench*) in a gitignored directory `.context-kit/canvas/<slug>-variants/` (or a JSON manifest `{ "title": "...", "variants": [{ "id", "label", "notes", "file" }] }`).
+2. Launch the built-in side-by-side Variant Canvas:
+   ```bash
+   npx context-docs-kit canvas .context-kit/canvas/<slug>-variants --mode variants --open
+   ```
+   *(Use `--static` in headless environments.)*
+3. The user compares all variants in **Compare Grid** or **Focus** view across `Desktop | Tablet 768px | Mobile 390px`, pins element-level feedback, clicks **Pick Winner**, and submits **Approve** (recorded in `selectedVariant` inside `.context-kit/canvas/<slug>.feedback.json`).
+4. Implement the winning variant cleanly in production code and run `npx context-docs-kit ui-check`.

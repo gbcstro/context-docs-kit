@@ -35,6 +35,7 @@ Check and fix every failing item:
 - **Keyboard Navigation:** Full `Tab` / `Shift+Tab` / `Enter` / `Space` / `Escape` flow, logical DOM order, visible `:focus-visible` ring, focus restored to trigger when modals/popovers close.
 - **Contrast & Targets:** `>= 4.5:1` normal text, `>= 3:1` large text & UI controls/borders, `>= 44x44px` touch targets on mobile.
 - **Semantics & ARIA:** Native `<button>` for actions, `<a href>` for navigation, `<label for>` on all inputs, `aria-label` on icon-only buttons, `aria-hidden="true"` on decorative icons, `aria-live="polite"` on async status/toasts.
+- **Native Mobile (when auditing iOS/Android/Expo/SwiftUI):** Verify `44x44pt` (iOS) / `48x48dp` (Android) tap targets, VoiceOver / TalkBack labels and reading order, Dynamic Type / `200%` font scaling without truncation, safe-area/edge-to-edge insets, and reduced-motion compliance.
 - **Static Check:** Zero errors from `npx context-docs-kit ui-check <target>`.
 
 ---
@@ -77,11 +78,13 @@ Stress-test the UI against real production failure modes:
 
 ---
 
-## 8. Ecosystem Delegation (When Upstream `impeccable` Is Installed)
+## 8. `doctor` — Design Artifact & Token Drift Repair (Built-In)
 
-`frontend-craft` handles all planning, building, steering, and auditing playbooks natively with zero external dependencies. When upstream **`impeccable`** is also installed in the project, delegate these runtime-heavy workflows to it:
-- **`live`** — Interactive browser element-picking and live visual variant iteration.
-- **`generate [n] [action] [element]`** — Side-by-side live browser variant generation.
-- **`hooks`** — Automated post-edit design-defect detector hook.
-- **`doctor`** — Drift repair for standalone Impeccable sidecars/configs.
-- **Native iOS / Android audits** — Platform-specific `audit.native` and `adapt.native` flows.
+Run when the user asks what is stale, drifted, or out of sync across design docs and UI code (never repair drift silently as a side effect of an unrelated UI edit):
+1. Compare `context/PRODUCT.md` and `context/DESIGN.md` against actual stylesheets, `@theme` tokens, and UI components.
+2. Run `npx context-docs-kit ui-check <src-dir>` to surface static craft, a11y, and anti-slop regressions.
+3. Report three concrete lists:
+   - **Token drift:** hardcoded hex/px values in UI code that contradict `context/DESIGN.md`.
+   - **Doc drift:** tokens or component rules documented in `context/DESIGN.md` that no longer match shipped code.
+   - **Craft defects:** errors/warnings from `ui-check`.
+4. Only apply repairs after the user confirms which side (code or `DESIGN.md`) is the source of truth.
