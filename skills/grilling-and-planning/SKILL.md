@@ -41,7 +41,8 @@ Combine open discovery (purpose, constraints, and success criteria) with systema
 4. **Play it back every 2–3 turns.** Alternate questions with a concise 200–300 word playback summary that explicitly separates **User-confirmed facts** from **AI proposals / assumptions** so nothing sneaks in unapproved.
 5. **Close unknowns cleanly.** If the user says "not sure yet", never invent a silent default or leave `TBD` — resolve it with the cheapest-to-reverse option per `references/closing-questions.md` and register it in `context/PROGRESS/v<N>/CHECKLIST.md` §4.
 6. **Propose 2–3 approaches with trade-offs.** Before locking the design, present 2–3 genuinely different architectural/UX approaches side by side (pros, cons, complexity, reversibility) and state your recommendation.
-7. **Keep scope focused (YAGNI).** If the idea bundles multiple independent subsystems, decompose them and focus the current spec on the core slice first.
+7. **UI / Frontend Sync (`frontend-craft`):** Whenever the task includes user-facing UI, pull in `frontend-craft` during grilling to settle the **Business-Kind Gate**, **Surface Mode** (`Persuade` | `Operate` | `Read` | `Experience`), **Taste Dials** (`DESIGN_VARIANCE`, `MOTION_INTENSITY`, `VISUAL_DENSITY`) via `npx context-docs-kit design-lookup "<domain>" --brief`, and **Refinement vs. Redesign** scope before drafting the spec.
+8. **Keep scope focused (YAGNI).** If the idea bundles multiple independent subsystems, decompose them and focus the current spec on the core slice first.
 
 ---
 
@@ -49,12 +50,13 @@ Combine open discovery (purpose, constraints, and success criteria) with systema
 
 **Never write an implementation plan until the Design Spec is written, reviewed, and approved.** All scratch HTML stays in gitignored `.context-kit/canvas/` (never inside `context/*.md`).
 
-1. **UI / User-Facing Flows (Wireframe Loop):** Build a clickable multi-screen prototype and launch it via:
+1. **UI / User-Facing Flows (`frontend-craft` Two-Pass + Wireframe/Variants Loop):** Run `frontend-craft`'s Two-Pass Design Plan (tokens, type roles, ASCII wireframe, AI-tell check) and preview in the built-in Canvas:
    ```bash
    npx context-docs-kit canvas <wireframe.html> --mode wireframe --open
+   npx context-docs-kit canvas <variants-dir-or-json> --mode variants --open
    ```
-   *(Use `--static` in headless/restricted environments.)* Toggle `Populated | Empty | Error` and `Desktop | Mobile 390px` states until the UX shape is settled.
-2. **Present & Draft the Design Spec:** Walk through the design section-by-section (architecture, components, data flow, error handling, testing) scaled to the task's complexity, then save the settled spec to:
+   *(Use `--static` in headless/restricted environments.)* Toggle `Populated | Empty | Error`, `Desktop | Tablet 768px | Mobile 390px`, and **Pick Element: ON**; for 2–3 visual directions, use `--mode variants` and record the chosen `selectedVariant` in the Design Spec.
+2. **Present & Draft the Design Spec:** Walk through the design section-by-section (architecture, components, data flow, error handling, testing — plus for UI work: Surface Mode, Taste dials, `DESIGN.md` token deltas, and all 8 interactive states) scaled to the task's complexity, then save the settled spec to:
    ```text
    context/PROGRESS/v<N>/specs/YYYY-MM-DD-<topic>-design.md
    ```
@@ -70,7 +72,7 @@ Combine open discovery (purpose, constraints, and success criteria) with systema
 
 Only *after* the Design Spec is approved, translate it into a micro-step Implementation Plan:
 
-1. Write the plan to `context/PROGRESS/v<N>/plans/YYYY-MM-DD-<feature>.md` using `references/adr-and-planning.md` §3 (include `Global Constraints`, `Review Focus`, and per-task `Interfaces: Consumes / Produces`, plus 2–5 minute verifiable tasks naming exact file paths and commands).
+1. Write the plan to `context/PROGRESS/v<N>/plans/YYYY-MM-DD-<feature>.md` using `references/adr-and-planning.md` §3 (include `Global Constraints`, `Review Focus`, and per-task `Interfaces: Consumes / Produces`, plus 2–5 minute verifiable tasks naming exact file paths and commands; for UI tasks, include `npx context-docs-kit ui-check <target>` and 4-viewport verification `1440px / 1024px / 768px / 390px` so execution hands off cleanly to `frontend-craft`).
 2. Open the interactive Plan Canvas for pinned annotations, Mermaid flow diagrams, highlighted text anchors, and explicit approval:
    ```bash
    npx context-docs-kit canvas context/PROGRESS/v<N>/plans/YYYY-MM-DD-<feature>.md --open

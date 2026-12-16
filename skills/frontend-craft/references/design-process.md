@@ -47,11 +47,12 @@ Test your Pass 1 plan against a generic prompt for the same industry:
 
 ## 4. Build Command Playbooks
 
-### `shape [feature]` — UX & UI Planning Before Code
-1. Clarify the user's primary job, entry point, and success outcome on this surface.
-2. Map the information architecture: primary action, secondary actions, and what belongs in progressive disclosure.
-3. Enumerate all 8 interactive states (`default`, `hover`, `active`, `focus-visible`, `disabled`, `loading`, `empty`, `error`) and mobile (`390px`) adaptation.
-4. Preview complex or multi-screen layouts in the Interactive Wireframe Canvas (`npx context-docs-kit canvas <wireframe.html> --mode wireframe --open`) before coding production components.
+### `shape [feature]` — UX & UI Planning Before Code (Synced With `grilling-and-planning`)
+1. If requirements, scope, or user journeys are still ambiguous, run **`grilling-and-planning`** Stage 1–3 (one question at a time, 2–3 approaches, Play It Back summaries) so product/UX decisions are locked in `context/PROGRESS/v<N>/specs/` before coding.
+2. Clarify the user's primary job, Business Kind, Surface Mode, entry point, and success outcome on this surface.
+3. Map the information architecture: primary action, secondary actions, and what belongs in progressive disclosure.
+4. Enumerate all 8 interactive states (`default`, `hover`, `active`, `focus-visible`, `disabled`, `loading`, `empty`, `error`) and responsive breakpoints (`1440px`, `1024px`, `768px`, `390px`).
+5. Preview single flows via `npx context-docs-kit canvas <wireframe.html> --mode wireframe --open` or compare 2–3 visual directions via `--mode variants --open`, and record the approved `selectedVariant` in the Design Spec before writing production code.
 
 ### `document` — Extract `context/DESIGN.md` From Existing Code
 1. Scan stylesheets, Tailwind `@theme` / config, CSS custom properties, font imports, and shared UI primitives.
