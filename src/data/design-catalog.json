@@ -1,0 +1,282 @@
+{
+  "palettes": [
+    {
+      "id": "devtools-obsidian",
+      "name": "DevTools Obsidian & Electric Blue",
+      "domains": ["devtools", "cli", "ide", "infrastructure", "observability", "api"],
+      "tokens": {
+        "--bg-base": "#0b0e14",
+        "--surface": "#131822",
+        "--surface-elevated": "#1b2230",
+        "--text-primary": "#e6edf7",
+        "--text-muted": "#92a0b8",
+        "--accent-primary": "#58a6ff",
+        "--border-subtle": "#273142"
+      },
+      "contrastNote": "Keep body copy >= 4.5:1; reserve #58a6ff for interactive triggers and active focus rings.",
+      "antiPatterns": ["Neon purple-on-black gradients", "Low-contrast grey-on-grey code panels"]
+    },
+    {
+      "id": "fintech-ledger",
+      "name": "Fintech Slate & Emerald Ledger",
+      "domains": ["fintech", "banking", "billing", "accounting", "payments", "analytics"],
+      "tokens": {
+        "--bg-base": "#f7f9fb",
+        "--surface": "#ffffff",
+        "--surface-elevated": "#eef2f6",
+        "--text-primary": "#111827",
+        "--text-muted": "#4b5563",
+        "--accent-primary": "#0f766e",
+        "--border-subtle": "#d1d9e2"
+      },
+      "contrastNote": "Pair tabular numerals (`font-variant-numeric: tabular-nums`) with high-contrast slate ink.",
+      "antiPatterns": ["Playful saturated gradients on balance views", "Red/green only status without icon/text"]
+    },
+    {
+      "id": "editorial-warm",
+      "name": "Editorial Paper & Vermilion",
+      "domains": ["editorial", "publishing", "docs", "knowledge", "blog", "content"],
+      "tokens": {
+        "--bg-base": "#faf7f2",
+        "--surface": "#fffdf9",
+        "--surface-elevated": "#f1ece3",
+        "--text-primary": "#1c1917",
+        "--text-muted": "#57534e",
+        "--accent-primary": "#c2410c",
+        "--border-subtle": "#e2dad0"
+      },
+      "contrastNote": "Warm off-white avoids glare for long-form reading; keep line measure 60-72ch.",
+      "antiPatterns": ["Pure #000 on #fff harsh contrast", "Cramped line-height < 1.5"]
+    },
+    {
+      "id": "healthcare-calm",
+      "name": "Clinical Calm & Deep Teal",
+      "domains": ["healthcare", "medical", "wellness", "clinical", "patient"],
+      "tokens": {
+        "--bg-base": "#f4f8f8",
+        "--surface": "#ffffff",
+        "--surface-elevated": "#e7f0f0",
+        "--text-primary": "#102a2e",
+        "--text-muted": "#48656b",
+        "--accent-primary": "#0e7490",
+        "--border-subtle": "#cfe0e2"
+      },
+      "contrastNote": "Target WCAG AAA (7:1) on critical dosage, appointment, and alert text.",
+      "antiPatterns": ["Tiny 11px labels on patient forms", "Ambiguous icon-only critical actions"]
+    },
+    {
+      "id": "saas-precision",
+      "name": "B2B SaaS Neutral & Cobalt",
+      "domains": ["saas", "b2b", "workspace", "crm", "project-management", "productivity"],
+      "tokens": {
+        "--bg-base": "#f8fafc",
+        "--surface": "#ffffff",
+        "--surface-elevated": "#f1f5f9",
+        "--text-primary": "#0f172a",
+        "--text-muted": "#475569",
+        "--accent-primary": "#2563eb",
+        "--border-subtle": "#cbd5e1"
+      },
+      "contrastNote": "Use hairline 1px borders + subtle surface steps instead of heavy drop shadows.",
+      "antiPatterns": ["Generic 3-card hero + purple gradient", "Overuse of pill badges on every row"]
+    },
+    {
+      "id": "ai-studio-graphite",
+      "name": "AI Workbench Graphite & Amber",
+      "domains": ["ai", "llm", "agents", "studio", "ml", "prompt"],
+      "tokens": {
+        "--bg-base": "#111215",
+        "--surface": "#181a1f",
+        "--surface-elevated": "#22252c",
+        "--text-primary": "#f3f4f6",
+        "--text-muted": "#9ca3af",
+        "--accent-primary": "#f59e0b",
+        "--border-subtle": "#2e323c"
+      },
+      "contrastNote": "Reserve amber accent for primary run/approve actions and streaming state indicators.",
+      "antiPatterns": ["Glowing AI sparkles everywhere", "Purple-cyan gradient clichés"]
+    },
+    {
+      "id": "commerce-minimal",
+      "name": "Commerce Stone & Forest",
+      "domains": ["ecommerce", "storefront", "retail", "marketplace", "checkout"],
+      "tokens": {
+        "--bg-base": "#ffffff",
+        "--surface": "#f9fafb",
+        "--surface-elevated": "#f3f4f6",
+        "--text-primary": "#111827",
+        "--text-muted": "#6b7280",
+        "--accent-primary": "#15803d",
+        "--border-subtle": "#e5e7eb"
+      },
+      "contrastNote": "Keep product photography uncropped with neutral frames; high-contrast sticky checkout CTA.",
+      "antiPatterns": ["Competing discount badges", "Hidden shipping/tax surprises in cart"]
+    }
+  ],
+  "fonts": [
+    {
+      "id": "precision-sans-mono",
+      "name": "Inter + JetBrains Mono",
+      "domains": ["saas", "devtools", "dashboard", "productivity", "ai"],
+      "display": "'Inter', system-ui, -apple-system, sans-serif",
+      "body": "'Inter', system-ui, -apple-system, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, monospace",
+      "scaleRatio": 1.25,
+      "notes": "Enable `cv02, cv03, cv04, cv11` and `tabular-nums` for dense tables and metrics."
+    },
+    {
+      "id": "editorial-serif-sans",
+      "name": "Newsreader + Plus Jakarta Sans",
+      "domains": ["editorial", "docs", "marketing", "brand", "publishing"],
+      "display": "'Newsreader', Georgia, serif",
+      "body": "'Plus Jakarta Sans', system-ui, sans-serif",
+      "mono": "'IBM Plex Mono', ui-monospace, monospace",
+      "scaleRatio": 1.333,
+      "notes": "Strong typographic contrast between editorial display headlines and crisp UI controls."
+    },
+    {
+      "id": "geometric-product",
+      "name": "Space Grotesk + IBM Plex Sans",
+      "domains": ["fintech", "hardware", "robotics", "analytics", "landing"],
+      "display": "'Space Grotesk', system-ui, sans-serif",
+      "body": "'IBM Plex Sans', system-ui, sans-serif",
+      "mono": "'IBM Plex Mono', ui-monospace, monospace",
+      "scaleRatio": 1.25,
+      "notes": "Tight tracking (-0.02em) on display headings; neutral readability on multi-column forms."
+    },
+    {
+      "id": "humanist-calm",
+      "name": "Source Sans 3 + Lora",
+      "domains": ["healthcare", "education", "civic", "onboarding"],
+      "display": "'Lora', Georgia, serif",
+      "body": "'Source Sans 3', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, monospace",
+      "scaleRatio": 1.2,
+      "notes": "Distinct glyph shapes (`I`, `l`, `1`) improve scannability for accessibility-critical flows."
+    },
+    {
+      "id": "system-native-fast",
+      "name": "System UI Native Stack",
+      "domains": ["cli", "local-first", "internal-tool", "performance", "zero-cdn"],
+      "display": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "body": "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+      "scaleRatio": 1.2,
+      "notes": "Zero font-network overhead, instant FCP/LCP, zero layout shift (CLS = 0)."
+    }
+  ],
+  "styles": [
+    {
+      "id": "swiss-grid-editorial",
+      "name": "Swiss Grid & Hairline Craft",
+      "domains": ["saas", "editorial", "devtools", "documentation", "landing"],
+      "dials": { "DESIGN_VARIANCE": 6, "MOTION_INTENSITY": 3, "VISUAL_DENSITY": 5 },
+      "principles": [
+        "Asymmetric 12-column grid with explicit 1px structural dividers instead of floating drop shadows",
+        "Generous negative space paired with sharp typographic scale jumps (2.5x+ hero-to-body)",
+        "Single disciplined accent color for primary action and active state"
+      ],
+      "avoid": ["Generic 3-column icon-box grids", "Card-inside-card nesting"]
+    },
+    {
+      "id": "dense-command-workbench",
+      "name": "Dense Command Workbench",
+      "domains": ["ide", "analytics", "devtools", "ai", "fintech", "admin"],
+      "dials": { "DESIGN_VARIANCE": 3, "MOTION_INTENSITY": 2, "VISUAL_DENSITY": 8 },
+      "principles": [
+        "Keyboard-first navigation (Cmd+K / shortcuts), split panes, and sticky column headers",
+        "Compact 32px-36px row heights with monospace IDs and tabular-nums metrics",
+        "Instant state transitions (<120ms) with zero decorative bounce"
+      ],
+      "avoid": ["Oversized hero banners inside authenticated apps", "Slow spring animations on data tables"]
+    },
+    {
+      "id": "tactile-bento-showcase",
+      "name": "Tactile Bento Product Showcase",
+      "domains": ["product-launch", "marketing", "consumer", "mobile", "ecommerce"],
+      "dials": { "DESIGN_VARIANCE": 7, "MOTION_INTENSITY": 6, "VISUAL_DENSITY": 4 },
+      "principles": [
+        "Varied bento tile spans showcasing real interactive product fragments instead of abstract stock art",
+        "Consistent corner radius hierarchy (outer container radius = inner radius + padding)",
+        "Purposeful scroll/hover reveals honoring prefers-reduced-motion"
+      ],
+      "avoid": ["Lorem ipsum or fake metrics", "Equal-height 4-box feature rows"]
+    }
+  ],
+  "ux": [
+    {
+      "id": "native-popover-anchor",
+      "name": "Native Popover API & CSS Anchor Positioning",
+      "domains": ["web", "modal", "tooltip", "dropdown", "menu", "modern-web"],
+      "rule": "Prefer HTML `popover` attribute + CSS Anchor Positioning (`anchor-name`, `position-anchor`, `position-try-fallbacks`) over heavy JS portal/popper wrappers for menus, tooltips, and non-blocking popovers.",
+      "reference": "Modern Web Guidance — Native UI & Top Layer"
+    },
+    {
+      "id": "container-queries-subgrid",
+      "name": "Container Queries & CSS Subgrid",
+      "domains": ["responsive", "layout", "cards", "grid", "tailwind", "modern-web"],
+      "rule": "Use `@container` (`container-type: inline-size`) for reusable components embedded in sidebars or grids, and `grid-template-rows: subgrid` so sibling card headers/footers align without fixed heights.",
+      "reference": "Modern Web Guidance — Responsive Layout"
+    },
+    {
+      "id": "view-transitions-motion",
+      "name": "View Transitions & Reduced Motion",
+      "domains": ["animation", "transitions", "routing", "a11y", "modern-web"],
+      "rule": "Use `document.startViewTransition` / CSS `@view-transition` for shared-element state changes, animate only `transform` and `opacity`, and wrap non-essential motion in `@media (prefers-reduced-motion: reduce)`.",
+      "reference": "Modern Web Guidance + Impeccable Animate"
+    },
+    {
+      "id": "oklch-color-mix",
+      "name": "Perceptual oklch() & color-mix() Tokens",
+      "domains": ["colors", "theming", "dark-mode", "tokens", "css", "modern-web"],
+      "rule": "Define semantic palettes in `oklch()` so lightness steps stay perceptually uniform across hues, and derive hover/subtle states via `color-mix(in oklch, var(--accent) 14%, transparent)`.",
+      "reference": "Modern Web Guidance — Modern Color Spaces"
+    },
+    {
+      "id": "interactive-states-eight",
+      "name": "All 8 Interactive States + Trust-Boundary Validation",
+      "domains": ["forms", "a11y", "states", "ui", "frontend", "impeccable"],
+      "rule": "Every interactive surface must explicitly handle: default, hover, focus-visible, active, disabled, loading/pending, empty/zero-data, and error/recovery states. Never strip focus outlines without a visible `:focus-visible` replacement.",
+      "reference": "Impeccable Harden + context-docs-kit DESIGN.md"
+    },
+    {
+      "id": "inp-cwv-performance",
+      "name": "INP Responsiveness & Zero-CLS Loading",
+      "domains": ["performance", "inp", "lcp", "cls", "cwv", "modern-web"],
+      "rule": "Reserve explicit `aspect-ratio` / skeleton dimensions to keep CLS near 0, yield long main-thread work with `scheduler.yield()` (or macrotask chunking), and mark LCP hero media `fetchpriority=\"high\"` without lazy-loading.",
+      "reference": "Modern Web Guidance — Core Web Vitals"
+    }
+  ],
+  "stacks": [
+    {
+      "id": "react-nextjs-tailwind",
+      "name": "React 19 + Next.js + Tailwind v4",
+      "domains": ["react", "nextjs", "tailwind", "typescript", "shadcn"],
+      "guidance": [
+        "Use Server Components for data fetching and keep `'use client'` boundaries tight at interactive leaves.",
+        "Map semantic tokens in `@theme` CSS variables so components never hardcode hex colors.",
+        "Prefer native `<dialog>` / Popover API or accessible Radix primitives with full keyboard navigation."
+      ]
+    },
+    {
+      "id": "vanilla-web-standards",
+      "name": "Vanilla HTML + Modern CSS + ESM",
+      "domains": ["vanilla", "html", "css", "static", "zero-deps", "canvas"],
+      "guidance": [
+        "Use semantic landmarks (`header`, `nav`, `main`, `aside`), native `<dialog>`, `<details>`, and `popover`.",
+        "Scope styles with CSS custom properties and `@layer`; avoid runtime CSS-in-JS.",
+        "Keep DOM updates safe via `textContent` / `createElement` rather than unescaped `innerHTML`."
+      ]
+    },
+    {
+      "id": "vue-svelte-astro",
+      "name": "Vue / Svelte / Astro Component Architecture",
+      "domains": ["vue", "svelte", "astro", "vite"],
+      "guidance": [
+        "Keep presentational components stateless and token-driven via CSS custom properties.",
+        "Use Astro Islands (`client:visible` / `client:idle`) so static content ships zero JS.",
+        "Co-locate responsive container queries and reduced-motion rules inside component stylesheets."
+      ]
+    }
+  ]
+}

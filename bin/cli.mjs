@@ -9,6 +9,18 @@ import { planInstall, applyInstall, planUninstall, applyUninstall, inspect, pack
 import fs from 'node:fs';
 import { compactChangelogFile, compactChangelogDir, findCurrentChangelog } from '../src/compact-changelog.mjs';
 import {
+  initMemory,
+  saveSession,
+  resumeSession,
+  rememberEntry,
+  searchMemory,
+  syncShortcuts,
+  promoteMemory,
+} from '../src/memory.mjs';
+import { startCanvasServer, writeStaticCanvas } from '../src/canvas.mjs';
+import { collectControlPaneData, generateControlPane } from '../src/control-pane.mjs';
+import { DESIGN_CATEGORIES, formatDesignLookup, lookupDesign } from '../src/design-lookup.mjs';
+import {
   ECOSYSTEM_CATEGORIES,
   ECOSYSTEM_ITEMS,
   TEAM_PRESETS,
@@ -35,6 +47,10 @@ Usage
   node bin/cli.mjs uninstall         [options]
   node bin/cli.mjs list
   node bin/cli.mjs compact-changelog [options]
+  node bin/cli.mjs canvas            <file> [options]
+  node bin/cli.mjs control-pane      [options]
+  node bin/cli.mjs memory            <subcommand> [options]
+  node bin/cli.mjs design-lookup     <query> [options]
 
 Options
   --target <list>   ${TARGET_NAMES.join(', ')}, or all      (default: ${DEFAULT_TARGET})
@@ -53,6 +69,16 @@ Options
   --force           replace files this tool did not install
   --days <number>   cutoff age in days for compact-changelog (default: 30)
   --file <path>     changelog file or v<N>/changelog/ folder for compact-changelog
+  --mode <mode>     canvas mode: auto, plan, or wireframe (default: auto)
+  --static          emit a portable static HTML canvas without starting a server
+  --wait            block canvas server until verdict is submitted (default: true when live)
+  --no-wait         start canvas server and return URL immediately without blocking
+  --port <number>   local port for canvas server (default: 0 = ephemeral)
+  --out <path>      output file path for static canvas or control-pane
+  --open            open generated canvas or control-pane in default browser
+  --category <cat>  design-lookup filter: all, ${DESIGN_CATEGORIES.join(', ')}
+  --limit <number>  max design-lookup results (default: 5)
+  --json            machine-readable JSON output where supported
   --dry-run         print what would happen, write nothing
   -h, --help        this text
   -v, --version     print the version
@@ -68,6 +94,10 @@ Examples
   node bin/cli.mjs ecosystem install --bundle full-team
   node bin/cli.mjs ecosystem update
   node bin/cli.mjs compact-changelog --days 30
+  node bin/cli.mjs canvas context/PROGRESS/v1/plans/feature.md --static
+  node bin/cli.mjs control-pane
+  node bin/cli.mjs memory save --task "Implement auth middleware" --next "Add refresh token test"
+  node bin/cli.mjs design-lookup "fintech dark dashboard"
 `.trimStart();
 
 const ACTION_LABEL = {
@@ -453,6 +483,157 @@ function cmdCompactChangelog(values) {
   }
 }
 
+async function cmdCanvas(positionals, values) {
+  const inputFile = positionals[1] || values.file;
+  if (!inputFile) {
+    return fail('canvas requires a file path: node bin/cli.mjs canvas <plan-or-wireframe-file>');
+  }
+
+  const mode = values.mode || 'auto';
+  const open = Boolean(values.open);
+
+  if (values.static) {
+    const res = writeStaticCanvas(inputFile, { mode, title: values.title, out: values.out });
+    if (values.json) {
+      console.log(JSON.stringify({ mode: res.mode, title: res.title, htmlPath: res.htmlPath, feedbackPath: res.feedbackPath }, null, 2));
+    } else {
+      console.log(`Static ${res.mode} canvas written: ${res.htmlPath}`);
+      console.log(`Feedback path: ${res.feedbackPath}`);
+    }
+    return;
+  }
+
+  const port = values.port ? Number.parseInt(values.port, 10) : 0;
+  if (Number.isNaN(port) || port < 0) return fail(`invalid --port value: ${values.port}`);
+
+  const server = await startCanvasServer(inputFile, { mode, title: values.title, port, open });
+  const wait = values['no-wait'] ? false : true;
+
+  if (!wait) {
+    console.log(JSON.stringify({ url: server.url, mode: server.mode, feedbackPath: server.feedbackPath }, null, 2));
+    return;
+  }
+
+  console.error(`Canvas (${server.mode}) ready at: ${server.url}`);
+  console.error('Waiting for Approve / Request Changes submission in browser (Ctrl+C to cancel)...');
+
+  const cleanup = async () => {
+    await server.close();
+    process.exit(0);
+  };
+  process.once('SIGINT', cleanup);
+  process.once('SIGTERM', cleanup);
+
+  const feedback = await server.waitForFeedback();
+  await server.close();
+  console.log(JSON.stringify(feedback, null, 2));
+}
+
+function cmdControlPane(values) {
+  if (values.json) {
+    const data = collectControlPaneData(process.cwd());
+    console.log(JSON.stringify(data, null, 2));
+    return;
+  }
+  const { outPath, data } = generateControlPane({ out: values.out, open: Boolean(values.open) });
+  console.log(`Control pane (pure read) generated: ${outPath}`);
+  console.log(
+    `  Docs: ${data.docs.filter((d) => d.exists).length}/${data.docs.length}` +
+      ` | Patterns: ${data.memory.patterns.length}` +
+      ` | Shortcuts: ${data.memory.shortcuts.length}` +
+      ` | Sessions: ${data.sessions.length}`,
+  );
+}
+
+function cmdMemory(positionals, values) {
+  const sub = (positionals[1] || '').toLowerCase();
+  switch (sub) {
+    case 'init': {
+      const res = initMemory(process.cwd());
+      if (values.json) return console.log(JSON.stringify(res, null, 2));
+      console.log(res.created.length ? `Initialized: ${res.created.join(', ')}` : 'Memory store already initialized.');
+      return;
+    }
+    case 'save': {
+      const res = saveSession({
+        task: values.task || positionals.slice(2).join(' '),
+        slice: values.slice,
+        files: values.files,
+        blockers: values.blockers,
+        checks: values.checks,
+        next: values.next,
+        notes: values.notes,
+      });
+      if (values.json) return console.log(JSON.stringify(res.entry, null, 2));
+      console.log(`Saved session handoff: ${res.mdPath}`);
+      return;
+    }
+    case 'resume': {
+      const res = resumeSession({ id: values.id });
+      if (values.json) return console.log(JSON.stringify(res, null, 2));
+      if (res.session) {
+        console.log(res.session.content || JSON.stringify(res.session, null, 2));
+      } else {
+        console.log('No saved session handoffs found.');
+      }
+      console.log(
+        `Team memory: ${res.teamMemory.patterns.length} pattern(s), ${res.teamMemory.decisions.length} decision(s).`,
+      );
+      return;
+    }
+    case 'remember': {
+      const res = rememberEntry({
+        kind: values.kind || 'pattern',
+        title: values.title,
+        body: values.body,
+        tags: values.tags,
+        source: values.source,
+      });
+      if (values.json) return console.log(JSON.stringify(res, null, 2));
+      console.log(`Recorded ${res.kind} in ${res.file}: ${res.title}`);
+      return;
+    }
+    case 'search': {
+      const query = positionals.slice(2).join(' ') || values.query;
+      const hits = searchMemory(query, { scope: values.scope || 'all' });
+      if (values.json) return console.log(JSON.stringify(hits, null, 2));
+      if (!hits.length) return console.log('No memory matches found.');
+      for (const h of hits) console.log(`[${h.kind}] ${h.file}:${h.line} (${h.heading}) — ${h.text}`);
+      return;
+    }
+    case 'sync-shortcuts': {
+      const res = syncShortcuts(process.cwd());
+      if (values.json) return console.log(JSON.stringify(res, null, 2));
+      console.log(`Synced ${res.count} shortcut(s) into ${res.file}`);
+      return;
+    }
+    case 'promote': {
+      const target = positionals.slice(2).join(' ') || values.title;
+      const res = promoteMemory(target, { to: values.to || 'rules' });
+      if (values.json) return console.log(JSON.stringify(res, null, 2));
+      console.log(`Promoted "${res.title}" (${res.sourceFile}) -> ${res.targetDoc}`);
+      return;
+    }
+    default:
+      return fail(
+        `unknown memory subcommand: ${sub || '(none)'} (expected init, save, resume, remember, search, sync-shortcuts, promote)`,
+      );
+  }
+}
+
+function cmdDesignLookup(positionals, values) {
+  const query = positionals.slice(1).join(' ') || values.query || '';
+  const limit = values.limit ? Number.parseInt(values.limit, 10) : 5;
+  if (Number.isNaN(limit) || limit < 1) return fail(`invalid --limit value: ${values.limit}`);
+
+  const results = lookupDesign(query, { category: values.category || 'all', limit });
+  if (values.json) {
+    console.log(JSON.stringify(results, null, 2));
+  } else {
+    console.log(formatDesignLookup(results));
+  }
+}
+
 async function main() {
   let parsed;
   try {
@@ -470,6 +651,32 @@ async function main() {
         force: { type: 'boolean' },
         days: { type: 'string' },
         file: { type: 'string' },
+        mode: { type: 'string' },
+        title: { type: 'string' },
+        static: { type: 'boolean' },
+        wait: { type: 'boolean' },
+        'no-wait': { type: 'boolean' },
+        port: { type: 'string' },
+        out: { type: 'string' },
+        open: { type: 'boolean' },
+        task: { type: 'string' },
+        slice: { type: 'string' },
+        files: { type: 'string' },
+        blockers: { type: 'string' },
+        checks: { type: 'string' },
+        next: { type: 'string' },
+        notes: { type: 'string' },
+        id: { type: 'string' },
+        kind: { type: 'string' },
+        body: { type: 'string' },
+        tags: { type: 'string' },
+        source: { type: 'string' },
+        query: { type: 'string' },
+        scope: { type: 'string' },
+        to: { type: 'string' },
+        category: { type: 'string' },
+        limit: { type: 'string' },
+        json: { type: 'boolean' },
         'dry-run': { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },
         version: { type: 'boolean', short: 'v' },
@@ -507,6 +714,17 @@ async function main() {
       case 'compact-changelog':
       case 'compact':
         return cmdCompactChangelog(values);
+      case 'canvas':
+        return await cmdCanvas(positionals, values);
+      case 'control-pane':
+      case 'dashboard':
+        return cmdControlPane(values);
+      case 'memory':
+      case 'mem':
+        return cmdMemory(positionals, values);
+      case 'design-lookup':
+      case 'design':
+        return cmdDesignLookup(positionals, values);
       default:
         return fail(`unknown command: ${command}\n${USAGE}`);
     }

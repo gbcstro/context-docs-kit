@@ -27,6 +27,19 @@ import {
   findMissingCompanions,
   findMissingProjectSkills,
 } from '../src/ecosystem.mjs';
+import { ensureGitignore, resolveKitPaths, safeJsonForHtml } from '../src/kit-paths.mjs';
+import {
+  initMemory,
+  saveSession,
+  resumeSession,
+  rememberEntry,
+  searchMemory,
+  syncShortcuts,
+  promoteMemory,
+} from '../src/memory.mjs';
+import { parsePlanMarkdown, writeStaticCanvas, startCanvasServer } from '../src/canvas.mjs';
+import { collectControlPaneData, generateControlPane } from '../src/control-pane.mjs';
+import { lookupDesign, formatDesignLookup } from '../src/design-lookup.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -36,6 +49,18 @@ let failed = 0;
 function test(name, fn) {
   try {
     fn();
+    passed += 1;
+    console.log(`  ok   ${name}`);
+  } catch (err) {
+    failed += 1;
+    console.log(`  FAIL ${name}`);
+    console.log(`       ${err.message.split('\n').join('\n       ')}`);
+  }
+}
+
+async function testAsync(name, fn) {
+  try {
+    await fn();
     passed += 1;
     console.log(`  ok   ${name}`);
   } catch (err) {
@@ -793,6 +818,175 @@ test('every manifest carries the same version', () => {
   assert.equal(read('.claude-plugin', 'plugin.json').version, version);
   assert.equal(read('.codex-plugin', 'plugin.json').version, version);
   assert.equal(read('.claude-plugin', 'marketplace.json').plugins[0].version, version);
+});
+
+console.log('\nphase 1 runtime (memory, canvas, control-pane, design-lookup)');
+
+test('ensureGitignore adds .context-kit/ idempotently and safeJsonForHtml escapes script breaks', () => {
+  const repo = tmpHome();
+  fs.writeFileSync(path.join(repo, '.gitignore'), 'node_modules/\n');
+  const first = ensureGitignore(repo, { includeSuperpowers: true });
+  assert.equal(first.updated, true);
+  assert.deepEqual(first.added, ['.context-kit/', '.superpowers/']);
+  const second = ensureGitignore(repo, { includeSuperpowers: true });
+  assert.equal(second.updated, false);
+  assert.equal(safeJsonForHtml({ bad: '</script><script>alert(1)</script>' }).includes('</script>'), false);
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+test('unified memory initializes team context/MEMORY and gitignored sessions, syncs shortcuts, and promotes patterns', () => {
+  const repo = tmpHome();
+  const initRes = initMemory(repo);
+  assert.equal(initRes.created.length, 3);
+  assert.match(fs.readFileSync(path.join(repo, '.gitignore'), 'utf8'), /\.context-kit\//);
+
+  rememberEntry(
+    { kind: 'pattern', title: 'Token expiry uses seconds', body: 'JWT exp is Unix seconds, not ms.', tags: 'auth,jwt' },
+    repo,
+  );
+  saveSession(
+    { task: 'Wire JWT refresh', slice: 'Slice 2', files: 'src/auth.js', next: 'Run auth tests', checks: 'npm test passing' },
+    repo,
+  );
+
+  const resumed = resumeSession({}, repo);
+  assert.equal(resumed.session.task, 'Wire JWT refresh');
+  assert.equal(resumed.teamMemory.patterns.length, 1);
+
+  const hits = searchMemory('Unix seconds', {}, repo);
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].kind, 'pattern');
+
+  fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'src', 'cache.js'), '// shortcut: in-memory map, move to Redis past 1k keys\nexport const m = new Map();\n');
+  const synced = syncShortcuts(repo);
+  assert.equal(synced.count, 1);
+  assert.match(fs.readFileSync(path.join(repo, 'context', 'MEMORY', 'shortcuts.md'), 'utf8'), /src\/cache\.js:1/);
+
+  const promoted = promoteMemory('Token expiry', { to: 'rules' }, repo);
+  assert.match(promoted.targetDoc, /RULES\.md/);
+  assert.match(fs.readFileSync(path.join(repo, 'context', 'MEMORY', 'patterns.md'), 'utf8'), /promoted -> context\/RULES\.md/);
+
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+test('canvas parses plan markdown and writes static plan and wireframe HTML into gitignored .context-kit/canvas', () => {
+  const repo = tmpHome();
+  const planFile = path.join(repo, 'plan.md');
+  fs.writeFileSync(
+    planFile,
+    '# Auth Plan\n\n## Step 1: Middleware\n- [ ] Check token in `src/auth.js`\n- [x] Validate env\n',
+  );
+  const parsed = parsePlanMarkdown(fs.readFileSync(planFile, 'utf8'));
+  assert.equal(parsed.title, 'Auth Plan');
+  assert.equal(parsed.sections[0].tasks.length, 2);
+  assert.deepEqual(parsed.sections[0].files, ['src/auth.js']);
+
+  const staticPlan = writeStaticCanvas(planFile, { cwd: repo });
+  assert.ok(fs.existsSync(staticPlan.htmlPath));
+  assert.match(fs.readFileSync(staticPlan.htmlPath, 'utf8'), /Portable Canvas/);
+
+  const wfFile = path.join(repo, 'app.html');
+  fs.writeFileSync(wfFile, '<!doctype html><html><body><button id="go">Go</button></body></html>');
+  const staticWf = writeStaticCanvas(wfFile, { cwd: repo });
+  assert.equal(staticWf.mode, 'wireframe');
+  assert.match(fs.readFileSync(staticWf.htmlPath, 'utf8'), /Mobile 390px/);
+
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+await testAsync('canvas live server enforces key auth and records Approve / Request Changes feedback JSON', async () => {
+  const repo = tmpHome();
+  const planFile = path.join(repo, 'plan.md');
+  fs.writeFileSync(planFile, '# Live Plan\n\n## Step 1\n- [ ] Build endpoint in `src/api.js`\n');
+
+  const srv = await startCanvasServer(planFile, { cwd: repo });
+  try {
+    const baseUrl = `http://127.0.0.1:${srv.port}`;
+    const forbidden = await fetch(baseUrl);
+    assert.equal(forbidden.status, 403);
+
+    const page = await fetch(srv.url);
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /Live Canvas/);
+
+    const waitPromise = srv.waitForFeedback();
+    const postRes = await fetch(`${baseUrl}/api/feedback?key=${srv.token}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        verdict: 'request-changes',
+        summary: 'Split Step 1',
+        annotations: [{ targetId: 'task-1', targetLabel: 'Build endpoint', kind: 'change', comment: 'Add validation' }],
+      }),
+    });
+    assert.equal(postRes.status, 200);
+    const feedback = await waitPromise;
+    assert.equal(feedback.verdict, 'request-changes');
+    assert.equal(feedback.annotations.length, 1);
+    assert.ok(fs.existsSync(srv.feedbackPath));
+  } finally {
+    await srv.close();
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('pure-read control pane compiles context docs, checklist, memory, shortcuts, and escapes script breaks', () => {
+  const repo = tmpHome();
+  const paths = resolveKitPaths(repo);
+  fs.mkdirSync(path.join(paths.progressDir, 'v1', 'plans'), { recursive: true });
+  fs.writeFileSync(path.join(paths.contextDir, 'PRODUCT.md'), '# Product\n**Status:** Approved\n**Revision:** 2\n</script><script>alert(1)</script>\n');
+  fs.writeFileSync(path.join(paths.progressDir, 'v1', 'CHECKLIST.md'), '# v1\n## Slice 1\n- [x] Done item\n- [ ] Open item\n## 4. Unsettled\n- Billing deferred\n');
+  fs.writeFileSync(path.join(paths.progressDir, 'v1', 'plans', '2026-12-16-init.md'), '# Plan\n- [ ] Step A\n');
+
+  initMemory(repo);
+  rememberEntry({ kind: 'decision', title: 'Use SQLite', body: 'Single-node v1.' }, repo);
+  saveSession({ task: 'Bootstrap check', next: 'Inspect control pane' }, repo);
+
+  const data = collectControlPaneData(repo);
+  assert.equal(data.activeVersion.checklist.doneCount, 1);
+  assert.equal(data.activeVersion.checklist.openCount, 1);
+  assert.equal(data.memory.decisions.length, 1);
+  assert.equal(data.sessions.length, 1);
+
+  const { outPath } = generateControlPane({ cwd: repo });
+  const html = fs.readFileSync(outPath, 'utf8');
+  assert.match(html, /Pure Read/);
+  assert.equal(html.includes('</script><script>alert(1)</script>'), false);
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+test('design-lookup searches palettes, fonts, styles, ux rules, and stacks without Python', () => {
+  const res = lookupDesign('fintech dashboard', { limit: 4 });
+  assert.ok(res.length > 0);
+  assert.equal(res[0].item.id, 'fintech-ledger');
+  assert.match(formatDesignLookup(res), /Fintech Slate/);
+
+  const ux = lookupDesign('popover container', { category: 'ux', limit: 3 });
+  assert.ok(ux.some((r) => r.item.id === 'native-popover-anchor'));
+  assert.throws(() => lookupDesign('x', { category: 'bogus' }), /unknown design category/);
+});
+
+test('CLI smoke test runs memory, control-pane, static canvas, and design-lookup', () => {
+  const repo = tmpHome();
+  const binPath = path.join(ROOT, 'bin', 'cli.mjs');
+  const runCli = (args) =>
+    execFileSync(process.execPath, [binPath, ...args], { cwd: repo }).toString();
+
+  runCli(['memory', 'init']);
+  runCli(['memory', 'remember', '--title', 'CLI pattern', '--body', 'Works end to end']);
+  const paneOut = runCli(['control-pane']);
+  assert.match(paneOut, /Control pane \(pure read\) generated:/);
+
+  const designJson = JSON.parse(runCli(['design-lookup', 'devtools', '--category', 'palette', '--json']));
+  assert.equal(designJson[0].item.id, 'devtools-obsidian');
+
+  fs.writeFileSync(path.join(repo, 'p.md'), '# P\n## S\n- [ ] Task\n');
+  const canvasJson = JSON.parse(runCli(['canvas', 'p.md', '--static', '--json']));
+  assert.equal(canvasJson.mode, 'plan');
+  assert.ok(fs.existsSync(canvasJson.htmlPath));
+
+  fs.rmSync(repo, { recursive: true, force: true });
 });
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
