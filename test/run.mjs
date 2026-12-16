@@ -36,10 +36,13 @@ import {
   searchMemory,
   syncShortcuts,
   promoteMemory,
+  supersedeMemory,
+  validateMemory,
+  MEMORY_TRUST_NOTICE,
 } from '../src/memory.mjs';
-import { parsePlanMarkdown, writeStaticCanvas, startCanvasServer } from '../src/canvas.mjs';
+import { parsePlanMarkdown, writeStaticCanvas, startCanvasServer, appendCanvasReply } from '../src/canvas.mjs';
 import { collectControlPaneData, generateControlPane } from '../src/control-pane.mjs';
-import { lookupDesign, formatDesignLookup } from '../src/design-lookup.mjs';
+import { lookupDesign, formatDesignLookup, persistDesignLookup } from '../src/design-lookup.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -638,57 +641,37 @@ test('findMissingCompanions detects skills in host dirs and the shared .agents/s
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-comp-'));
   assert.equal(findMissingCompanions(['claude'], { home }).length, COMPANION_SKILLS.length);
 
-  for (const [dir, name] of [['.claude/skills', 'grill-me'], ['.agents/skills', 'caveman']]) {
+  for (const [dir, name] of [['.claude/skills', 'brand-guidelines'], ['.agents/skills', 'webapp-testing']]) {
     fs.mkdirSync(path.join(home, dir, name), { recursive: true });
     fs.writeFileSync(path.join(home, dir, name, 'SKILL.md'), '---\nname: x\n---\n');
   }
   const missing = findMissingCompanions(['claude'], { home }).map((i) => i.id);
-  assert.ok(!missing.includes('grill-me'), 'claude skills dir not searched');
-  assert.ok(!missing.includes('caveman'), '.agents/skills not searched');
+  assert.ok(!missing.includes('brand-guidelines'), 'claude skills dir not searched');
+  assert.ok(!missing.includes('webapp-testing'), '.agents/skills not searched');
   assert.equal(missing.length, COMPANION_SKILLS.length - 2);
-
-  // using-superpowers requires brainstorming as well before it counts as present
-  fs.mkdirSync(path.join(home, '.agents/skills/using-superpowers'), { recursive: true });
-  fs.writeFileSync(path.join(home, '.agents/skills/using-superpowers/SKILL.md'), '---\nname: using-superpowers\n---\n');
-  assert.ok(
-    findMissingCompanions(['claude'], { home }).some((i) => i.id === 'using-superpowers'),
-    'using-superpowers without brainstorming must still be reported missing',
-  );
-  fs.mkdirSync(path.join(home, '.agents/skills/brainstorming'), { recursive: true });
-  fs.writeFileSync(path.join(home, '.agents/skills/brainstorming/SKILL.md'), '---\nname: brainstorming\n---\n');
-  assert.ok(
-    !findMissingCompanions(['claude'], { home }).some((i) => i.id === 'using-superpowers'),
-    'using-superpowers + brainstorming both present should satisfy detection',
-  );
   fs.rmSync(home, { recursive: true, force: true });
 });
 
-test('findMissingProjectSkills checks ONLY <repo>/.agents/skills (core + bootstrap + all ecosystem skills, never global)', () => {
+test('findMissingProjectSkills checks ONLY <repo>/.agents/skills (11 core + 4 companions + optional ecosystem, never global)', () => {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'cdk-proj-'));
   const initial = findMissingProjectSkills(repo);
   assert.deepEqual(initial.missingCore, CORE_SKILLS);
-  assert.deepEqual(initial.missingBootstrap.map((i) => i.id).sort(), ['grill-me', 'using-superpowers']);
+  assert.deepEqual(initial.missingBootstrap.sort(), ['bootstrapping-context-docs', 'grilling-and-planning']);
   assert.equal(initial.allMissing.length, CORE_SKILLS.length + ECOSYSTEM_ITEMS.length);
 
-  // Install core + grill-me + using-superpowers (without brainstorming yet)
-  for (const name of [...CORE_SKILLS, 'grill-me', 'using-superpowers']) {
+  // Install all 11 core skills into project folder
+  for (const name of CORE_SKILLS) {
     fs.mkdirSync(path.join(repo, '.agents', 'skills', name), { recursive: true });
     fs.writeFileSync(path.join(repo, '.agents', 'skills', name, 'SKILL.md'), `---\nname: ${name}\n---\n`);
   }
-  const partial = findMissingProjectSkills(repo);
-  assert.deepEqual(partial.missingCore, []);
-  assert.deepEqual(partial.missingBootstrap.map((i) => i.id), ['using-superpowers']);
-
-  // Adding brainstorming satisfies the superpowers bootstrap requirement
-  fs.mkdirSync(path.join(repo, '.agents', 'skills', 'brainstorming'), { recursive: true });
-  fs.writeFileSync(path.join(repo, '.agents', 'skills', 'brainstorming', 'SKILL.md'), '---\nname: brainstorming\n---\n');
-  const afterBrainstorm = findMissingProjectSkills(repo);
-  assert.deepEqual(afterBrainstorm.missingBootstrap, []);
+  const afterCore = findMissingProjectSkills(repo);
+  assert.deepEqual(afterCore.missingCore, []);
+  assert.deepEqual(afterCore.missingBootstrap, []);
 
   fs.rmSync(repo, { recursive: true, force: true });
 });
 
-test('bootstrap integrates interactive HTML wireframe loop with grill-me, brainstorming, and project-only preflight', () => {
+test('bootstrap integrates interactive HTML wireframe Canvas with grilling-and-planning and project-only preflight', () => {
   const bootstrapDir = path.join(ROOT, 'skills', 'bootstrapping-context-docs');
   const skillBody = fs.readFileSync(path.join(bootstrapDir, 'SKILL.md'), 'utf8');
   const wireframeRef = path.join(bootstrapDir, 'references', 'wireframe-loop.md');
@@ -700,25 +683,23 @@ test('bootstrap integrates interactive HTML wireframe loop with grill-me, brains
 
   assert.match(skillBody, /references\/wireframe-loop\.md/);
   assert.match(skillBody, /HTML wireframe/i);
-  assert.match(skillBody, /superpowers:brainstorming/);
-  assert.match(skillBody, /grill-me/);
+  assert.match(skillBody, /grilling-and-planning/);
+  assert.match(skillBody, /npx context-docs-kit canvas/);
   assert.match(productRef, /references\/wireframe-loop\.md/);
   assert.match(productRef, /Product Wireframe Gate/);
-  assert.match(wireframeBody, /Visual Companion/);
-  assert.match(wireframeBody, /\.superpowers\/wireframes\/v1-app-wireframe\.html/);
+  assert.match(wireframeBody, /npx context-docs-kit canvas/);
+  assert.match(wireframeBody, /\.context-kit\/canvas\/v1-app-wireframe\.html/);
   assert.match(wireframeBody, /Product Wireframe Gate/);
 
-  // dependencies.md checks core skills, grill-me, brainstorming, and all ecosystem skills strictly in project folder
+  // dependencies.md checks all 11 core skills and 4 external companions strictly in project folder
   for (const core of CORE_SKILLS) {
     assert.ok(depsRef.includes(core), `dependencies.md must check core skill ${core}`);
   }
-  assert.match(depsRef, /brainstorming/);
-  assert.match(depsRef, /grill-me/);
+  for (const comp of COMPANION_SKILLS) {
+    assert.ok(depsRef.includes(comp), `dependencies.md must check external companion ${comp}`);
+  }
   assert.match(depsRef, /NEVER pass `-g`/);
   assert.match(depsRef, /<repo>\/\.agents\/skills\/<name>\/SKILL\.md/);
-  for (const item of ECOSYSTEM_ITEMS) {
-    assert.ok(depsRef.includes(item.id), `dependencies.md must check plugin-used skill ${item.id}`);
-  }
 });
 
 test('every skill runs the companion preflight and ships the persona agents', () => {
@@ -732,7 +713,7 @@ test('every skill runs the companion preflight and ships the persona agents', ()
   }
 });
 
-test('RULES.md template always writes §2.1 skill usage, §2.2 caveman, and auto-invokes grill-me', () => {
+test('RULES.md template always writes §2.1 skill usage, §2.2 caveman, and auto-invokes grilling-and-planning', () => {
   for (const file of [
     path.join(ROOT, 'skills', 'bootstrapping-context-docs', 'references', 'rules.md'),
     path.join(ROOT, 'agents', 'engineering-standards.md'),
@@ -741,7 +722,7 @@ test('RULES.md template always writes §2.1 skill usage, §2.2 caveman, and auto
     assert.match(body, /### 2\.1 Skill Usage \(Mandatory\)/, file);
     assert.match(body, /### 2\.2 Output Style: Caveman \(Always On\)/, file);
     assert.match(body, /### 2\.3 Operating Rules/, file);
-    assert.match(body, /\*\*Auto-invoke `grill-me`\.\*\*/, file);
+    assert.match(body, /\*\*Auto-invoke `grilling-and-planning`\.\*\*/, file);
   }
 });
 
@@ -757,8 +738,8 @@ test('plugin dependencies are allowlisted, and install installs companions unles
     }).toString();
 
   const out = run();
-  assert.match(out, /Companion skills \(12 missing/);
-  assert.match(out, /\[dry-run\] npx skills add https:\/\/github\.com\/mattpocock\/skills --skill grill-me -g -a claude-code -y/);
+  assert.match(out, /Companion skills \(4 missing/);
+  assert.match(out, /\[dry-run\] npx skills add anthropics\/skills@brand-guidelines -g -a claude-code -y/);
   assert.doesNotMatch(run('--skip-companions'), /Companion skills/);
 
   // A real (non-dry) install with no terminal must not fetch third-party code unasked.
@@ -986,6 +967,111 @@ test('CLI smoke test runs memory, control-pane, static canvas, and design-lookup
   assert.equal(canvasJson.mode, 'plan');
   assert.ok(fs.existsSync(canvasJson.htmlPath));
 
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+console.log('\nsuper-skills integrity & audit regression checks');
+
+test('all 7 super-skills stay under 8 KB, have zero broken references/ links, and use portable npx context-docs-kit', () => {
+  const superSkills = [
+    'grilling-and-planning',
+    'engineering-craft',
+    'frontend-craft',
+    'comms-and-prose',
+    'unified-memory',
+    'mcp-engineering',
+    'skill-authoring',
+  ];
+  for (const name of superSkills) {
+    const dir = path.join(ROOT, 'skills', name);
+    const skillPath = path.join(dir, 'SKILL.md');
+    const body = fs.readFileSync(skillPath, 'utf8');
+    const bytes = Buffer.byteLength(body, 'utf8');
+    assert.ok(bytes <= 8192, `${name}/SKILL.md is ${bytes} bytes (> 8 KB Codex cap)`);
+    assert.ok(!body.includes('node bin/cli.mjs'), `${name}/SKILL.md must use npx context-docs-kit, not node bin/cli.mjs`);
+
+    for (const m of body.matchAll(/references\/([a-zA-Z0-9._-]+\.md)/g)) {
+      const refPath = path.join(dir, 'references', m[1]);
+      assert.ok(fs.existsSync(refPath), `${name}/SKILL.md links to missing references/${m[1]}`);
+    }
+  }
+});
+
+test('memory supports supersede, validate, stale filtering, trust notice, cross-harness routing, and ponytail no-trigger detection', () => {
+  const repo = tmpHome();
+  initMemory(repo);
+  rememberEntry({ kind: 'pattern', title: 'Old Cache Rule', body: 'Uses local LRU map.' }, repo);
+  rememberEntry({ kind: 'pattern', title: 'Auth Header Rule', body: 'Bearer token required.' }, repo);
+
+  supersedeMemory('Old Cache Rule', { by: 'Redis Cache Rule', reason: 'multi-node' }, repo);
+  validateMemory('Auth Header Rule', repo);
+
+  // Default search hides superseded entries; includeStale reveals them
+  assert.equal(searchMemory('local LRU', {}, repo).length, 0);
+  assert.equal(searchMemory('local LRU', { includeStale: true }, repo).length, 1);
+
+  saveSession({ task: 'Handoff test', from: 'codex', target: 'claude', next: 'Run e2e' }, repo);
+  const resumed = resumeSession({}, repo);
+  assert.equal(resumed.trustNotice, MEMORY_TRUST_NOTICE);
+  assert.equal(resumed.session.from, 'codex');
+  assert.equal(resumed.session.target, 'claude');
+  assert.equal(resumed.teamMemory.patterns.length, 1);
+  assert.equal(resumed.teamMemory.staleCount, 1);
+
+  // Shortcut + legacy ponytail comment scanning with no-trigger rot risk detection
+  fs.mkdirSync(path.join(repo, 'src'), { recursive: true });
+  fs.writeFileSync(
+    path.join(repo, 'src', 'a.js'),
+    '// shortcut: in-memory map, move to Redis past 1k keys\n// ponytail: quick hack\nexport const x = 1;\n',
+  );
+  const synced = syncShortcuts(repo);
+  assert.equal(synced.count, 2);
+  assert.equal(synced.noTriggerCount, 1);
+  const ledger = fs.readFileSync(path.join(repo, 'context', 'MEMORY', 'shortcuts.md'), 'utf8');
+  assert.match(ledger, /2 markers, 1 with no trigger/);
+  assert.match(ledger, /no-trigger/);
+
+  fs.rmSync(repo, { recursive: true, force: true });
+});
+
+await testAsync('canvas extracts mermaid diagrams, supports live-reload /api/version, and two-way /api/chat + --reply', async () => {
+  const repo = tmpHome();
+  const planFile = path.join(repo, 'plan.md');
+  fs.writeFileSync(
+    planFile,
+    '# Diagram Plan\n\n## Flow\n```mermaid\ngraph LR\n  A[Client] --> B[API]\n```\n- [ ] Wire route\n',
+  );
+
+  const parsed = parsePlanMarkdown(fs.readFileSync(planFile, 'utf8'));
+  assert.equal(parsed.sections[0].diagrams.length, 1);
+  assert.match(parsed.sections[0].diagrams[0], /A\[Client\] --> B\[API\]/);
+
+  const srv = await startCanvasServer(planFile, { cwd: repo });
+  try {
+    const base = `http://127.0.0.1:${srv.port}`;
+    const v1 = (await (await fetch(`${base}/api/version?key=${srv.token}`)).json()).version;
+    appendCanvasReply(planFile, 'Looks good, split step 2.', { cwd: repo });
+    const chatRes = await (await fetch(`${base}/api/chat?key=${srv.token}`)).json();
+    assert.equal(chatRes.messages.length, 1);
+    assert.equal(chatRes.messages[0].role, 'assistant');
+    const v2 = (await (await fetch(`${base}/api/version?key=${srv.token}`)).json()).version;
+    assert.notEqual(v1, v2, 'version must change after reply/file update');
+  } finally {
+    await srv.close();
+    fs.rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('design-lookup supports chart, icon, rtl categories, --rtl flag, and persistDesignLookup', () => {
+  const repo = tmpHome();
+  const charts = lookupDesign('timeseries dashboard', { category: 'chart', limit: 2 });
+  assert.ok(charts.length > 0 && charts[0].category === 'chart');
+  const icons = lookupDesign('svg stroke', { category: 'icon', limit: 2 });
+  assert.ok(icons.length > 0 && icons[0].category === 'icon');
+  const withRtl = lookupDesign('fintech dashboard', { limit: 2, rtl: true });
+  assert.ok(withRtl.some((r) => r.category === 'rtl'));
+  const persisted = persistDesignLookup('fintech dashboard', withRtl, { cwd: repo });
+  assert.ok(fs.existsSync(persisted.outPath));
   fs.rmSync(repo, { recursive: true, force: true });
 });
 

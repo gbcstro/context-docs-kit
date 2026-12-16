@@ -298,23 +298,31 @@ export const ECOSYSTEM_ITEMS = [
 ];
 
 /**
- * Core skills shipped by context-docs-kit itself.
+ * Core skills shipped by context-docs-kit itself (4 doc-lifecycle + 7 built-in super-skills).
  */
 export const CORE_SKILLS = [
   'bootstrapping-context-docs',
   'aligning-context-docs',
   'versioning-context-docs',
   'upgrading-context-docs',
+  'grilling-and-planning',
+  'engineering-craft',
+  'frontend-craft',
+  'comms-and-prose',
+  'unified-memory',
+  'mcp-engineering',
+  'skill-authoring',
 ];
 
 /**
- * Companion skills that RULES.md §2.1 (Skill Usage) and §2.2 (Output Style)
- * make mandatory in every project bootstrapped by context-docs-kit.
+ * External companion skills that RULES.md §2.1 still routes to for capabilities
+ * not built into the 7 core super-skills (brand governance, live Playwright
+ * verification, long-form doc co-authoring, and internal comms).
  *
  * `npx skills add gbcstro/context-docs-kit` cannot pull these in — the skills
  * CLI has no dependency resolution and runs no install hooks — so they reach the
  * user through three other paths, all driven by this one list:
- *   1. `node bin/cli.mjs install` / `update` (run from a clone) offer whichever are missing,
+ *   1. `npx context-docs-kit install` / `update` offer whichever are missing,
  *      and install them only on a yes (or --yes in CI).
  *   2. The skills' own preflight (shared/references/dependencies.md) installs
  *      any not in the project's .agents/skills/ when a skill runs.
@@ -324,18 +332,10 @@ export const CORE_SKILLS = [
  * findMissingCompanions() detects it.
  */
 export const COMPANION_SKILLS = [
-  'using-superpowers',
-  'ponytail',
-  'grill-me',
-  'impeccable',
-  'design-taste-frontend',
-  'frontend-design',
   'brand-guidelines',
   'webapp-testing',
   'doc-coauthoring',
   'internal-comms',
-  'skill-creator',
-  'caveman',
 ];
 
 const UNIFIED_PRODUCT_GROWTH_ITEMS = [
@@ -358,8 +358,8 @@ const UNIFIED_PRODUCT_GROWTH_ITEMS = [
  */
 export const TEAM_PRESETS = {
   companions: {
-    label: 'Core Companions (required by RULES.md §2.1 and §2.2)',
-    description: 'The skills every bootstrapped RULES.md routes to: superpowers, ponytail, grill-me, the 4-layer UI pipeline, webapp-testing, doc-coauthoring, internal-comms, skill-creator, and caveman.',
+    label: 'External Companions (optional add-ons routed by RULES.md §2.1)',
+    description: 'External companion skills complementing the 11 built-in core skills: brand-guidelines, webapp-testing, doc-coauthoring, and internal-comms.',
     items: COMPANION_SKILLS,
   },
   'full-team': {
@@ -579,19 +579,27 @@ export function findMissingProjectSkills(repo = process.cwd()) {
   const missingCore = CORE_SKILLS.filter(
     (name) => !fs.existsSync(path.join(projectStore, name, 'SKILL.md')),
   );
-  const missingBootstrap = ECOSYSTEM_ITEMS.filter(
-    (item) => ['grill-me', 'using-superpowers'].includes(item.id) && !hasItemInDirs(item, dirs),
+  const missingBootstrap = ['bootstrapping-context-docs', 'grilling-and-planning'].filter(
+    (name) => !fs.existsSync(path.join(projectStore, name, 'SKILL.md')),
+  );
+  const missingCompanions = ECOSYSTEM_ITEMS.filter(
+    (item) => COMPANION_SKILLS.includes(item.id) && !hasItemInDirs(item, dirs),
   );
   const missingEcosystem = ECOSYSTEM_ITEMS.filter(
-    (item) => !['grill-me', 'using-superpowers'].includes(item.id) && !hasItemInDirs(item, dirs),
+    (item) => !COMPANION_SKILLS.includes(item.id) && !hasItemInDirs(item, dirs),
   );
 
   return {
     projectStore,
     missingCore,
     missingBootstrap,
+    missingCompanions,
     missingEcosystem,
-    allMissing: [...missingCore, ...missingBootstrap.map((i) => i.id), ...missingEcosystem.map((i) => i.id)],
+    allMissing: [
+      ...missingCore,
+      ...missingCompanions.map((i) => i.id),
+      ...missingEcosystem.map((i) => i.id),
+    ],
   };
 }
 

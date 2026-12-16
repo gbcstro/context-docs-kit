@@ -33,12 +33,35 @@ export function parsePlanMarkdown(markdown, fallbackTitle = 'Plan') {
       title: secTitle,
       bodyLines: [],
       tasks: [],
+      diagrams: [],
       files: new Set(),
     };
     sections.push(current);
   };
 
+  let inMermaid = false;
+  let mermaidLines = [];
+
   for (const line of lines) {
+    if (inMermaid) {
+      if (/^```\s*$/.test(line.trim())) {
+        if (!current) ensureSection('Overview');
+        current.diagrams.push(mermaidLines.join('\n').trim());
+        mermaidLines = [];
+        inMermaid = false;
+      } else {
+        mermaidLines.push(line);
+      }
+      continue;
+    }
+
+    if (/^```mermaid\s*$/i.test(line.trim())) {
+      if (!current) ensureSection('Overview');
+      inMermaid = true;
+      mermaidLines = [];
+      continue;
+    }
+
     const h1 = line.match(/^#\s+(.+)$/);
     if (h1 && title === fallbackTitle && sections.length === 0) {
       title = h1[1].trim();
@@ -90,9 +113,10 @@ export function parsePlanMarkdown(markdown, fallbackTitle = 'Plan') {
         title: s.title,
         body: s.bodyLines.join('\n').trim(),
         tasks: s.tasks,
+        diagrams: s.diagrams,
         files: [...s.files],
       }))
-      .filter((s) => s.body || s.tasks.length || s.files.length),
+      .filter((s) => s.body || s.tasks.length || s.diagrams.length || s.files.length),
   };
 }
 
@@ -189,7 +213,37 @@ function tryOpenBrowser(url) {
 }
 
 /**
+ * Append an assistant or user message to the canvas two-way chat ledger (`<slug>.chat.json`).
+ *
+ * @param {string} inputPath
+ * @param {string} message
+ * @param {{ cwd?: string, role?: 'assistant'|'user', mode?: 'auto'|'plan'|'wireframe', title?: string }} [options]
+ */
+export function appendCanvasReply(
+  inputPath,
+  message,
+  { cwd = process.cwd(), role = 'assistant', mode = 'auto', title } = {},
+) {
+  const text = String(message || '').trim();
+  if (!text) throw new Error('canvas --reply requires a non-empty message');
+
+  const paths = resolveKitPaths(cwd);
+  ensureGitignore(paths.root, { includeSuperpowers: true });
+  fs.mkdirSync(paths.canvasDir, { recursive: true });
+
+  const loaded = loadCanvasInput(inputPath, { cwd: paths.root, mode, title });
+  const slug = slugify(loaded.title, 'canvas');
+  const chatPath = path.join(paths.canvasDir, `${slug}.chat.json`);
+  const existing = fs.existsSync(chatPath) ? JSON.parse(fs.readFileSync(chatPath, 'utf8')) : [];
+  const entry = { role, text, at: new Date().toISOString() };
+  existing.push(entry);
+  fs.writeFileSync(chatPath, JSON.stringify(existing, null, 2) + '\n');
+  return { chatPath, entry, messages: existing };
+}
+
+/**
  * Start a local HTTP server for the interactive Plan/Wireframe Canvas.
+ * Supports live-reload when the source file changes and two-way chat (`/api/chat`).
  *
  * @param {string} inputPath
  * @param {{ cwd?: string, mode?: 'auto'|'plan'|'wireframe', title?: string, port?: number, open?: boolean }} [options]
@@ -202,11 +256,24 @@ export async function startCanvasServer(
   ensureGitignore(paths.root, { includeSuperpowers: true });
   fs.mkdirSync(paths.canvasDir, { recursive: true });
 
-  const loaded = loadCanvasInput(inputPath, { cwd: paths.root, mode, title });
-  const slug = slugify(loaded.title, 'canvas');
+  const absInput = path.isAbsolute(inputPath) ? inputPath : path.resolve(paths.root, inputPath);
+  const initialLoaded = loadCanvasInput(absInput, { cwd: paths.root, mode, title });
+  const slug = slugify(initialLoaded.title, 'canvas');
   const feedbackPath = path.join(paths.canvasDir, `${slug}.feedback.json`);
+  const chatPath = path.join(paths.canvasDir, `${slug}.chat.json`);
   const token = crypto.randomBytes(12).toString('hex');
-  const html = renderCanvasHtml({ ...loaded, token, liveMode: true });
+
+  const readChat = () => (fs.existsSync(chatPath) ? JSON.parse(fs.readFileSync(chatPath, 'utf8')) : []);
+  const getVersion = () => {
+    try {
+      const stat = fs.statSync(absInput);
+      const chatStat = fs.existsSync(chatPath) ? fs.statSync(chatPath).mtimeMs : 0;
+      return `${stat.mtimeMs}:${stat.size}:${chatStat}`;
+    } catch {
+      return '0';
+    }
+  };
+  const loadFresh = () => loadCanvasInput(absInput, { cwd: paths.root, mode, title });
 
   let resolveFeedback;
   const feedbackPromise = new Promise((resolve) => {
@@ -222,17 +289,62 @@ export async function startCanvasServer(
     }
 
     if (req.method === 'GET' && reqUrl.pathname === '/') {
+      const fresh = loadFresh();
+      const html = renderCanvasHtml({ ...fresh, token, liveMode: true, chatMessages: readChat() });
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(html);
       return;
     }
 
+    if (req.method === 'GET' && reqUrl.pathname === '/api/version') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ version: getVersion() }));
+      return;
+    }
+
     if (req.method === 'GET' && reqUrl.pathname === '/api/state') {
+      const fresh = loadFresh();
       const feedback = fs.existsSync(feedbackPath)
         ? JSON.parse(fs.readFileSync(feedbackPath, 'utf8'))
         : null;
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ...loaded, feedback }));
+      res.end(JSON.stringify({ ...fresh, feedback, chat: readChat(), version: getVersion() }));
+      return;
+    }
+
+    if (req.method === 'GET' && reqUrl.pathname === '/api/chat') {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ messages: readChat() }));
+      return;
+    }
+
+    if (req.method === 'POST' && reqUrl.pathname === '/api/chat') {
+      let body = '';
+      req.on('data', (chunk) => {
+        body += chunk;
+        if (body.length > 256 * 1024) req.destroy();
+      });
+      req.on('end', () => {
+        try {
+          const parsed = JSON.parse(body || '{}');
+          const text = String(parsed.text || '').trim();
+          const role = parsed.role === 'assistant' ? 'assistant' : 'user';
+          if (!text) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'text is required' }));
+            return;
+          }
+          const messages = readChat();
+          const entry = { role, text, at: new Date().toISOString() };
+          messages.push(entry);
+          fs.writeFileSync(chatPath, JSON.stringify(messages, null, 2) + '\n');
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, entry, messages }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+      });
       return;
     }
 
@@ -250,12 +362,14 @@ export async function startCanvasServer(
             res.end(JSON.stringify({ error: 'verdict must be approve or request-changes' }));
             return;
           }
+          const fresh = loadFresh();
           const saved = {
             verdict: parsed.verdict,
-            mode: loaded.mode,
-            sourcePath: loaded.sourcePath,
+            mode: fresh.mode,
+            sourcePath: fresh.sourcePath,
             summary: String(parsed.summary || '').trim(),
             annotations: Array.isArray(parsed.annotations) ? parsed.annotations : [],
+            chat: readChat(),
             submittedAt: parsed.submittedAt || new Date().toISOString(),
           };
           fs.writeFileSync(feedbackPath, JSON.stringify(saved, null, 2) + '\n');
@@ -288,8 +402,9 @@ export async function startCanvasServer(
     port: addr.port,
     token,
     feedbackPath,
-    mode: loaded.mode,
-    title: loaded.title,
+    chatPath,
+    mode: initialLoaded.mode,
+    title: initialLoaded.title,
     waitForFeedback: () => feedbackPromise,
     close: () => new Promise((resolve) => server.close(() => resolve())),
   };

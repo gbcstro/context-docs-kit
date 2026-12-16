@@ -16,7 +16,7 @@ the template when any of these holds:
 - §2 has no `### 2.1 Skill Usage (Mandatory)` or no `### 2.2 Output Style: Caveman (Always On)`.
 - §2.1 has no **Every work artifact lives in `context/`** table or no **Track every change in `context/`** paragraph.
 - Either subsection exists but its text differs from the canonical block in §4
-  below: a missing table row, a reworded scenario, no **Auto-invoke `grill-me`**
+  below: a missing table row, a reworded scenario, no **Auto-invoke `grilling-and-planning`**
   paragraph.
 - The eleven operating rules are not under `### 2.3 Operating Rules`.
 - The agent file's `context-docs-kit:rules` marker block does not match
@@ -31,11 +31,12 @@ Put it at the top of the drift report, before the code findings, under its own
 heading, so it is never mistaken for a decision the project made:
 
 > **Kit upgrade (context-docs-kit template)** — MAJOR
-> `RULES.md` §2 predates §2.1 Skill Usage and §2.2 Output Style. Without them,
-> assistants in this repo are never told which companion skill to use, that
-> `grill-me` runs before new work, or how terse to be in chat. The fix inserts
-> both subsections verbatim, moves the existing eleven rules under §2.3
-> unchanged, and refreshes the rules block in `AGENTS.md`.
+> `RULES.md` §2 predates the current §2.1 Skill Usage (11 built-in core skills +
+> 4 external companions) and §2.2 Output Style. Without them, assistants in this
+> repo are never told which built-in or companion skill to use, that
+> `grilling-and-planning` runs before new work, or how terse to be in chat. The
+> fix inserts both subsections verbatim, moves the existing eleven rules under
+> §2.3 unchanged, and refreshes the rules block in `AGENTS.md`.
 
 One finding covers the whole upgrade. Do not split it per subsection.
 
@@ -78,34 +79,37 @@ Invoke the matching skill from `.agents/skills/` **before** acting:
 
 | Scenario | Skills |
 |---|---|
-| Task start, planning, debugging, TDD | `using-superpowers` (brainstorming, systematic-debugging, test-driven-development, verification-before-completion) |
-| Writing, fixing, refactoring, reviewing code | `ponytail` (`ponytail-review`, `ponytail-audit` for reviews) |
-| New feature, vague requirement, plan, or design | `grill-me` (auto-invoked — see below) |
-| UI, design, frontend | `impeccable` first, then `design-taste-frontend`, `frontend-design`, `brand-guidelines` |
+| New feature, vague requirement, plan, ADR, or worktree SDD | `grilling-and-planning` (auto-invoked — see below) |
+| Writing, fixing, TDD, debugging, security, refactoring, code review | `engineering-craft` |
+| UI, design system, frontend craft, modern web | `frontend-craft`, `brand-guidelines` |
 | Verifying live web UI | `webapp-testing` |
-| Specs, RFCs, ADRs | `doc-coauthoring` |
-| Release notes, status updates | `internal-comms` |
-| Context docs drift or version close | `aligning-context-docs`, `versioning-context-docs` |
-| New repeatable workflow | `skill-creator` |
+| Chat output style & humanizing docs/copy | `comms-and-prose` |
+| Session handoffs, team memory, `shortcut:` debt, Control Pane | `unified-memory` |
+| Building or auditing MCP servers | `mcp-engineering` |
+| Creating or packaging repeatable repo skills | `skill-authoring` |
+| Long-form collaborative specs, RFCs, ADRs | `doc-coauthoring` |
+| Release notes, 3P status updates | `internal-comms` |
+| Context docs drift, version close, or kit upgrade | `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs` |
 
-**Auto-invoke `grill-me`.** Before starting any new feature, plan, or design or architecture decision, and whenever a requirement is ambiguous, run `grill-me` without being asked: one question at a time until every branch is resolved, then act. Skip it only for trivial, fully specified changes (typo, rename, a bug with a known fix).
+**Auto-invoke `grilling-and-planning`.** Before starting any new feature, plan, or design or architecture decision, and whenever a requirement is ambiguous, run `grilling-and-planning` without being asked: one question at a time until every branch is resolved, then act. Skip it only for trivial, fully specified changes (typo, rename, a bug with a known fix).
 
-**Every work artifact lives in `context/`.** All planning, execution and change records for the current version go under `context/PROGRESS/v<current>/`. This overrides every skill's default location, including superpowers:
+**Every work artifact lives in `context/`.** All planning, execution, memory, and change records for the current version go under `context/PROGRESS/v<current>/` (and `context/MEMORY/` for cross-session team memory). This overrides every skill's default location:
 
 | Artifact | Path | Overrides |
 |---|---|---|
-| Design / spec (`brainstorming`, `doc-coauthoring`) | `context/PROGRESS/v<current>/specs/YYYY-MM-DD-<topic>-design.md` | `docs/superpowers/specs/` |
-| Implementation plan (`writing-plans`) | `context/PROGRESS/v<current>/plans/YYYY-MM-DD-<feature>.md` | `docs/superpowers/plans/` |
-| SDD / executing-plans ledger | `context/PROGRESS/v<current>/sdd/<plan-basename>.md` | committed copy of `.superpowers/sdd/<plan>/progress.md` |
+| Design / spec (`grilling-and-planning`, `doc-coauthoring`) | `context/PROGRESS/v<current>/specs/YYYY-MM-DD-<topic>-design.md` | `docs/superpowers/specs/` |
+| Implementation plan (`grilling-and-planning`) | `context/PROGRESS/v<current>/plans/YYYY-MM-DD-<feature>.md` | `docs/superpowers/plans/` |
+| SDD / executing-plans ledger | `context/PROGRESS/v<current>/sdd/<plan-basename>.md` | any scratch progress file |
+| Team memory (`unified-memory`) | `context/MEMORY/{patterns,decisions,shortcuts}.md` | ad-hoc notes |
 | Change log | `context/PROGRESS/v<current>/changelog/YYYY-MM-DD.md` | any other changelog |
 
-Never create `docs/superpowers/`. `.superpowers/` (SDD workspaces, brainstorm mockups) is scratch only: keep it in `.gitignore`, and when a plan finishes, copy its `progress.md` ledger to the `sdd/` path above. A subagent dispatched by any skill gets these paths in its brief.
+Never create `docs/superpowers/`. `.context-kit/` (interactive Canvas HTML, session handoffs, Control Pane) and any legacy `.superpowers/` folder are scratch only: keep them in `.gitignore`. A subagent dispatched by any skill gets these paths in its brief.
 
 **Track every change in `context/`.** No code, doc, or decision change ends without its record: the doc it changes is updated in present tense, and the reason and result are appended to today's changelog file. Untracked work is unfinished work.
 
 ### 2.2 Output Style: Caveman (Always On)
 
-AI chat output uses `caveman` mode: terse, no filler, technical terms exact, code blocks and quoted errors unchanged. Exceptions: security warnings, irreversible-action confirmations, clarification requests. Committed docs, code comments, and commit messages stay in normal prose.
+AI chat output uses `comms-and-prose` Part A (`caveman` mode): terse, no filler, technical terms exact, code blocks and quoted errors unchanged. Exceptions: security warnings, irreversible-action confirmations, clarification requests. Committed docs, code comments, and commit messages stay in natural human prose (`comms-and-prose` Part B).
 ```
 
 ## 5. Layout migration
@@ -124,7 +128,7 @@ apply it on the same yes, using `git mv` so history follows:
    `docs/superpowers/plans/*` → `context/PROGRESS/v<current>/plans/`. Remove
    `docs/superpowers/` when empty.
 4. Create any missing `changelog/`, `specs/`, `plans/`, `sdd/` folder with a
-   `.gitkeep`, and add `.superpowers/` to `.gitignore`.
+   `.gitkeep`, and add `.context-kit/` (and `.superpowers/` if present) to `.gitignore`.
 5. Update every path in `RULES.md`, the agent file, and other docs that named
    the old files. Log one changelog entry for the whole migration.
 

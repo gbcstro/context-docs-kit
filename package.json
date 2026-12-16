@@ -1,7 +1,7 @@
 {
   "name": "context-docs-kit",
   "version": "2.2.0",
-  "description": "Bootstraps and maintains a project's context/ foundation docs (product, architecture, schema, design, rules) by interviewing you one question at a time, integrated with the 6-pillar Startup & Company Skill Ecosystem. Installs into Claude Code, Codex, Gemini CLI or Antigravity.",
+  "description": "11 built-in Agent Skills (4 context/ doc-lifecycle skills + 7 engineering/design/memory super-skills) and 11 persona agents that interview you into foundation docs and keep code, design, and docs aligned. Installs into Claude Code, Codex, Gemini CLI or Antigravity.",
   "type": "module",
   "license": "MIT",
   "author": "Gabriel Castro",
@@ -43,17 +43,10 @@
     "LICENSE"
   ],
   "skills": [
-    "obra/superpowers",
-    "DietrichGebert/ponytail",
-    "https://github.com/mattpocock/skills#grill-me",
-    "Leonxlnx/taste-skill@design-taste-frontend",
-    "anthropics/skills@frontend-design",
     "anthropics/skills@brand-guidelines",
     "anthropics/skills@webapp-testing",
     "anthropics/skills@doc-coauthoring",
     "anthropics/skills@internal-comms",
-    "anthropics/skills@skill-creator",
-    "JuliusBrussee/caveman@caveman",
     "https://github.com/affaan-m/ECC#brand-discovery",
     "coreyhaines31/marketingskills",
     "https://github.com/mattpocock/skills#writing-beats",

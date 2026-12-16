@@ -1,4 +1,4 @@
-# Project-Folder Skill Preflight (Core + All Plugin-Used Skills)
+# Project-Folder Skill Preflight (Core + External Companions)
 
 <!-- context-docs-kit:shared — canonical copy lives in shared/references/. Edit there, then `npm run sync`. -->
 
@@ -25,7 +25,7 @@ exists inside the current project folder.
 
 **Anything outside `<repo>/.agents/skills/` is MISSING**, including:
 - Global / user-home skill stores (`~/.agents/skills/`, `~/.claude/skills/`, `~/.gemini/skills/`, `~/.gemini/config/skills/`, `~/.codex/`)
-- Host plugins and plugin caches (`superpowers:brainstorming`, `context-docs-kit@context-docs-kit`, `~/.claude/plugins/`, `~/.codex/plugins/`)
+- Host plugins and plugin caches (`context-docs-kit@context-docs-kit`, `~/.claude/plugins/`, `~/.codex/plugins/`)
 - Skills loaded from another repo or workspace
 
 **Never** skip installation because a global or plugin copy already exists.
@@ -40,39 +40,38 @@ Check silently. Do not narrate the file-existence checks.
 
 ## 2. Skills to Check in `<repo>/.agents/skills/`
 
-Check **all three tiers** — every core skill and every external skill used
-anywhere in this plugin or package:
+Check **all three tiers** — all 11 built-in core skills, the 4 external companions
+routed by `RULES.md` §2.1, and optional ecosystem skills used by the project:
 
-### Tier 1 — Core `context-docs-kit` Skills (install first)
+### Tier 1 — Core `context-docs-kit` Skills (11 built-in; install first)
 
 | Detect in `<repo>/.agents/skills/` | Used for | Project-scope install command |
 |---|---|---|
-| `bootstrapping-context-docs` | bootstrapping `context/` docs + wireframe loop | `npx skills add gbcstro/context-docs-kit` |
-| `aligning-context-docs` | fixing drift & in-version changes | *(same command — installs all 4 core skills)* |
+| `bootstrapping-context-docs` | bootstrapping `context/` docs + interactive Canvas wireframe loop | `npx skills add gbcstro/context-docs-kit` |
+| `aligning-context-docs` | fixing drift & in-version changes | *(same command — installs all 11 core skills)* |
 | `versioning-context-docs` | closing a version & opening the next | *(same command)* |
 | `upgrading-context-docs` | upgrading an existing project's kit template | *(same command)* |
+| `grilling-and-planning` | Stage 2 single-question decision-tree interrogation, Canvas review, plans, ADRs, worktree SDD | *(same command)* |
+| `engineering-craft` | lean implementation, TDD, debugging, security, DB/API design, code review | *(same command)* |
+| `frontend-craft` | design-lookup, taste calibration, modern web platform, UI audit | *(same command)* |
+| `comms-and-prose` | terse chat output (`caveman`) + humanizing committed docs/prose | *(same command)* |
+| `unified-memory` | team memory (`context/MEMORY/`), session handoffs, `shortcut:` ledger, Control Pane | *(same command)* |
+| `mcp-engineering` | building, securing, and evaluating MCP servers | *(same command)* |
+| `skill-authoring` | creating, evaluating, and packaging repeatable repo skills | *(same command)* |
 
-### Tier 2 — Bootstrap Interrogation, Brainstorming & Wireframe Skills (required before the first question)
+### Tier 2 — External Companion Skills Routed by `RULES.md` §2.1 (4 skills)
 
 | Detect in `<repo>/.agents/skills/` | Used for | Project-scope install command |
 |---|---|---|
-| `grill-me` | Stage 2 single-question decision-tree interrogation (`RULES.md` §2.1 auto-invoke) | `npx skills add https://github.com/mattpocock/skills --skill grill-me` |
-| `using-superpowers` **AND** `brainstorming` *(both must exist; also brings `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `writing-plans`)* | Bootstrap Socratic discovery, interactive HTML wireframe Visual Companion, planning, TDD, debugging | `npx skills add obra/superpowers` |
-
-### Tier 3 — All Other Companion & Plugin-Used Ecosystem Skills
-
-| Detect in `<repo>/.agents/skills/` | Used for | Project-scope install command |
-|---|---|---|
-| `ponytail` *(+ `ponytail-review`, `ponytail-audit`)* | writing and reviewing code (`RULES.md` §2.1) | `npx skills add DietrichGebert/ponytail` |
-| `impeccable` | UI layer 4 craft audit (`DESIGN.md`, `RULES.md` §2.1) | `npx impeccable install --providers=<claude\|codex\|gemini\|antigravity> --scope=project` |
-| `design-taste-frontend` | UI layer 2 anti-slop calibration (`DESIGN.md`, `RULES.md` §2.1) | `npx skills add Leonxlnx/taste-skill --skill design-taste-frontend` |
-| `frontend-design` | UI layer 3 component implementation (`DESIGN.md`, `RULES.md` §2.1) | `npx skills add anthropics/skills --skill frontend-design` |
-| `brand-guidelines` | UI layer 1 brand governance (`PRODUCT.md`, `DESIGN.md`, `RULES.md` §2.1) | `npx skills add anthropics/skills --skill brand-guidelines` |
+| `brand-guidelines` | UI brand governance (`PRODUCT.md`, `DESIGN.md`, `RULES.md` §2.1) | `npx skills add anthropics/skills --skill brand-guidelines` |
 | `webapp-testing` | live Playwright browser evidence (`RULES.md` §2.1, §2.3 Rule 10) | `npx skills add anthropics/skills --skill webapp-testing` |
-| `doc-coauthoring` | Stage 3 drafting, specs, ADRs (`RULES.md` §2.1) | `npx skills add anthropics/skills --skill doc-coauthoring` |
+| `doc-coauthoring` | Stage 3 collaborative drafting, specs, RFCs, ADRs (`RULES.md` §2.1) | `npx skills add anthropics/skills --skill doc-coauthoring` |
 | `internal-comms` | release notes, 3P status updates (`RULES.md` §2.1) | `npx skills add anthropics/skills --skill internal-comms` |
-| `skill-creator` | packaging repeatable workflows (`RULES.md` §2.1) | `npx skills add anthropics/skills --skill skill-creator` |
-| `caveman` | §2.2 output style | `npx skills add JuliusBrussee/caveman --skill caveman` |
+
+### Tier 3 — Optional Startup / Company Ecosystem Add-Ons (install when the project uses them)
+
+| Detect in `<repo>/.agents/skills/` | Used for | Project-scope install command |
+|---|---|---|
 | `brand-discovery` | brand positioning & voice (`PRODUCT.md`, `DESIGN.md`) | `npx skills add https://github.com/affaan-m/ECC --skill brand-discovery` |
 | `marketingskills` | CRO, SEO, pricing, GTM copy (`PRODUCT.md`, `RULES.md` §2.3 Rule 6) | `npx skills add coreyhaines31/marketingskills` |
 | `writing-beats` | Beat-Sheet Gate for videos (`PRODUCT.md`, `RULES.md` §2.3 Rule 6) | `npx skills add https://github.com/mattpocock/skills --skill writing-beats` |
@@ -89,10 +88,11 @@ before relying on it — never assume a global install covers it.
 
 ## 3. Install Missing Skills Automatically — Project Scope Only
 
-If every skill in Tiers 1–3 already exists in `<repo>/.agents/skills/`, say
-nothing and continue.
+If every skill in Tiers 1–2 already exists in `<repo>/.agents/skills/`, say
+nothing and continue (install Tier 3 skills when the project uses marketing/video
+workflows or on request).
 
-Otherwise install every missing skill **now, in Tier order (Tier 1 → Tier 2 → Tier 3)**,
+Otherwise install every missing Tier 1–2 skill **now, in Tier order (Tier 1 → Tier 2)**,
 into the project folder, without asking. Run each command **from the repo root**,
 separately:
 
@@ -108,14 +108,10 @@ npx skills add <source> [--skill <name>] -a <agent> -y
   `<repo>/.agents/skills/`, so one update reaches every host.
 - **`-a <agent>`:** `claude-code`, `codex`, `gemini-cli`, or `antigravity`
   (resolved in `references/hosts.md`).
-- **`impeccable`** uses its own installer — **always project scope**:
-  `npx impeccable install --providers=<claude|codex|gemini|antigravity> --scope=project`.
 
 Then send **one** short status line: what was installed into `.agents/skills/`,
-and any command that failed with its error. A failed non-core companion degrades
-the pass; it does not block it. If `grill-me` or `brainstorming` failed to
-install (for example, offline environment), say so explicitly and fall back to
-the inline rules in `SKILL.md` and `references/wireframe-loop.md`.
+and any command that failed with its error. A failed external companion degrades
+the pass; it does not block it.
 
 ---
 
@@ -130,15 +126,14 @@ the inline rules in `SKILL.md` and `references/wireframe-loop.md`.
   is not registered in the host's startup catalog until restart. For the rest of
   this session, **read the project-local files directly from disk** before
   asking the first question:
-  1. `<repo>/.agents/skills/grill-me/SKILL.md`
-  2. `<repo>/.agents/skills/brainstorming/SKILL.md`
-  3. `<repo>/.agents/skills/brainstorming/visual-companion.md` *(if present — used for the live HTML wireframe loop)*
+  1. `<repo>/.agents/skills/grilling-and-planning/SKILL.md`
+  2. `<repo>/.agents/skills/bootstrapping-context-docs/references/wireframe-loop.md`
 - **Commit `.agents/skills/` and `skills-lock.json`** with the docs, unless the
   repo ignores them. A teammate restores them with
   `npx skills experimental_install`.
 - **Check again at the end of the pass**, before the closing summary. Install
   anything still missing in `<repo>/.agents/skills/` the same way. A bootstrap,
-  align, version, or upgrade run never ends with a core or plugin-used skill
+  align, version, or upgrade run never ends with a core or Tier 2 companion skill
   absent from `<repo>/.agents/skills/` without saying why.
 
 The companions stay listed in `RULES.md` §2.1 either way. That table tells the

@@ -1,6 +1,6 @@
 # context-docs-kit
 
-Four Agent Skills that build a project's `context/` foundation docs — product, architecture, schema, design, rules — by **interviewing you** rather than filling in a template, then keep them true as the code moves.
+Eleven built-in Agent Skills — **4 foundation-doc lifecycle skills** (`bootstrapping-context-docs`, `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs`) plus **7 engineering, design, and memory super-skills** (`grilling-and-planning`, `engineering-craft`, `frontend-craft`, `comms-and-prose`, `unified-memory`, `mcp-engineering`, `skill-authoring`) — and 11 persona agents that build a project's `context/` foundation docs by **interviewing you** rather than filling in a template, then keep code, design, and docs aligned.
 
 Every project should start with these docs. The problem is that generated docs and decided docs look identical and behave nothing alike: a template is full of gaps nobody can see. A grilled doc has none — every question in it was closed before it was written. This kit exists to produce the second kind, and to stop the first kind quietly replacing it six weeks later.
 
@@ -12,24 +12,18 @@ Runs on **Claude Code, Codex, Gemini CLI and Antigravity**, and installs as a pl
 
 | Assistant | Recommended | Gets you |
 |---|---|---|
-| **Claude Code** | the plugin | skills, persona subagents, and all 12 companion skills as plugin dependencies |
-| **Codex** | the kit's CLI, from a clone (`node bin/cli.mjs install --target codex`) | skills, persona subagents (as Codex custom agents), and all 12 companion skills |
-| Gemini CLI / Antigravity | `npx skills add gbcstro/context-docs-kit -a gemini-cli` (or `antigravity`) | skills; companions installed into the project on first run |
+| **Claude Code** | the plugin | all 11 built-in skills, persona subagents, and the 4 external companion skills (`anthropic-agent-skills`) |
+| **Codex** | the kit's CLI (`npx context-docs-kit install --target codex`) | all 11 built-in skills, persona subagents (as Codex custom agents), and the 4 external companion skills |
+| Gemini CLI / Antigravity | `npx skills add gbcstro/context-docs-kit -a gemini-cli` (or `antigravity`) | all 11 built-in skills; 4 external companions installed into the project on first run |
 
 Restart your assistant after any install.
 
 ### Claude Code
 
-**Option 1: plugin (recommended).** The companion skills are plugin dependencies from other marketplaces. Claude Code only installs a dependency whose marketplace you have added, and keeps the kit disabled until they all resolve, so add those marketplaces first:
+**Option 1: plugin (recommended).** The 4 external companion skills come from `anthropics/skills`. Add that marketplace and `context-docs-kit`, then install:
 
 ```
-/plugin marketplace add obra/superpowers-marketplace
-/plugin marketplace add DietrichGebert/ponytail
-/plugin marketplace add mattpocock/skills
 /plugin marketplace add anthropics/skills
-/plugin marketplace add Leonxlnx/taste-skill
-/plugin marketplace add pbakaus/impeccable
-/plugin marketplace add JuliusBrussee/caveman
 /plugin marketplace add gbcstro/context-docs-kit
 /plugin install context-docs-kit@context-docs-kit
 ```
@@ -87,7 +81,7 @@ npx skills add gbcstro/context-docs-kit -a gemini-cli     # or -a antigravity
 
 ### Companion skills
 
-Every `RULES.md` the kit writes routes work to 12 companion skills (§2.1): `superpowers`, `ponytail`, `grill-me`, `impeccable`, `design-taste-frontend`, `frontend-design`, `brand-guidelines`, `webapp-testing`, `doc-coauthoring`, `internal-comms`, `skill-creator` and `caveman`.
+Planning, TDD/debugging/review, frontend craft, terse/humanized prose, unified memory, MCP engineering, and skill authoring are **built into the 11 core skills**. Every `RULES.md` §2.1 routes to those 11 built-in skills plus **4 external companion skills**: `brand-guidelines`, `webapp-testing`, `doc-coauthoring`, and `internal-comms`.
 
 `npx skills add` and `npx skills update` **cannot install them**. The skills CLI copies skill folders only: it has no dependency resolution and runs no install hooks. So they arrive another way, and never without your say-so: they are third-party code, installed at their latest upstream version rather than pinned:
 
@@ -95,7 +89,7 @@ Every `RULES.md` the kit writes routes work to 12 companion skills (§2.1): `sup
 |---|---|
 | Claude Code plugin | Plugin dependencies: installed with the kit once their marketplaces are added. |
 | the kit's CLI (`install` / `update`) | Lists the missing ones with their sources and asks once (`[Y/n]`). With no terminal (CI, scripts) they are skipped unless you pass `--yes`. `--skip-companions` turns the offer off. |
-| `npx skills add`, or the Codex plugin | Before the first question, each run checks `<repo>/.agents/skills/` (project folder only, never counting global or plugin copies) for all 4 core kit skills, `grill-me`, `superpowers` (`using-superpowers` + `brainstorming`), and every other skill used by this plugin/package — installing any missing ones into `.agents/skills/` (symlinked to each host, recorded in `skills-lock.json`), and re-checks before it finishes. |
+| `npx skills add`, or the Codex plugin | Before the first question, each run checks `<repo>/.agents/skills/` (project folder only, never counting global or plugin copies) for all 11 core kit skills and the 4 external companions — installing any missing ones into `.agents/skills/` (symlinked to each host, recorded in `skills-lock.json`), and re-checks before it finishes. |
 
 ### Updating
 
@@ -125,7 +119,7 @@ Every `RULES.md` the kit writes routes work to 12 companion skills (§2.1): `sup
 |---|---|
 | `--target <list>` | `claude`, `codex`, `gemini`, `antigravity`, or `all` (default: `claude`) |
 | `--project` | install into this repo instead of your home directory, so the team shares it |
-| `--skip-companions` | don't offer the 12 companion skills `RULES.md` §2.1 routes to |
+| `--skip-companions` | don't offer the 4 external companion skills `RULES.md` §2.1 routes to |
 | `-y`, `--yes` | install missing companion skills without asking (needed in CI and scripts, where there is no terminal to ask on) |
 | `--ecosystem` | install the 6-pillar Startup & Company Skill Ecosystem alongside `context-docs-kit` |
 | `--bundle <list>` | install a specific team preset (`full-team`, `product`/`growth`, `engineering`, `design`, `video`), category, or skill ID |

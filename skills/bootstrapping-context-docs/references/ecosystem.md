@@ -1,8 +1,8 @@
-# Startup & Company Team Skill Ecosystem
+# Built-In Core Skills & Startup Ecosystem
 
 <!-- context-docs-kit:shared — canonical copy lives in shared/references/. Edit there, then `npm run sync`. -->
 
-`context-docs-kit` pairs its core foundation-doc discipline (`bootstrapping-context-docs`, `aligning-context-docs`, `versioning-context-docs`) with an always-updated ecosystem of 18 external skills and CLI tools across 6 company pillars. Together they turn `context/` from a solo developer's folder into an operating system for a full startup or company team across **Product & Growth (Unified)**, **Engineering & QA**, **Design & Brand**, **Internal Comms**, and **Social Media / Website Video Production**.
+`context-docs-kit` ships **11 built-in core skills** (4 foundation-doc lifecycle skills: `bootstrapping-context-docs`, `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs`; plus 7 engineering/design/memory super-skills: `grilling-and-planning`, `engineering-craft`, `frontend-craft`, `comms-and-prose`, `unified-memory`, `mcp-engineering`, `skill-authoring`), paired with **4 external companion skills** (`brand-guidelines`, `webapp-testing`, `doc-coauthoring`, `internal-comms`) and optional startup/company ecosystem add-ons across 6 pillars. Together they turn `context/` from a solo developer's folder into an operating system for a full startup or company team across **Product & Growth (Unified)**, **Engineering & QA**, **Design & Brand**, **Internal Comms**, and **Social Media / Website Video Production**.
 
 ---
 

@@ -16,10 +16,17 @@ import {
   searchMemory,
   syncShortcuts,
   promoteMemory,
+  supersedeMemory,
+  validateMemory,
 } from '../src/memory.mjs';
-import { startCanvasServer, writeStaticCanvas } from '../src/canvas.mjs';
+import { appendCanvasReply, startCanvasServer, writeStaticCanvas } from '../src/canvas.mjs';
 import { collectControlPaneData, generateControlPane } from '../src/control-pane.mjs';
-import { DESIGN_CATEGORIES, formatDesignLookup, lookupDesign } from '../src/design-lookup.mjs';
+import {
+  DESIGN_CATEGORIES,
+  formatDesignLookup,
+  lookupDesign,
+  persistDesignLookup,
+} from '../src/design-lookup.mjs';
 import {
   ECOSYSTEM_CATEGORIES,
   ECOSYSTEM_ITEMS,
@@ -41,16 +48,16 @@ context-docs-kit ${packageVersion()}
   Installs into Claude Code, Codex, Gemini CLI or Antigravity.
 
 Usage
-  node bin/cli.mjs install           [options]
-  node bin/cli.mjs update            [options]
-  node bin/cli.mjs ecosystem         [list|install|update] [options]
-  node bin/cli.mjs uninstall         [options]
-  node bin/cli.mjs list
-  node bin/cli.mjs compact-changelog [options]
-  node bin/cli.mjs canvas            <file> [options]
-  node bin/cli.mjs control-pane      [options]
-  node bin/cli.mjs memory            <subcommand> [options]
-  node bin/cli.mjs design-lookup     <query> [options]
+  npx context-docs-kit install           [options]
+  npx context-docs-kit update            [options]
+  npx context-docs-kit ecosystem         [list|install|update] [options]
+  npx context-docs-kit uninstall         [options]
+  npx context-docs-kit list
+  npx context-docs-kit compact-changelog [options]
+  npx context-docs-kit canvas            <file> [options]
+  npx context-docs-kit control-pane      [options]
+  npx context-docs-kit memory            <subcommand> [options]
+  npx context-docs-kit design-lookup     <query> [options]
 
 Options
   --target <list>   ${TARGET_NAMES.join(', ')}, or all      (default: ${DEFAULT_TARGET})
@@ -84,20 +91,21 @@ Options
   -v, --version     print the version
 
 Examples
-  node bin/cli.mjs install
-  node bin/cli.mjs install --target all --ecosystem
-  node bin/cli.mjs install --skip-companions
-  node bin/cli.mjs install --target all --bundle startup --project
-  node bin/cli.mjs install --bundle product,design
-  node bin/cli.mjs update
-  node bin/cli.mjs ecosystem list
-  node bin/cli.mjs ecosystem install --bundle full-team
-  node bin/cli.mjs ecosystem update
-  node bin/cli.mjs compact-changelog --days 30
-  node bin/cli.mjs canvas context/PROGRESS/v1/plans/feature.md --static
-  node bin/cli.mjs control-pane
-  node bin/cli.mjs memory save --task "Implement auth middleware" --next "Add refresh token test"
-  node bin/cli.mjs design-lookup "fintech dark dashboard"
+  npx context-docs-kit install
+  npx context-docs-kit install --target all --ecosystem
+  npx context-docs-kit install --skip-companions
+  npx context-docs-kit install --target all --bundle startup --project
+  npx context-docs-kit install --bundle product,design
+  npx context-docs-kit update
+  npx context-docs-kit ecosystem list
+  npx context-docs-kit ecosystem install --bundle full-team
+  npx context-docs-kit ecosystem update
+  npx context-docs-kit compact-changelog --days 30
+  npx context-docs-kit canvas context/PROGRESS/v1/plans/feature.md --static
+  npx context-docs-kit canvas context/PROGRESS/v1/plans/feature.md --reply "Split Step 2 into auth + tests."
+  npx context-docs-kit control-pane
+  npx context-docs-kit memory save --task "Implement auth middleware" --next "Add refresh token test"
+  npx context-docs-kit design-lookup "fintech dark dashboard" --rtl
 `.trimStart();
 
 const ACTION_LABEL = {
@@ -486,11 +494,21 @@ function cmdCompactChangelog(values) {
 async function cmdCanvas(positionals, values) {
   const inputFile = positionals[1] || values.file;
   if (!inputFile) {
-    return fail('canvas requires a file path: node bin/cli.mjs canvas <plan-or-wireframe-file>');
+    return fail('canvas requires a file path: npx context-docs-kit canvas <plan-or-wireframe-file>');
   }
 
   const mode = values.mode || 'auto';
   const open = Boolean(values.open);
+
+  if (values.reply) {
+    const res = appendCanvasReply(inputFile, values.reply, { mode, title: values.title, role: 'assistant' });
+    if (values.json) {
+      console.log(JSON.stringify(res, null, 2));
+    } else {
+      console.log(`Canvas reply appended to ${res.chatPath}`);
+    }
+    return;
+  }
 
   if (values.static) {
     const res = writeStaticCanvas(inputFile, { mode, title: values.title, out: values.out });
@@ -557,6 +575,8 @@ function cmdMemory(positionals, values) {
     case 'save': {
       const res = saveSession({
         task: values.task || positionals.slice(2).join(' '),
+        from: values.from,
+        target: values.target,
         slice: values.slice,
         files: values.files,
         blockers: values.blockers,
@@ -569,25 +589,35 @@ function cmdMemory(positionals, values) {
       return;
     }
     case 'resume': {
-      const res = resumeSession({ id: values.id });
+      const res = resumeSession({ id: values.id, includeStale: Boolean(values['include-stale']) });
       if (values.json) return console.log(JSON.stringify(res, null, 2));
+      console.log(`[Trust Boundary] ${res.trustNotice}\n`);
       if (res.session) {
         console.log(res.session.content || JSON.stringify(res.session, null, 2));
       } else {
         console.log('No saved session handoffs found.');
       }
       console.log(
-        `Team memory: ${res.teamMemory.patterns.length} pattern(s), ${res.teamMemory.decisions.length} decision(s).`,
+        `Team memory: ${res.teamMemory.patterns.length} active pattern(s), ${res.teamMemory.decisions.length} active decision(s)` +
+          (res.teamMemory.staleCount ? ` (${res.teamMemory.staleCount} promoted/superseded hidden; pass --include-stale to view)` : '') +
+          '.',
       );
       return;
     }
     case 'remember': {
+      let body = values.body;
+      if (values['body-file']) {
+        body = fs.readFileSync(path.resolve(process.cwd(), values['body-file']), 'utf8');
+      } else if (values.stdin) {
+        body = fs.readFileSync(0, 'utf8');
+      }
       const res = rememberEntry({
         kind: values.kind || 'pattern',
         title: values.title,
-        body: values.body,
+        body,
         tags: values.tags,
         source: values.source,
+        userScope: Boolean(values['user-scope']),
       });
       if (values.json) return console.log(JSON.stringify(res, null, 2));
       console.log(`Recorded ${res.kind} in ${res.file}: ${res.title}`);
@@ -595,7 +625,11 @@ function cmdMemory(positionals, values) {
     }
     case 'search': {
       const query = positionals.slice(2).join(' ') || values.query;
-      const hits = searchMemory(query, { scope: values.scope || 'all' });
+      const hits = searchMemory(query, {
+        scope: values.scope || 'all',
+        includeStale: Boolean(values['include-stale']),
+        userScope: Boolean(values['user-scope']),
+      });
       if (values.json) return console.log(JSON.stringify(hits, null, 2));
       if (!hits.length) return console.log('No memory matches found.');
       for (const h of hits) console.log(`[${h.kind}] ${h.file}:${h.line} (${h.heading}) — ${h.text}`);
@@ -604,7 +638,7 @@ function cmdMemory(positionals, values) {
     case 'sync-shortcuts': {
       const res = syncShortcuts(process.cwd());
       if (values.json) return console.log(JSON.stringify(res, null, 2));
-      console.log(`Synced ${res.count} shortcut(s) into ${res.file}`);
+      console.log(`Synced ${res.count} marker(s) (${res.noTriggerCount} with no trigger) into ${res.file}`);
       return;
     }
     case 'promote': {
@@ -614,9 +648,23 @@ function cmdMemory(positionals, values) {
       console.log(`Promoted "${res.title}" (${res.sourceFile}) -> ${res.targetDoc}`);
       return;
     }
+    case 'supersede': {
+      const target = positionals.slice(2).join(' ') || values.title;
+      const res = supersedeMemory(target, { by: values.by, reason: values.reason });
+      if (values.json) return console.log(JSON.stringify(res, null, 2));
+      console.log(`Superseded "${res.title}" (${res.sourceFile}) -> ${res.status}`);
+      return;
+    }
+    case 'validate': {
+      const target = positionals.slice(2).join(' ') || values.title;
+      const res = validateMemory(target);
+      if (values.json) return console.log(JSON.stringify(res, null, 2));
+      console.log(`Validated "${res.title}" (${res.sourceFile}) -> ${res.status}`);
+      return;
+    }
     default:
       return fail(
-        `unknown memory subcommand: ${sub || '(none)'} (expected init, save, resume, remember, search, sync-shortcuts, promote)`,
+        `unknown memory subcommand: ${sub || '(none)'} (expected init, save, resume, remember, search, sync-shortcuts, promote, supersede, validate)`,
       );
   }
 }
@@ -626,7 +674,23 @@ function cmdDesignLookup(positionals, values) {
   const limit = values.limit ? Number.parseInt(values.limit, 10) : 5;
   if (Number.isNaN(limit) || limit < 1) return fail(`invalid --limit value: ${values.limit}`);
 
-  const results = lookupDesign(query, { category: values.category || 'all', limit });
+  const results = lookupDesign(query, {
+    category: values.category || 'all',
+    limit,
+    rtl: Boolean(values.rtl),
+  });
+
+  if (values.persist) {
+    const saved = persistDesignLookup(query, results, { outPath: values.out });
+    if (values.json) {
+      console.log(JSON.stringify({ persisted: saved.outPath, results }, null, 2));
+    } else {
+      console.log(formatDesignLookup(results));
+      console.log(`\nPersisted design brief: ${saved.outPath}`);
+    }
+    return;
+  }
+
   if (values.json) {
     console.log(JSON.stringify(results, null, 2));
   } else {
@@ -659,7 +723,9 @@ async function main() {
         port: { type: 'string' },
         out: { type: 'string' },
         open: { type: 'boolean' },
+        reply: { type: 'string' },
         task: { type: 'string' },
+        from: { type: 'string' },
         slice: { type: 'string' },
         files: { type: 'string' },
         blockers: { type: 'string' },
@@ -669,13 +735,21 @@ async function main() {
         id: { type: 'string' },
         kind: { type: 'string' },
         body: { type: 'string' },
+        'body-file': { type: 'string' },
+        stdin: { type: 'boolean' },
         tags: { type: 'string' },
         source: { type: 'string' },
         query: { type: 'string' },
         scope: { type: 'string' },
+        'include-stale': { type: 'boolean' },
+        'user-scope': { type: 'boolean' },
         to: { type: 'string' },
+        by: { type: 'string' },
+        reason: { type: 'string' },
         category: { type: 'string' },
         limit: { type: 'string' },
+        rtl: { type: 'boolean' },
+        persist: { type: 'boolean' },
         json: { type: 'boolean' },
         'dry-run': { type: 'boolean' },
         help: { type: 'boolean', short: 'h' },

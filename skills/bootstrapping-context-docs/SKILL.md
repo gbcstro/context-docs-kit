@@ -1,6 +1,6 @@
 ---
 name: bootstrapping-context-docs
-description: Use when starting a new project or repo that has no context/ or foundation docs yet, when the user asks to set up a PRD, product doc, architecture doc, schema doc, design doc or coding conventions before writing code, when an existing project's context/ folder is missing or incomplete, when a project's stack and constraints have never been written down, or when scattered docs (prd.md, blueprint.md, ai-rules.md) need consolidating into a single source of truth. Combines grill-me, superpowers brainstorming, and an interactive back-and-forth HTML wireframe during product discovery. Do not use to fix docs that have drifted from the code (use aligning-context-docs) or to close a version and open the next one (use versioning-context-docs).
+description: Use when starting a new project or repo that has no context/ or foundation docs yet, when the user asks to set up a PRD, product doc, architecture doc, schema doc, design doc or coding conventions before writing code, when an existing project's context/ folder is missing or incomplete, when a project's stack and constraints have never been written down, or when scattered docs (prd.md, blueprint.md, ai-rules.md) need consolidating into a single source of truth. Combines built-in grilling-and-planning with an interactive back-and-forth HTML wireframe Canvas during product discovery. Do not use to fix docs that have drifted from the code (use aligning-context-docs) or to close a version and open the next one (use versioning-context-docs).
 license: MIT
 ---
 
@@ -12,7 +12,7 @@ A context doc records **decisions that have been earned by interrogation** — n
 
 **Core principle:** you are not producing documents. You are extracting decisions the user already half-holds, pricing the ones they haven't costed, **making the product visible and clickable in a live HTML wireframe while they explain it**, and forcing unsettled choices into the cheapest form that can still be reversed.
 
-Bootstrap combines three disciplines: **`grill-me`** (one-question decision-tree interrogation), **`superpowers:brainstorming`** (open Socratic discovery, continuous playback, side-by-side approaches, and visual companion), and a **living interactive HTML wireframe** (`references/wireframe-loop.md`) that evolves turn-by-turn as the user describes their app — so they can click through screens, flows, forms, and states and immediately see how their idea actually works before a single doc is drafted.
+Bootstrap combines built-in **`grilling-and-planning`** (one-question decision-tree interrogation, open Socratic discovery, continuous playback, side-by-side approaches) with a **living interactive HTML wireframe Canvas** (`npx context-docs-kit canvas`, `references/wireframe-loop.md`) that evolves turn-by-turn as the user describes their app — so they can click through screens, flows, forms, and states and immediately see how their idea actually works before a single doc is drafted.
 
 A generated template and a grilled doc look similar and behave nothing alike. The template is full of gaps nobody can see. The grilled doc has none — every question in it was closed before it was written, and the ones that could not be settled are decisions the user made knowingly, registered where they stay visible.
 
@@ -31,9 +31,9 @@ A generated template and a grilled doc look similar and behave nothing alike. Th
 Four files, in this strict order — **run the project-folder skill preflight before anything else**:
 
 1. **`references/hosts.md`** — which host you are on (`-a <agent>`), whether you have persona subagents, and whether the agent file supports `@file` imports. Two of the three answers change what you write into the user's repo, so resolve them first.
-2. **`references/dependencies.md`** — **mandatory project-folder skill preflight (NEVER global).** Before asking a single product question, verify that **all core `context-docs-kit` skills** (`bootstrapping-context-docs`, `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs`), the **bootstrap discovery skills** (`grill-me`, `using-superpowers`, **and** `brainstorming`), and **every other skill used by this plugin or package** exist inside `<repo>/.agents/skills/<name>/SKILL.md`. Global installs (`~/.agents/skills/`, `~/.claude/skills/`, `~/.gemini/skills/`) and host plugin copies (`superpowers:brainstorming`, etc.) do **NOT** count — install any missing skills into the project folder (`npx skills add ...`, never `-g`), then read `<repo>/.agents/skills/grill-me/SKILL.md` and `<repo>/.agents/skills/brainstorming/SKILL.md` (plus `visual-companion.md` if present) directly if installed mid-session. Check again before the closing summary.
-3. **`references/wiring.md`** — where you enter: greenfield, brownfield, or resume. Also ensure `.superpowers/` is listed in `<repo>/.gitignore` before writing any wireframe scratch files.
-4. **`references/wireframe-loop.md`** — how to run the interactive HTML wireframe back-and-forth loop (superpowers Visual Companion server preferred; standalone clickable `.superpowers/wireframes/v1-app-wireframe.html` fallback) alongside `grill-me` and `brainstorming`.
+2. **`references/dependencies.md`** — **mandatory project-folder skill preflight (NEVER global).** Before asking a single product question, verify that all **11 core `context-docs-kit` skills** (4 doc-lifecycle + 7 built-in super-skills) and the **4 external companions** (`brand-guidelines`, `webapp-testing`, `doc-coauthoring`, `internal-comms`) exist inside `<repo>/.agents/skills/<name>/SKILL.md`. Global installs (`~/.agents/skills/`, `~/.claude/skills/`, `~/.gemini/skills/`) and host plugin copies do **NOT** count — install any missing skills into the project folder (`npx skills add ...`, never `-g`), then read `<repo>/.agents/skills/grilling-and-planning/SKILL.md` directly if installed mid-session. Check again before the closing summary.
+3. **`references/wiring.md`** — where you enter: greenfield, brownfield, or resume. Also ensure `.context-kit/` (and `.superpowers/` if present) is listed in `<repo>/.gitignore` before writing any wireframe scratch files.
+4. **`references/wireframe-loop.md`** — how to run the interactive HTML wireframe back-and-forth loop via `npx context-docs-kit canvas <wireframe.html>` (live local server preferred; `--static` portable `.context-kit/canvas/` HTML fallback) alongside `grilling-and-planning`.
 
 ## The Doc Contract
 
@@ -59,13 +59,13 @@ Three things it is worth carrying in your head for the whole pass:
 ```dot
 digraph bootstrap {
     "Resolve host\n(references/hosts.md)" [shape=box];
-    "Project-folder skill preflight\n(core + grill-me + superpowers/brainstorming\n+ all plugin skills in .agents/skills/)" [shape=box];
+    "Project-folder skill preflight\n(11 core skills + 4 external companions\nin .agents/skills/)" [shape=box];
     "context/ docs exist?" [shape=diamond];
     "Resume at first missing doc" [shape=box];
     "Repo has existing code or docs?" [shape=diamond];
     "Scan and reconcile\n(pre-fill decisions)" [shape=box];
     "Propose doc set, confirm with user" [shape=box];
-    "Run per-doc pass for next doc in dependency order\n(PRODUCT: grill-me + brainstorming + HTML wireframe loop)" [shape=box];
+    "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)" [shape=box];
     "User approved doc?" [shape=diamond];
     "More docs in set?" [shape=diamond];
     "Wire into agent file" [shape=box];
@@ -76,19 +76,19 @@ digraph bootstrap {
     "Final project-folder skill check" [shape=box];
     "Done" [shape=doublecircle];
 
-    "Resolve host\n(references/hosts.md)" -> "Project-folder skill preflight\n(core + grill-me + superpowers/brainstorming\n+ all plugin skills in .agents/skills/)";
-    "Project-folder skill preflight\n(core + grill-me + superpowers/brainstorming\n+ all plugin skills in .agents/skills/)" -> "context/ docs exist?";
+    "Resolve host\n(references/hosts.md)" -> "Project-folder skill preflight\n(11 core skills + 4 external companions\nin .agents/skills/)";
+    "Project-folder skill preflight\n(11 core skills + 4 external companions\nin .agents/skills/)" -> "context/ docs exist?";
     "context/ docs exist?" -> "Resume at first missing doc" [label="yes, partial"];
     "context/ docs exist?" -> "Repo has existing code or docs?" [label="no"];
     "Repo has existing code or docs?" -> "Scan and reconcile\n(pre-fill decisions)" [label="yes"];
     "Repo has existing code or docs?" -> "Propose doc set, confirm with user" [label="no"];
     "Scan and reconcile\n(pre-fill decisions)" -> "Propose doc set, confirm with user";
-    "Resume at first missing doc" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grill-me + brainstorming + HTML wireframe loop)";
-    "Propose doc set, confirm with user" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grill-me + brainstorming + HTML wireframe loop)";
-    "Run per-doc pass for next doc in dependency order\n(PRODUCT: grill-me + brainstorming + HTML wireframe loop)" -> "User approved doc?";
-    "User approved doc?" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grill-me + brainstorming + HTML wireframe loop)" [label="no, revise"];
+    "Resume at first missing doc" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)";
+    "Propose doc set, confirm with user" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)";
+    "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)" -> "User approved doc?";
+    "User approved doc?" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)" [label="no, revise"];
     "User approved doc?" -> "More docs in set?" [label="yes"];
-    "More docs in set?" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grill-me + brainstorming + HTML wireframe loop)" [label="yes"];
+    "More docs in set?" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)" [label="yes"];
     "More docs in set?" -> "Wire into agent file" [label="no"];
     "Wire into agent file" -> "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria";
     "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria" -> "User approved v1 scope?";
@@ -144,24 +144,24 @@ Stage 5 is a hard stop. Do not begin the next doc until the user approves this o
 
 ### Passes with extra interactive gates
 
-- **`PRODUCT.md`** — the **Interactive HTML Wireframe Loop & Product Wireframe Gate** (for any product with a UI). During Stage 2, combine `grill-me`, `superpowers:brainstorming`, and a living clickable HTML wireframe in gitignored `.superpowers/` (Visual Companion server or standalone `.superpowers/wireframes/v1-app-wireframe.html`). Build the first clickable wireframe early as the user explains the product and iterate it back-and-forth after every turn so they see and click how their idea works as an app — surfaces, navigation, actions, forms, business rules, and empty/error states. Get explicit approval on the converged wireframe before Stage 3 drafts `PRODUCT.md`. `references/wireframe-loop.md`, `references/product.md`.
-- **`ARCHITECTURE.md`** — the **Architecture Presentation Gate** sits between stages 2 and 3. You present the stack, the repo tree and the system diagram (in chat, and optionally in the Visual Companion browser tab if open), and the user approves the picture before a word of the doc is written. `references/architecture.md`.
-- **`DESIGN.md`** — **Visual Direction Preview** (when the HTML wireframe exists). Apply candidate design directions (theme palettes, typography ramp, radii, component states) onto a styled preview of the converged wireframe in the browser so the user compares real visual directions before drafting `DESIGN.md`. `references/design.md`, `references/wireframe-loop.md`.
+- **`PRODUCT.md`** — the **Interactive HTML Wireframe Loop & Product Wireframe Gate** (for any product with a UI). During Stage 2, combine `grilling-and-planning` with a living clickable HTML wireframe in gitignored `.context-kit/canvas/` via `npx context-docs-kit canvas` (live server or `--static` portable HTML). Build the first clickable wireframe early as the user explains the product and iterate it back-and-forth after every turn so they see and click how their idea works as an app — surfaces, navigation, actions, forms, business rules, and empty/error states. Get explicit approval on the converged wireframe before Stage 3 drafts `PRODUCT.md`. `references/wireframe-loop.md`, `references/product.md`.
+- **`ARCHITECTURE.md`** — the **Architecture Presentation Gate** sits between stages 2 and 3. You present the stack, the repo tree and the system diagram (in chat, and optionally in the interactive Canvas if open), and the user approves the picture before a word of the doc is written. `references/architecture.md`.
+- **`DESIGN.md`** — **Visual Direction Preview** (when the HTML wireframe exists). Use `frontend-craft` (`npx context-docs-kit design-lookup`) and apply candidate design directions (theme palettes, typography ramp, radii, component states) onto a styled preview of the converged wireframe in `.context-kit/canvas/` so the user compares real visual directions before drafting `DESIGN.md`. `references/design.md`, `references/wireframe-loop.md`.
 - **`RULES.md`** — design principles are settled by the **worked-example loop**, not by a question. Every principle arrives with a concrete scenario from this codebase and is agreed on the example, not the abstraction. `references/rules.md`.
 
 ## Grilling, Brainstorming & Wireframe Rules
 
-Combine **`grill-me`** (`<repo>/.agents/skills/grill-me/SKILL.md`), **`superpowers:brainstorming`** (`<repo>/.agents/skills/brainstorming/SKILL.md`), and **`references/wireframe-loop.md`** throughout Stage 2:
+Combine built-in **`grilling-and-planning`** (`<repo>/.agents/skills/grilling-and-planning/SKILL.md`) and **`references/wireframe-loop.md`** throughout Stage 2:
 
-1. **One question at a time (`grill-me`).** Never bundle. Walk down each branch of the decision tree resolving dependencies before dependents.
-2. **Get them describing first, then recommend (`brainstorming` + `grill-me`).** At the start of `PRODUCT.md`, let the user describe their idea and *why* in their own words before steering with option menus. On every concrete decision thereafter, include a recommendation with your reasoning ("Postgres — you already run it in compose, and the relational shape here is obvious. Object here if you expect document-shaped data.").
-3. **Iterate a live clickable HTML wireframe while they explain (`wireframe-loop.md` + `brainstorming` visual companion).** For any product with a UI, build the first clickable HTML wireframe within the first 2–3 product turns and update it every round as the user refines features, flows, and fields. Play back what changed concisely, inspect browser click events if using Visual Companion, and anchor the next single `grill-me` question directly to a screen, button, or field on the wireframe.
-4. **Lay out real approaches before locking big directions (`brainstorming`).** When multiple product, UX, or architectural shapes are viable, sketch 2–3 realistic options (side-by-side in the HTML wireframe for UI/UX choices) with honest trade-offs and a recommendation.
-5. **Explore the codebase instead of asking anything the code answers (`grill-me` + `brainstorming`).** Reading `package.json` is faster than asking, and asking a question the repo already answers erodes trust in every other question.
+1. **One question at a time.** Never bundle. Walk down each branch of the decision tree resolving dependencies before dependents.
+2. **Get them describing first, then recommend.** At the start of `PRODUCT.md`, let the user describe their idea and *why* in their own words before steering with option menus. On every concrete decision thereafter, include a recommendation with your reasoning ("Postgres — you already run it in compose, and the relational shape here is obvious. Object here if you expect document-shaped data.").
+3. **Iterate a live clickable HTML wireframe while they explain (`wireframe-loop.md` + `npx context-docs-kit canvas`).** For any product with a UI, build the first clickable HTML wireframe within the first 2–3 product turns and update it every round as the user refines features, flows, and fields. Play back what changed concisely, read any pinned Canvas annotations/verdicts, and anchor the next single question directly to a screen, button, or field on the wireframe.
+4. **Lay out real approaches before locking big directions.** When multiple product, UX, or architectural shapes are viable, sketch 2–3 realistic options (side-by-side in the HTML wireframe for UI/UX choices) with honest trade-offs and a recommendation.
+5. **Explore the codebase instead of asking anything the code answers.** Reading `package.json` is faster than asking, and asking a question the repo already answers erodes trust in every other question.
 6. **Dependencies before dependents & hardest constraint early.** Resolve the decision that constrains others first, and give the binding constraint its own top-level section in `ARCHITECTURE.md`.
-7. **Show, don't state, when a decision has a shape.** A screen or workflow (HTML wireframe), a repo layout and data flow (architecture diagram), a visual palette (styled wireframe preview), a coding principle (worked code example) — render it and let the user react to the concrete artifact.
+7. **Show, don't state, when a decision has a shape.** A screen or workflow (HTML wireframe Canvas), a repo layout and data flow (architecture diagram), a visual palette (styled wireframe preview), a coding principle (worked code example) — render it and let the user react to the concrete artifact.
 
-Load `grill-me`, `brainstorming` (and its `visual-companion.md`), and `doc-coauthoring` directly from `<repo>/.agents/skills/` (never assuming global copies). Use `doc-coauthoring`'s structured collaborative drafting discipline during Stage 3. See `references/ecosystem.md` for the full 6-pillar startup/company skill ecosystem.
+Load `grilling-and-planning` and `doc-coauthoring` directly from `<repo>/.agents/skills/` (never assuming global copies). Use `doc-coauthoring`'s structured collaborative drafting discipline during Stage 3. See `references/ecosystem.md` for the built-in super-skills and optional startup/company skill ecosystem.
 
 ## Pros/Cons Discipline
 
@@ -221,7 +221,7 @@ Not done when the last doc is approved. Four steps remain, in order:
 
 1. **Wire the agent file** — `references/wiring.md` §3, using the import or the inline block per `references/hosts.md`. An unwired `context/` is inert.
 2. **Draft `context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 scope checklist with acceptance criteria. Gate it with the user like any other doc. Always `v1`; there is no path that starts anywhere else. Full spec in `references/history-discipline.md`.
-3. **Create the rest of `context/PROGRESS/v1/`** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`, and add `.superpowers/` to `.gitignore`. A first draft is not a revision of anything, so there is nothing to log yet. Specs, plans and SDD ledgers from superpowers land in these folders from now on (`RULES.md` §2.1).
+3. **Create the rest of `context/PROGRESS/v1/`** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`, and add `.context-kit/` to `.gitignore`. A first draft is not a revision of anything, so there is nothing to log yet. Specs, plans, and SDD ledgers land in these folders from now on (`RULES.md` §2.1).
 4. **Propose project personas** — `references/project-agents.md`. From the approved docs, propose up to five project-specific agents (domain expert, stack reviewer, schema guardian, …), let the user pick, write them to `context/agents/`, render them for each host, and add the Project Agents table to the agent file. The user may decline; then skip it.
 
 Then tell the user what happens next: changes inside v1 go through `aligning-context-docs`, and v1 closes only when they say so, through `versioning-context-docs`.
@@ -231,9 +231,9 @@ Then tell the user what happens next: changes inside v1 go through `aligning-con
 | Rationalization | Reality |
 |---|---|
 | "I'll draft the docs and let them edit" | Editing a template is not deciding. Grill first. |
-| "I already have `grill-me` or `superpowers` installed globally, skip preflight" | Global and plugin installs do NOT satisfy the project check. Verify and install core + `grill-me` + `superpowers`/`brainstorming` + all plugin-used skills into `<repo>/.agents/skills/` (never `-g`) before starting. |
+| "I already have these skills installed globally, skip preflight" | Global and plugin installs do NOT satisfy the project check. Verify and install all 11 core skills + 4 external companions into `<repo>/.agents/skills/` (never `-g`) before starting. |
 | "Let's finish all `PRODUCT.md` questions in text first and draw a wireframe later" | Users catch missing flows, awkward navigation, and unlisted fields in seconds when clicking an HTML wireframe, and miss them in paragraphs. Build the first clickable wireframe early and iterate it back-and-forth while they explain the product. |
-| "I'll save the HTML wireframe inside `context/` so it's preserved" | Never. HTML wireframes live only in gitignored `.superpowers/` scratch (`brainstorm/` or `wireframes/`). Only earned decisions, surfaces, journeys, field contracts, and tokens enter `context/*.md`. |
+| "I'll save the HTML wireframe inside `context/` so it's preserved" | Never. HTML wireframes live only in gitignored `.context-kit/canvas/`. Only earned decisions, surfaces, journeys, field contracts, and tokens enter `context/*.md`. |
 | "I'll put Lorem Ipsum / placeholder boxes in the wireframe" | Placeholder text hides product flaws. Use real domain nouns, actions, and realistic sample records. |
 | "This project is simple, skip the doc-set confirmation" | Simple projects are where unexamined assumptions cost most. |
 | "I'll write SCHEMA now and reconcile with PRODUCT later" | Dependents after dependencies. Always. |
@@ -263,7 +263,7 @@ Load only what the current pass needs.
 | File | When |
 |---|---|
 | `references/hosts.md` | first, before anything else |
-| `references/dependencies.md` | second, before the first question — project-folder-only check for core + `grill-me` + `superpowers`/`brainstorming` + all plugin-used skills |
+| `references/dependencies.md` | second, before the first question — project-folder-only check for all 11 core skills + 4 external companions |
 | `references/wiring.md` | third, and again at the end |
 | `references/wireframe-loop.md` | during `PRODUCT.md` (interactive HTML wireframe loop & gate) and `DESIGN.md` (visual direction preview) |
 | `references/doc-contract.md` | before drafting any doc |

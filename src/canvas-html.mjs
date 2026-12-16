@@ -85,6 +85,13 @@ textarea { min-height: 68px; resize: vertical; }
 .status-banner.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(63,185,80,.35); }
 .status-banner.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid rgba(210,153,34,.35); }
 .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 18px 8px; border: 1px dashed var(--border); border-radius: 8px; }
+.mermaid-box { margin-top: 10px; padding: 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); overflow-x: auto; }
+.mermaid-box pre { margin: 8px 0 0; font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: pre-wrap; }
+.anchor-quote { font-size: 12px; color: var(--accent); border-left: 2px solid var(--accent); padding-left: 8px; margin: 4px 0; font-style: italic; }
+.chat-box { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.chat-msg { padding: 7px 9px; border-radius: 7px; font-size: 12px; background: var(--panel-2); border: 1px solid var(--border); }
+.chat-msg.assistant { border-color: rgba(110,168,254,.4); background: var(--accent-bg); }
+.chat-role { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: 2px; }
 @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } .sidebar { border-left: 0; border-top: 1px solid var(--border); max-height: 48vh; } }
 `;
 
@@ -147,6 +154,7 @@ export function renderCanvasHtml({
   wireframeHtml = '',
   token = '',
   liveMode = false,
+  chatMessages = [],
 }) {
   const state = {
     mode,
@@ -155,6 +163,7 @@ export function renderCanvasHtml({
     liveMode,
     token,
     planData,
+    chatMessages,
     wireframeSrcDoc: mode === 'wireframe' ? injectBridgeIntoWireframe(wireframeHtml) : '',
   };
 
@@ -188,8 +197,12 @@ export function renderCanvasHtml({
         <div id="composer" class="anno-card">
           <div class="anno-meta">
             <span>Target: <strong id="selected-label">General / Plan</strong></span>
-            <button class="btn small" id="clear-target" type="button">Reset</button>
+            <div>
+              <button class="btn small" id="pin-selection" type="button" title="Capture highlighted text">Pin Selection</button>
+              <button class="btn small" id="clear-target" type="button">Reset</button>
+            </div>
           </div>
+          <div id="anchor-preview" class="anchor-quote" style="display:none;"></div>
           <div class="row" style="margin-bottom:8px;">
             <select id="anno-tag" aria-label="Annotation type">
               <option value="change">Change</option>
@@ -202,6 +215,14 @@ export function renderCanvasHtml({
           <textarea id="anno-text" placeholder="Pin feedback to the selected step or UI element..."></textarea>
         </div>
         <div id="anno-list"></div>
+        <div class="chat-box" id="chat-box">
+          <div class="anno-meta"><strong>Two-Way Thread</strong><span class="chip" id="chat-count">0 msgs</span></div>
+          <div id="chat-list"></div>
+          <div class="row">
+            <input id="chat-input" type="text" placeholder="Message assistant in canvas..." />
+            <button class="btn small primary" id="chat-send" type="button" style="flex:0 0 auto;">Send</button>
+          </div>
+        </div>
       </div>
       <div class="sidebar-foot">
         <textarea id="summary-text" placeholder="Overall verdict summary or conditions (optional)..." style="min-height:48px;"></textarea>
@@ -233,9 +254,57 @@ export function renderCanvasHtml({
     viewport: 'desktop',
     wfState: 'populated',
     annotateMode: false,
-    selected: { id: 'general', label: 'General / Overview' },
+    selected: { id: 'general', label: 'General / Overview', anchorText: '' },
     annotations: [],
+    chat: Array.isArray(DATA.chatMessages) ? DATA.chatMessages.slice() : [],
   };
+
+  function renderMermaidCard(src) {
+    var box = el('div', { className: 'mermaid-box' });
+    var lines = String(src || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+    var edges = [];
+    lines.forEach(function (l) {
+      var m = l.match(/^([A-Za-z0-9_]+)(?:\[([^\]]+)\])?\s*--+>?\s*(?:\|([^|]+)\|)?\s*([A-Za-z0-9_]+)(?:\[([^\]]+)\])?/);
+      if (m) edges.push({ from: m[2] || m[1], label: m[3] || '', to: m[5] || m[4] });
+    });
+    if (edges.length) {
+      var svgNS = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('height', String(edges.length * 44 + 16));
+      svg.setAttribute('viewBox', '0 0 640 ' + (edges.length * 44 + 16));
+      edges.forEach(function (e, i) {
+        var y = 10 + i * 44;
+        var g = document.createElementNS(svgNS, 'g');
+        var r1 = document.createElementNS(svgNS, 'rect');
+        r1.setAttribute('x', '8'); r1.setAttribute('y', String(y)); r1.setAttribute('width', '220'); r1.setAttribute('height', '30'); r1.setAttribute('rx', '6');
+        r1.setAttribute('fill', '#1d2330'); r1.setAttribute('stroke', '#6ea8fe');
+        var t1 = document.createElementNS(svgNS, 'text');
+        t1.setAttribute('x', '18'); t1.setAttribute('y', String(y + 19)); t1.setAttribute('fill', '#e6ebf5'); t1.setAttribute('font-size', '12');
+        t1.textContent = e.from.slice(0, 28);
+        var line = document.createElementNS(svgNS, 'line');
+        line.setAttribute('x1', '228'); line.setAttribute('y1', String(y + 15)); line.setAttribute('x2', '408'); line.setAttribute('y2', String(y + 15));
+        line.setAttribute('stroke', '#98a3b8'); line.setAttribute('stroke-width', '1.5');
+        var r2 = document.createElementNS(svgNS, 'rect');
+        r2.setAttribute('x', '408'); r2.setAttribute('y', String(y)); r2.setAttribute('width', '220'); r2.setAttribute('height', '30'); r2.setAttribute('rx', '6');
+        r2.setAttribute('fill', '#1d2330'); r2.setAttribute('stroke', '#3fb950');
+        var t2 = document.createElementNS(svgNS, 'text');
+        t2.setAttribute('x', '418'); t2.setAttribute('y', String(y + 19)); t2.setAttribute('fill', '#e6ebf5'); t2.setAttribute('font-size', '12');
+        t2.textContent = e.to.slice(0, 28);
+        g.appendChild(r1); g.appendChild(t1); g.appendChild(line); g.appendChild(r2); g.appendChild(t2);
+        if (e.label) {
+          var tl = document.createElementNS(svgNS, 'text');
+          tl.setAttribute('x', '318'); tl.setAttribute('y', String(y + 11)); tl.setAttribute('text-anchor', 'middle'); tl.setAttribute('fill', '#6ea8fe'); tl.setAttribute('font-size', '11');
+          tl.textContent = e.label.slice(0, 22);
+          g.appendChild(tl);
+        }
+        svg.appendChild(g);
+      });
+      box.appendChild(svg);
+    }
+    box.appendChild(el('pre', { text: src }));
+    return box;
+  }
 
   function el(tag, attrs, children) {
     var node = document.createElement(tag);
@@ -254,9 +323,19 @@ export function renderCanvasHtml({
     return node;
   }
 
-  function selectTarget(id, label) {
-    ui.selected = { id: id, label: label };
+  function selectTarget(id, label, anchorText) {
+    ui.selected = { id: id, label: label, anchorText: anchorText || '' };
     selectedLabelEl.textContent = label;
+    var preview = document.getElementById('anchor-preview');
+    if (preview) {
+      if (ui.selected.anchorText) {
+        preview.textContent = '"' + ui.selected.anchorText + '"';
+        preview.style.display = 'block';
+      } else {
+        preview.textContent = '';
+        preview.style.display = 'none';
+      }
+    }
     if (DATA.mode === 'plan') renderPlanMain();
   }
 
@@ -342,6 +421,10 @@ export function renderCanvasHtml({
 
       if (sec.body) card.appendChild(el('div', { className: 'body-copy', text: sec.body }));
 
+      if (sec.diagrams && sec.diagrams.length) {
+        sec.diagrams.forEach(function (src) { card.appendChild(renderMermaidCard(src)); });
+      }
+
       if (sec.tasks.length) {
         var ul = el('ul', { className: 'task-list' });
         sec.tasks.forEach(function (task) {
@@ -391,13 +474,29 @@ export function renderCanvasHtml({
       return;
     }
     ui.annotations.forEach(function (a, idx) {
-      annoListEl.appendChild(el('div', { className: 'anno-card' }, [
+      var children = [
         el('div', { className: 'anno-meta' }, [
           el('span', { className: 'tag ' + a.kind, text: a.kind }),
           el('span', { text: a.targetLabel }),
           el('button', { type: 'button', className: 'btn small', text: '×', onClick: function () { ui.annotations.splice(idx, 1); renderAnnotations(); } }),
         ]),
-        el('div', { text: a.comment }),
+      ];
+      if (a.anchorText) children.push(el('div', { className: 'anchor-quote', text: '"' + a.anchorText + '"' }));
+      children.push(el('div', { text: a.comment }));
+      annoListEl.appendChild(el('div', { className: 'anno-card' }, children));
+    });
+  }
+
+  function renderChat() {
+    var list = document.getElementById('chat-list');
+    var count = document.getElementById('chat-count');
+    if (!list || !count) return;
+    count.textContent = ui.chat.length + (ui.chat.length === 1 ? ' msg' : ' msgs');
+    list.innerHTML = '';
+    ui.chat.forEach(function (m) {
+      list.appendChild(el('div', { className: 'chat-msg ' + (m.role || 'user') }, [
+        el('div', { className: 'chat-role', text: m.role || 'user' }),
+        el('div', { text: m.text }),
       ]));
     });
   }
@@ -442,22 +541,59 @@ export function renderCanvasHtml({
     }
   }
 
+  document.getElementById('pin-selection').addEventListener('click', function () {
+    var sel = (window.getSelection && window.getSelection().toString() || '').trim().slice(0, 180);
+    if (!sel) {
+      showStatus('Highlight text in the plan first, then click Pin Selection.', 'warn');
+      return;
+    }
+    selectTarget(ui.selected.id, ui.selected.label, sel);
+  });
+
   document.getElementById('clear-target').addEventListener('click', function () {
-    selectTarget('general', 'General / Overview');
+    selectTarget('general', 'General / Overview', '');
   });
 
   document.getElementById('add-anno').addEventListener('click', function () {
     var input = document.getElementById('anno-text');
     var comment = input.value.trim();
     if (!comment) return;
-    ui.annotations.push({
+    var entry = {
       targetId: ui.selected.id,
       targetLabel: ui.selected.label,
       kind: document.getElementById('anno-tag').value,
       comment: comment,
-    });
+    };
+    if (ui.selected.anchorText) entry.anchorText = ui.selected.anchorText;
+    ui.annotations.push(entry);
     input.value = '';
+    selectTarget(ui.selected.id, ui.selected.label, '');
     renderAnnotations();
+  });
+
+  document.getElementById('chat-send').addEventListener('click', async function () {
+    var input = document.getElementById('chat-input');
+    var text = input.value.trim();
+    if (!text) return;
+    if (!DATA.liveMode) {
+      ui.chat.push({ role: 'user', text: text, at: new Date().toISOString() });
+      input.value = '';
+      renderChat();
+      return;
+    }
+    try {
+      var res = await fetch('/api/chat?key=' + encodeURIComponent(DATA.token), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: 'user', text: text }),
+      });
+      if (res.ok) {
+        var json = await res.json();
+        ui.chat = json.messages || ui.chat;
+        input.value = '';
+        renderChat();
+      }
+    } catch (_) {}
   });
 
   document.getElementById('btn-approve').addEventListener('click', function () { submitVerdict('approve'); });
@@ -482,6 +618,23 @@ export function renderCanvasHtml({
   if (DATA.mode === 'wireframe') renderWireframeMain();
   else renderPlanMain();
   renderAnnotations();
+  renderChat();
+
+  if (DATA.liveMode) {
+    var lastVer = null;
+    setInterval(async function () {
+      try {
+        var r = await fetch('/api/version?key=' + encodeURIComponent(DATA.token));
+        if (!r.ok) return;
+        var j = await r.json();
+        if (lastVer === null) { lastVer = j.version; return; }
+        if (j.version && j.version !== lastVer) {
+          lastVer = j.version;
+          window.location.reload();
+        }
+      } catch (_) {}
+    }, 1500);
+  }
 })();
 </script>
 </body>

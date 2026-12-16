@@ -1,4 +1,8 @@
 {
+  "_meta": {
+    "kind": "baseline-seed",
+    "note": "Curated zero-Python design baseline seed bundled with context-docs-kit (palettes, fonts, styles, UX rules, charts, icons, RTL, and stacks). Extend or override in context/DESIGN.md."
+  },
   "palettes": [
     {
       "id": "devtools-obsidian",
@@ -277,6 +281,74 @@
         "Use Astro Islands (`client:visible` / `client:idle`) so static content ships zero JS.",
         "Co-locate responsive container queries and reduced-motion rules inside component stylesheets."
       ]
+    },
+    {
+      "id": "react-native-expo",
+      "name": "React Native + Expo Mobile Stack",
+      "domains": ["mobile", "ios", "android", "expo", "react-native", "native"],
+      "guidance": [
+        "Honor SafeAreaView / safe-area-insets and minimum 44x44pt (iOS) / 48x48dp (Android) touch targets.",
+        "Run gestures and transitions on the UI thread (Reanimated / Gesture Handler) with expo-haptics feedback.",
+        "Support Dynamic Type / font scaling and system dark mode via semantic theme tokens."
+      ]
+    },
+    {
+      "id": "swiftui-native",
+      "name": "SwiftUI Native Apple Platform Stack",
+      "domains": ["swift", "swiftui", "ios", "macos", "apple", "native"],
+      "guidance": [
+        "Prefer system semantic colors (`Color.primary`, `.secondary`, `.background`) and Dynamic Type text styles.",
+        "Use native NavigationStack, sheets, and Materials rather than custom web-style chrome.",
+        "Respect `accessibilityReduceMotion` and VoiceOver labels on every icon-only control."
+      ]
+    }
+  ],
+  "charts": [
+    {
+      "id": "time-series-line-area",
+      "name": "Time-Series Line & Area Charts",
+      "domains": ["analytics", "metrics", "timeseries", "trend", "dashboard"],
+      "rule": "Use line charts for continuous time series (<= 4 series per plot; direct end-labels over legends). Reserve area fills for single-series volume or cumulative totals; never use 3D or dual-Y axes with mismatched scales."
+    },
+    {
+      "id": "categorical-bar-lollipop",
+      "name": "Categorical Comparison (Horizontal Bar / Lollipop)",
+      "domains": ["comparison", "ranking", "bar", "dashboard", "bi", "saas"],
+      "rule": "Use horizontal bar charts when category labels exceed 8 characters, always start value axes at zero, sort by value descending unless categories are ordinal, and avoid pie/donut charts past 4 slices."
+    },
+    {
+      "id": "distribution-heatmap-scatter",
+      "name": "Distribution, Correlation & Funnel Charts",
+      "domains": ["distribution", "scatter", "heatmap", "funnel", "cohort", "retention"],
+      "rule": "Use sequential single-hue or perceptually uniform palettes (`oklch`) for heatmaps/cohorts, annotate medians/outliers on scatter plots, and provide a tabular/text summary fallback for screen readers."
+    }
+  ],
+  "icons": [
+    {
+      "id": "stroke-consistency-grid",
+      "name": "Unified Icon Family, Grid & Stroke Weight",
+      "domains": ["icons", "svg", "ui", "navigation", "toolbar", "a11y"],
+      "rule": "Pick ONE icon family per app (e.g., Lucide, Phosphor, Heroicons, or SF Symbols) on a single grid (20px or 24px) with uniform stroke weight (1.5px–2px). Pair icon-only controls with `aria-label` + visible tooltip; mark decorative icons `aria-hidden=\"true\"`."
+    },
+    {
+      "id": "semantic-status-icons",
+      "name": "Non-Color-Only Status & Directional Icons",
+      "domains": ["status", "alerts", "badges", "a11y", "fintech", "healthcare"],
+      "rule": "Never rely on color alone for status (success/warn/error/trend): pair a distinct icon shape + short text label. Mirror directional icons (arrows, chevrons, undo/redo) in RTL layouts."
+    }
+  ],
+  "rtl": [
+    {
+      "id": "logical-css-properties",
+      "name": "CSS Logical Properties & Dir Mirroring",
+      "domains": ["rtl", "i18n", "arabic", "hebrew", "localization", "layout"],
+      "rule": "Use logical CSS properties (`margin-inline`, `padding-inline`, `inset-inline-start`, `border-inline-end`, `text-align: start`) instead of `left`/`right`, and set `dir=\"rtl\"` on `<html>` so flex/grid flow mirrors automatically."
+    },
+    {
+      "id": "rtl-bidi-media-numerals",
+      "name": "BiDi Isolation, Directional Icons & Numerals",
+      "domains": ["rtl", "bidi", "i18n", "forms", "numbers", "icons"],
+      "rule": "Wrap embedded LTR tokens (emails, URLs, code, phone numbers) in `<bdi>` or `dir=\"ltr\"`, flip navigation chevrons/arrows (`[dir=\"rtl\"] .icon-directional { transform: scaleX(-1); }`), and never flip clocks, checkmarks, or media play buttons."
     }
   ]
 }

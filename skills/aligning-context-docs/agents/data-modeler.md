@@ -86,7 +86,7 @@ Per entity: a one-line purpose, then a column table (`| Column | Type | Notes |`
 
 If two stores exist, §3 states which tables mirror §2 and which are exclusive to that store (auth, quotas, billing are typically server-only; caches and drafts local-only). Say which store is the source of truth, echoing `ARCHITECTURE.md` rather than re-deciding it.
 
-§7 pairs each index with the query it serves. An index with no named query is speculation.
+§7 pairs each index with the query it serves (and flags N+1 risk or missing composite indexes on `WHERE` + `ORDER BY` predicates). An index with no named query is speculation. Keep migrations forward-only (expand -> migrate -> contract for zero-downtime destructive changes).
 
 ### Self-check before returning
 

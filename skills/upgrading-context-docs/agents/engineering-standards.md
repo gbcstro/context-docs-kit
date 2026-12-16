@@ -130,34 +130,37 @@ Invoke the matching skill from `.agents/skills/` **before** acting:
 
 | Scenario | Skills |
 |---|---|
-| Task start, planning, debugging, TDD | `using-superpowers` (brainstorming, systematic-debugging, test-driven-development, verification-before-completion) |
-| Writing, fixing, refactoring, reviewing code | `ponytail` (`ponytail-review`, `ponytail-audit` for reviews) |
-| New feature, vague requirement, plan, or design | `grill-me` (auto-invoked — see below) |
-| UI, design, frontend | `impeccable` first, then `design-taste-frontend`, `frontend-design`, `brand-guidelines` |
+| New feature, vague requirement, plan, ADR, or worktree SDD | `grilling-and-planning` (auto-invoked — see below) |
+| Writing, fixing, TDD, debugging, security, refactoring, code review | `engineering-craft` |
+| UI, design system, frontend craft, modern web | `frontend-craft`, `brand-guidelines` |
 | Verifying live web UI | `webapp-testing` |
-| Specs, RFCs, ADRs | `doc-coauthoring` |
-| Release notes, status updates | `internal-comms` |
-| Context docs drift or version close | `aligning-context-docs`, `versioning-context-docs` |
-| New repeatable workflow | `skill-creator` |
+| Chat output style & humanizing docs/copy | `comms-and-prose` |
+| Session handoffs, team memory, `shortcut:` debt, Control Pane | `unified-memory` |
+| Building or auditing MCP servers | `mcp-engineering` |
+| Creating or packaging repeatable repo skills | `skill-authoring` |
+| Long-form collaborative specs, RFCs, ADRs | `doc-coauthoring` |
+| Release notes, 3P status updates | `internal-comms` |
+| Context docs drift, version close, or kit upgrade | `aligning-context-docs`, `versioning-context-docs`, `upgrading-context-docs` |
 
-**Auto-invoke `grill-me`.** Before starting any new feature, plan, or design or architecture decision, and whenever a requirement is ambiguous, run `grill-me` without being asked: one question at a time until every branch is resolved, then act. Skip it only for trivial, fully specified changes (typo, rename, a bug with a known fix).
+**Auto-invoke `grilling-and-planning`.** Before starting any new feature, plan, or design or architecture decision, and whenever a requirement is ambiguous, run `grilling-and-planning` without being asked: one question at a time until every branch is resolved, then act. Skip it only for trivial, fully specified changes (typo, rename, a bug with a known fix).
 
-**Every work artifact lives in `context/`.** All planning, execution and change records for the current version go under `context/PROGRESS/v<current>/`. This overrides every skill's default location, including superpowers:
+**Every work artifact lives in `context/`.** All planning, execution, memory, and change records for the current version go under `context/PROGRESS/v<current>/` (and `context/MEMORY/` for cross-session team memory). This overrides every skill's default location:
 
 | Artifact | Path | Overrides |
 |---|---|---|
-| Design / spec (`brainstorming`, `doc-coauthoring`) | `context/PROGRESS/v<current>/specs/YYYY-MM-DD-<topic>-design.md` | `docs/superpowers/specs/` |
-| Implementation plan (`writing-plans`) | `context/PROGRESS/v<current>/plans/YYYY-MM-DD-<feature>.md` | `docs/superpowers/plans/` |
-| SDD / executing-plans ledger | `context/PROGRESS/v<current>/sdd/<plan-basename>.md` | committed copy of `.superpowers/sdd/<plan>/progress.md` |
+| Design / spec (`grilling-and-planning`, `doc-coauthoring`) | `context/PROGRESS/v<current>/specs/YYYY-MM-DD-<topic>-design.md` | `docs/superpowers/specs/` |
+| Implementation plan (`grilling-and-planning`) | `context/PROGRESS/v<current>/plans/YYYY-MM-DD-<feature>.md` | `docs/superpowers/plans/` |
+| SDD / executing-plans ledger | `context/PROGRESS/v<current>/sdd/<plan-basename>.md` | any scratch progress file |
+| Team memory (`unified-memory`) | `context/MEMORY/{patterns,decisions,shortcuts}.md` | ad-hoc notes |
 | Change log | `context/PROGRESS/v<current>/changelog/YYYY-MM-DD.md` | any other changelog |
 
-Never create `docs/superpowers/`. `.superpowers/` (SDD workspaces, brainstorm mockups) is scratch only: keep it in `.gitignore`, and when a plan finishes, copy its `progress.md` ledger to the `sdd/` path above. A subagent dispatched by any skill gets these paths in its brief.
+Never create `docs/superpowers/`. `.context-kit/` (interactive Canvas HTML, session handoffs, Control Pane) and any legacy `.superpowers/` folder are scratch only: keep them in `.gitignore`. A subagent dispatched by any skill gets these paths in its brief.
 
 **Track every change in `context/`.** No code, doc, or decision change ends without its record: the doc it changes is updated in present tense, and the reason and result are appended to today's changelog file. Untracked work is unfinished work.
 
 ### 2.2 Output Style: Caveman (Always On)
 
-AI chat output uses `caveman` mode: terse, no filler, technical terms exact, code blocks and quoted errors unchanged. Exceptions: security warnings, irreversible-action confirmations, clarification requests. Committed docs, code comments, and commit messages stay in normal prose.
+AI chat output uses `comms-and-prose` Part A (`caveman` mode): terse, no filler, technical terms exact, code blocks and quoted errors unchanged. Exceptions: security warnings, irreversible-action confirmations, clarification requests. Committed docs, code comments, and commit messages stay in natural human prose (`comms-and-prose` Part B).
 
 ### 2.3 Operating Rules
 
@@ -171,12 +174,12 @@ AI chat output uses `caveman` mode: terse, no filler, technical terms exact, cod
 3. **Keep the docs living, not frozen.** When an implementation decision changes or resolves something documented, update that doc **in the same change**, bump its `Revision`, and cascade downstream. Present tense only — the reason goes in `context/PROGRESS/v<current>/changelog/`, never in the doc.
 4. **No speculative scope.** Don't add features beyond `PRODUCT.md`, or beyond the current version's checklist in `context/PROGRESS/v<current>/CHECKLIST.md`, without checking first. The checklist is what this version is committed to; anything outside it is a conversation, not a task.
 5. **Ask, don't guess.** When a requirement is ambiguous, ask rather than silently choosing an interpretation.
-6. **Wireframe before building UI, and Beat-Sheet before generating Video/Media** — include only if `DESIGN.md` exists in the set. Present an interactive HTML wireframe (in gitignored `.superpowers/` via superpowers `brainstorming` visual companion or standalone HTML) or an ASCII wireframe in chat reflecting `DESIGN.md`'s tokens and components for user approval before writing UI code, then execute the 4-layer UI craft pipeline (`brand-guidelines` -> `design-taste-frontend` -> `frontend-design` -> `impeccable`). When asked to generate a video or media asset for social media or the website, read `PRODUCT.md` + `DESIGN.md` + `v<current>/changelog/` (`brag`), present a **Beat Sheet** in chat via `writing-beats` for user approval, and render via `remotion-best-practices` or `hyperframes` paired with `marketingskills` copy. Never save wireframes or beat sheets into `context/*.md` files.
+6. **Wireframe before building UI, and Beat-Sheet before generating Video/Media** — include only if `DESIGN.md` exists in the set. Present an interactive HTML wireframe (in gitignored `.context-kit/canvas/` via `npx context-docs-kit canvas`) or an ASCII wireframe in chat reflecting `DESIGN.md`'s tokens and components for user approval before writing UI code, then execute `frontend-craft` + `brand-guidelines`. When asked to generate a video or media asset for social media or the website, read `PRODUCT.md` + `DESIGN.md` + `v<current>/changelog/` (`brag`), present a **Beat Sheet** in chat via `writing-beats` for user approval, and render via `remotion-best-practices` or `hyperframes` paired with `marketingskills` copy. Never save wireframes or beat sheets into `context/*.md` files.
 7. **Reuse before creating.** Always search the codebase (`src/`, `components/`, `utils/`, `lib/`, `hooks/`, shared packages) for existing functions, helpers, hooks, or components that can be reused, composed, or adapted before writing new ones. Never create duplicate or parallel utility logic.
-8. **Code like a senior engineer (pragmatic principles per scenario).** Write clean, readable, maintainable, production-ready code. Apply core software principles (KISS, YAGNI, DRY, SOLID, separation of concerns) *carefully per scenario*—never as cargo-cult dogma. Prefer simplicity and readability over cleverness or premature abstraction. Defend system boundaries with explicit validation; handle errors deliberately rather than swallowing them; keep pure business logic decoupled from side-effect-heavy I/O. Use `using-superpowers` and `ponytail` for disciplined planning/TDD execution, `grill-me` when requirements need interrogation, and `skill-creator` to package recurring team workflows into repo skills.
+8. **Code like a senior engineer (pragmatic principles per scenario).** Write clean, readable, maintainable, production-ready code. Apply core software principles (KISS, YAGNI, DRY, SOLID, separation of concerns) *carefully per scenario*—never as cargo-cult dogma. Prefer simplicity and readability over cleverness or premature abstraction. Defend system boundaries with explicit validation; handle errors deliberately rather than swallowing them; keep pure business logic decoupled from side-effect-heavy I/O. Use `grilling-and-planning` for interrogation/plans, `engineering-craft` for lean TDD/debugging/reviews, and `skill-authoring` to package recurring team workflows into repo skills.
 9. **Follow official documentation per language and framework.** Strictly adhere to the official, version-matched documentation, modern idioms, and API signatures for the project's exact languages, runtimes, and frameworks as declared in `ARCHITECTURE.md` and package manifests. Never rely on deprecated patterns, obsolete syntax, or hallucinated methods. Obey the project's linter, formatter, and type-checker configs as absolute constraints.
 10. **Test and verify thoroughly.** Accompany every new or modified unit of logic with meaningful tests covering happy paths, edge cases, and failure modes. Test behavior rather than internal implementation details. For web UI surfaces, verify live browser behavior with `webapp-testing` (Playwright). Run the verification commands and confirm all tests pass before considering any task complete; leave no broken tests or test debt.
-11. **Always log when a task or conversation is done.** Before ending any conversation or declaring a task, feature, bug fix, or refactor complete, append a concise record to today's file, `context/PROGRESS/v<current>/changelog/YYYY-MM-DD.md` (create it if missing). Record the date, what was accomplished, why/context, and files/docs affected (or checklist criteria evidenced). Compact day files older than 30 days into monthly `YYYY-MM.md` rollups, keep communication token-efficient (`@caveman-ai/cli`), and use `internal-comms` or `brag` when synthesizing changelog milestones into team updates or sprint summaries. Never finish a task or close a substantive session without logging the work.
+11. **Always log when a task or conversation is done.** Before ending any conversation or declaring a task, feature, bug fix, or refactor complete, append a concise record to today's file, `context/PROGRESS/v<current>/changelog/YYYY-MM-DD.md` (create it if missing). Record the date, what was accomplished, why/context, and files/docs affected (or checklist criteria evidenced). Compact day files older than 30 days into monthly `YYYY-MM.md` rollups, save cross-session handoffs via `unified-memory`, keep communication token-efficient (`comms-and-prose`), and use `internal-comms` or `brag` when synthesizing changelog milestones into team updates or sprint summaries. Never finish a task or close a substantive session without logging the work.
 
 
 Add project-specific rules only where the approved answers supply them.
