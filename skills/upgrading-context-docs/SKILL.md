@@ -92,15 +92,7 @@ Apply in this order, because each step assumes the one before:
 5. **Optional items** (project personas) — only those the user picked.
 6. **Stamp** — `references/kit-upgrade.md` §6. Last, so a half-finished upgrade is never stamped as done.
 
-Then **one changelog entry** in today's `context/PROGRESS/v<current>/changelog/YYYY-MM-DD.md`:
-
-```markdown
-## context-docs-kit upgrade 2.1.0 → 2.2.0
-
-- **Changed:** <each step applied, one line each>
-- **Why:** kit template upgrade; no project decision changed
-- **Affects:** <every file touched>
-```
+Then **one changelog entry** in today's `context/PROGRESS/v<current>/changelog/YYYY-MM-DD.md` using the **Type 4: Kit Upgrade Entry** template in `references/history-discipline.md`.
 
 Bump `Revision` and `Last updated` on each doc whose text changed. `Project version`
 never moves.

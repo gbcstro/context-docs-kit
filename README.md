@@ -238,7 +238,7 @@ The set is versioned as a product, not as files:
 
 ```
 context/
-  PRODUCT.md  ARCHITECTURE.md  SCHEMA.md  DESIGN.md  RULES.md
+  PRODUCT.md  GLOSSARY.md  ARCHITECTURE.md  SCHEMA.md  DESIGN.md  RULES.md
   PROGRESS/
     v1/
       CHECKLIST.md      v1's scope, checklist, acceptance criteria,
@@ -275,7 +275,7 @@ Agent-file wiring is the step most often skipped, and the one that decides wheth
 
 ## The doc set is adaptive
 
-`PRODUCT.md`, `ARCHITECTURE.md` and `RULES.md` always. `SCHEMA.md` only if something is persisted. `DESIGN.md` only if there's a user interface. Extra docs (`PROTOCOL.md`, `SECURITY.md`, `ML.md`) when the project warrants them.
+`PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md` and `RULES.md` always. `SCHEMA.md` only if something is persisted. `DESIGN.md` only if there's a user interface. Extra docs (`PROTOCOL.md`, `SECURITY.md`, `ML.md`) when the project warrants them.
 
 A CLI tool with no persistence gets three docs, not five with two stubs — a stub doc is worse than a missing one, because it implies the concern was considered.
 

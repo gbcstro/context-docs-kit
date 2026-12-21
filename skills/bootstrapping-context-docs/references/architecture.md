@@ -1,6 +1,6 @@
 # ARCHITECTURE.md — Persona, Question Bank, Skeleton
 
-**Depends on:** `PRODUCT.md`
+**Depends on:** `PRODUCT.md`, `GLOSSARY.md`
 **Agent:** `solutions-architect`
 **Include when:** always.
 
@@ -62,7 +62,7 @@ A constraint you cannot pin down is never left open. Take the most restrictive p
 
 ## The Core Structure of ARCHITECTURE.md
 
-A complete, industry-standard `ARCHITECTURE.md` covers 18 architectural pillars:
+A complete, industry-standard `ARCHITECTURE.md` covers 17 architectural pillars:
 
 1. **Overview, Tech Stack & Libraries Registry** (approved stack block, system shape, categorized registry of approved libraries/SDKs)
 2. **The `<Constraint>` Constraint, Solved** (binding constraint and exact architectural mechanism that defeats it)
@@ -81,7 +81,6 @@ A complete, industry-standard `ARCHITECTURE.md` covers 18 architectural pillars:
 15. **Performance Targets (Response Times & SLOs), Scalability & Reliability Architecture** (explicit `p50`/`p95`/`p99` response time & timeout budget table, throughput targets, stateless horizontal/vertical scaling triggers, DB scaling path, HA posture, backups, RPO/RTO targets)
 16. **Observability, Error Handling & Testing Architecture** (structured logging, RED/USE metrics, OpenTelemetry tracing, error tracking & SLO alerting, health/readiness probes, automated testing pyramid & CI gates)
 17. **Out of Scope for `<current version>`** (explicitly deferred infrastructure, scaling tiers, services, or platforms)
-18. **Next Steps** (handoff to `SCHEMA.md`, `DESIGN.md`, or `RULES.md`)
 
 **Adaptive Scoping Rule:** Renumber to fit the sections that apply, or record an explicit "None in v1" posture with the trigger threshold that would introduce it (e.g., "No distributed Redis cache in v1; Postgres handles reads directly until p95 read latency exceeds 150ms"). Never leave empty placeholder sections or `TBD` holes.
 
@@ -367,7 +366,7 @@ Ask for approval of the artifacts, not of the idea:
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [GLOSSARY.md](./GLOSSARY.md)
 
 ## 1. Overview & Tech Stack
 
@@ -628,10 +627,6 @@ provisioning, and what must pass before merge.>
 ## 17. Out of Scope for v1
 
 <Explicitly deferred infrastructure, scaling tiers, services, or platforms for v1.>
-
-## 18. Next Steps
-
-<Points to SCHEMA.md, DESIGN.md, or RULES.md.>
 ```
 
 Renumber to fit the sections that actually apply. Do not keep empty sections. The `Out of Scope` section title carries the real current project version.

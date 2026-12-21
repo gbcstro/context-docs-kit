@@ -6,7 +6,9 @@ Three jobs. The first two run before the PRODUCT pass; the third runs after the 
 
 ## 1. Entry Scan — where do we start?
 
-Run these checks right after resolving host (`references/hosts.md`) and finishing the project-folder skill preflight (`references/dependencies.md`), before asking the user anything. Also verify `.superpowers/` is listed in `<repo>/.gitignore` (add it if missing) so interactive HTML wireframes from `references/wireframe-loop.md` stay strictly out of git.
+Run these checks right after resolving host (`references/hosts.md`) and finishing the project-folder skill preflight (`references/dependencies.md`), before asking the user anything. Also verify `.context-kit/` (and `.superpowers/` if present) is listed in `<repo>/.gitignore` (add it if missing) so interactive HTML wireframes from `references/wireframe-loop.md` stay strictly out of git.
+
+Once the doc set is confirmed (and unless resuming an existing `v1/`), start `context/PROGRESS/v1/` immediately: create `CHECKLIST.md` (`Status: open`, `Opened:` and `Last updated:` set to today's real date, using the template in `references/history-discipline.md`) plus empty `changelog/`, `specs/`, `plans/`, and `sdd/` folders holding only a `.gitkeep`. That way provisional decisions register in `v1/CHECKLIST.md` §4 and **why** each bootstrap decision was chosen (rationale, rejected options, accepted trade-offs) is logged in `v1/changelog/YYYY-MM-DD.md` during the per-doc passes — keeping main `context/*.md` files focused strictly on the decisions themselves. Always `v1`, even if the project has shipped before.
 
 ```
 context/*.md present?
@@ -24,7 +26,6 @@ context/*.md present?
 - `**Project version:**` — which version the set describes. Cross-check against the highest `context/PROGRESS/v*/CHECKLIST.md`; if they disagree, say so before continuing.
 - `**Revision:**` — how many times that doc has been reworked
 - `**Depends on:**` — its position in the chain
-- `## Next Steps` — what the previous session said comes next
 - `context/PROGRESS/v*/CHECKLIST.md` §4 — provisional decisions already in force; carry them forward as decisions, and do not re-ask unless the user reopens one
 
 A doc carrying the legacy `**Status:** Draft vN` header gets migrated per `references/doc-contract.md` — one line saying what you changed, no edit to the body.
@@ -103,11 +104,11 @@ table lists only docs that exist), and the binding constraint from
 
 ---
 
-## 4. Close the pass: v1/CHECKLIST.md and v1/changelog/
+## 4. Finalize the pass: v1/CHECKLIST.md
 
-The last two files, in this order. Full spec in `references/history-discipline.md`.
+`context/PROGRESS/v1/` (and its empty `changelog/`, `specs/`, `plans/`, and `sdd/` folders) was already started when the doc set was confirmed. Full spec in `references/history-discipline.md`.
 
-**`context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 scope in plain product language, with **no file paths, no doc citations (`Source:`), and no code jargon**:
+**`context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and finalize the v1 scope in plain product language, with **no file paths, no doc citations (`Source:`), and no code jargon**:
 
 - Under `### Product features`, list each user-facing feature with a **Use case** (why and how the user uses it) and **How it works** bullets (observable behaviors showing how it should be built and used), all unchecked.
 - Under `### Setup & foundation`, keep non-product work (app scaffolding, setup, storage, builds, deployment) to one very simple plain line each (`- [ ] **<Name>** — <simple outcome>.`).
@@ -122,7 +123,7 @@ Four failure modes to avoid:
 - **Over-explaining non-product work.** Scaffolding, build setup, or code-only plumbing gets one short plain line, not a use-case block.
 - **Adding test items.** Never put unit tests, integration tests, E2E tests, or test suites in `CHECKLIST.md` — tests verify checklist items before ticking, they are not checklist items themselves.
 
-**`context/PROGRESS/v1/` folders** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`. Add `.superpowers/` to `.gitignore`. A first draft is not a revision of anything, so initial bootstrap logs nothing yet. From now on every completed task, conversation and in-version change is logged to `changelog/YYYY-MM-DD.md`, day files older than 30 days roll up into `YYYY-MM.md`, and superpowers specs, plans and finished SDD ledgers go to `specs/`, `plans/` and `sdd/` (`references/history-discipline.md`).
+**`context/PROGRESS/v1/` folders** — confirm `changelog/`, `specs/`, `plans/` and `sdd/` exist (holding `.gitkeep` when empty) and that `.context-kit/` (and `.superpowers/` if present) is in `.gitignore`. Bootstrap logs **why** each initial decision was made (rationale, rejected options, accepted trade-offs) into `changelog/YYYY-MM-DD.md` as each doc is approved, keeping `PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `DESIGN.md`, and `RULES.md` strictly present-tense decisions. From now on every completed task, conversation and in-version change is also logged there, day files older than 30 days roll up into `YYYY-MM.md`, and specs, plans and finished SDD ledgers go to `specs/`, `plans/` and `sdd/` (`references/history-discipline.md`).
 
 Always `v1`. Even if the project has shipped before, what shipped was never tracked here.
 

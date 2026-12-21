@@ -162,18 +162,7 @@ Only after the user confirms, in these words or clearly equivalent: yes, close i
 
 - `**Status:**` becomes `closed YYYY-MM-DD`
 - `**Last updated:**` gets the real current date
-- Append a `## Closing summary` — what shipped, what was carried and where to, what was dropped and why
-
-```markdown
-## Closing summary
-
-Closed 2026-06-01. Eight of eleven items met.
-
-**Carried to v2:** offline sync, CSV export — criteria unchanged.
-**Dropped:** weekly email digest. Notifications left the product's scope
-entirely once the local-first design was confirmed; PRODUCT.md §8 records it
-as out of scope.
-```
+- Append a `## Closing summary` — what shipped, what was carried and where to, what was dropped and why (see `references/history-discipline.md`, "Closing summary")
 
 **`v<N>/changelog/`:** run the 30-day compaction protocol so any older entries are cleanly rolled up into monthly summaries, then append one final entry to today's day file noting the version closed and
 its date. **Never write to this folder again.** Everything after this point belongs
@@ -224,14 +213,7 @@ Two docs are worth checking specifically:
 **`context/PROGRESS/v<N+1>/CHECKLIST.md`** — same structure as v1, per
 `references/history-discipline.md`, with two additions:
 
-- **Carried items come first**, marked, with their original use case and how-it-works behaviors (no file references or `Source:` lines):
-  ```markdown
-  - [ ] **Offline sync** *(carried from v1)*
-    - **Use case:** A user adds or updates items offline and sees the same data on their other device after reconnecting.
-    - **How it works:**
-      - An item created offline appears on a second device within 30s of reconnecting.
-      - When two devices edit the same item, the latest edit wins and the replaced version is saved so nothing is silently lost.
-  ```
+- **Carried items come first**, marked, with their original use case and how-it-works behaviors — no file references or `Source:` lines (skeleton in `references/history-discipline.md`, "Carried items").
 - **§1's version goal** states what the new version delivers in one or two plain sentences (no filenames or revision table).
 - **Non-product work** (scaffolding, setup, builds, deployment) goes under `### Setup & foundation` as one simple plain line per item.
 

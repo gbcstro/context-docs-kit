@@ -70,7 +70,7 @@ Structure:
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [GLOSSARY.md](./GLOSSARY.md), [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ## 1. Overview            <- store(s), source of truth, naming, identity strategy
 ## 2. <Primary Store> Schema
@@ -79,7 +79,6 @@ Structure:
 ## 5. Derived Values
 ## 6. Identity & Sync Strategy      <- only if syncing
 ## 7. Indexes
-## 9. Next Steps
 ```
 
 Per entity: a one-line purpose, then a column table (`| Column | Type | Notes |`). Order entities by dependency, roots first, so the doc reads top to bottom without forward references.
@@ -99,7 +98,6 @@ Re-read the file you wrote and confirm:
 - [ ] Every skeleton section is present, or removed only as the task says; numbering is contiguous after removals.
 - [ ] Every column traces to an approved answer; every relationship has delete behaviour; every index names its query.
 - [ ] Every `PRODUCT.md` §4 field has a home, or is listed under Gaps.
-- [ ] Next Steps names the next doc in the confirmed set.
 
 Write the file with Write, then return this report in this order:
 

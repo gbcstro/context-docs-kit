@@ -1,6 +1,6 @@
 # DESIGN.md — Persona, Question Bank, Skeleton
 
-**Depends on:** `PRODUCT.md`, `ARCHITECTURE.md`, `SCHEMA.md` (if present)
+**Depends on:** `PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md`, `SCHEMA.md` (if present)
 **Agent:** `product-designer`
 **Include when:** the project has a user interface. A CLI's ergonomics belong in `PRODUCT.md`; skip this doc rather than stubbing it.
 
@@ -37,7 +37,7 @@ A standard `DESIGN.md` defines the project's visual system and the components to
 5. **Components to be Built & States** (the project's actual UI components, navigation/shell, overlays like modals/toasts/menus as needed, and their interactive states: default, hover, active, focus-visible, disabled, loading, empty, and error)
 6. **Motion & Accessibility** (transition durations/curves, reduced-motion posture, tap targets, keyboard focus, ARIA standards)
 7. **Data Visualization (if applicable)** (charts, dedicated data color palette decoupled from status colors)
-8. **Out of Scope for v1 & Next Steps** (deferred themes/components, pointing to `RULES.md`)
+8. **Out of Scope for v1** (deferred themes/components)
 
 ---
 
@@ -179,7 +179,7 @@ Sweep back over the pass: every decision is decided, provisionally decided and r
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [GLOSSARY.md](./GLOSSARY.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md)
 
 ## 1. Design Direction & Theme Posture
 
@@ -268,9 +268,6 @@ Sweep back over the pass: every decision is decided, provisionally decided and r
 
 ## 8. Out of Scope for v1
 <Themes, components, or visual capabilities explicitly deferred to later versions.>
-
-## 9. Next Steps
-Points to `RULES.md`.
 ```
 
 ---

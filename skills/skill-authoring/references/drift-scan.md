@@ -34,7 +34,7 @@ new kit changes and applies it in one pass.
 
 | Read | Compare against |
 |---|---|
-| `README.md`, package metadata, landing copy | §1 product identity, positioning, core purpose, named core functions/features, and domain glossary |
+| `README.md`, package metadata, landing copy | §1 product identity, positioning, core purpose, and named core functions/features |
 | auth middleware, RBAC guards, organization/tenancy scoping | §2.3 user roles & capability matrix |
 | the app's routes, navigation surfaces, screens, CLI verbs | §4.1 functional surface map — does every key surface exist? |
 | onboarding routes, first-run screens, core workflows | §4.2 end-to-end user journeys — does the actual user path match? |
@@ -51,11 +51,25 @@ mentions (usually scope that crept in), or a §4 feature with no code, no
 checklist item and no register entry (usually scope that quietly died). Both
 matter; the second is easier to miss.
 
-Domain vocabulary, user roles, and field lists are the highest-value parts of
-`PRODUCT.md`. A domain concept or field renamed in code and not in the PRD
-propagates a wrong name into `SCHEMA.md`, `ARCHITECTURE.md`, and every
-downstream doc. Business rules or tier limits modified in code without an update
+User roles and field lists are the highest-value parts of
+`PRODUCT.md`. Business rules or tier limits modified in code without an update
 to §4 or §5 leave the product doc describing fantasy logic.
+
+---
+
+## GLOSSARY.md
+
+| Read | Compare against |
+|---|---|
+| `SCHEMA.md` table/column/enum names, domain models, API payloads | §2–§3 canonical domain terms, actions, and lifecycle states |
+| UI copy, button labels, badges, empty states, CLI commands | §2–§4 canonical nouns, verbs, roles, metrics, and units |
+| code identifiers, comments, docs, and PRs | §5 aliases & terms to avoid — flag synonym drift |
+| abbreviations in routes, env/config names, UI copy | §6 acronyms & abbreviations |
+
+**What drift looks like here:** one concept called two different names across
+code, schema, and UI; a new domain noun/status added in code with no entry in
+`GLOSSARY.md`; or a term whose meaning shifted in the app without updating its
+definition and logging why in `v<N>/changelog/`.
 
 ---
 

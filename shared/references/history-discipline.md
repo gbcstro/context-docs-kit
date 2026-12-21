@@ -7,6 +7,7 @@
 ```
 context/
   PRODUCT.md              present tense, current state only
+  GLOSSARY.md             canonical app vocabulary & definitions
   ARCHITECTURE.md
   SCHEMA.md
   DESIGN.md
@@ -45,8 +46,7 @@ Three rules govern the whole folder:
 
 ## `vN/CHECKLIST.md` — the version's scope and checklist
 
-One file per project version. `v1/CHECKLIST.md` is written at the end of the first
-bootstrap pass, after the agent file is wired. It is a **product-facing view** of
+One file per project version. `v1/CHECKLIST.md` is started as soon as the doc set is confirmed in the first bootstrap pass (so provisional decisions register in §4 during the doc passes) and finalized and gated after the agent file is wired. It is a **product-facing view** of
 what the version delivers and how a user uses it — **never** a list of files,
 doc citations, tables, routes, or code tasks.
 
@@ -127,11 +127,38 @@ here closes on its own.
 - **Only the user closes a version.** However complete it looks, the skill states the status and waits.
 - **Never start at anything but v1.** On a first bootstrap, the file is `v1/CHECKLIST.md`, even if the project has shipped before. What shipped before was not tracked here.
 
+### Closing summary (when freezing `vN/CHECKLIST.md`)
+
+When the user confirms closing the version, update `**Status:**` to `closed YYYY-MM-DD`, update `**Last updated:**`, and append:
+
+```markdown
+## Closing summary
+
+Closed 2026-06-01. Eight of eleven items met.
+
+**Carried to v2:** offline sync, CSV export — criteria unchanged.
+**Dropped:** weekly email digest. Notifications left the product's scope
+entirely once the local-first design was confirmed; PRODUCT.md §8 records it
+as out of scope.
+```
+
+### Carried items (when opening `vN+1/CHECKLIST.md`)
+
+Carried items appear first under `### Product features`, marked as carried, with their original use case and how-it-works behaviors (no file references or `Source:` lines):
+
+```markdown
+- [ ] **Offline sync** *(carried from v1)*
+  - **Use case:** A user adds or updates items offline and sees the same data on their other device after reconnecting.
+  - **How it works:**
+    - An item created offline appears on a second device within 30s of reconnecting.
+    - When two devices edit the same item, the latest edit wins and the replaced version is saved so nothing is silently lost.
+```
+
 ---
 
 ## `vN/changelog/` — task completions, session logs, and in-version changes
 
-A folder, created alongside `vN/CHECKLIST.md`. **One markdown file per day**,
+A folder, created alongside `vN/CHECKLIST.md` when the version opens (at the start of bootstrap for v1). **One markdown file per day**,
 named `YYYY-MM-DD.md` for the real current date: the first entry of the day
 creates the file, later entries that day are appended to it. When the version
 closes, the folder is frozen and never written to again — vN+1 gets its own.
@@ -176,6 +203,29 @@ Used whenever a coding task, feature, bug fix, refactor, or substantive conversa
 **Completed:** Implemented Stripe webhook endpoint with signature checking, raw body parsing, and event routing.
 **Why / Context:** Payment events were failing signature verification in staging environments.
 **Affects:** `src/api/webhooks/stripe.ts`, `test/webhooks.test.ts`, v1/CHECKLIST.md checklist item "Billing".
+```
+
+#### Type 3: Initial Bootstrap Decision Log Entry
+
+Used during `bootstrapping-context-docs` when a foundation doc is approved, so the **why** behind initial decisions lives in `v1/changelog/` instead of inside `PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `DESIGN.md`, or `RULES.md`:
+
+```markdown
+## Bootstrap: ARCHITECTURE.md approved
+**Decided:** <concise summary of settled decisions>
+**Why / Trade-offs:** <rationale, rejected alternatives, and accepted costs>
+**Affects:** ARCHITECTURE.md (rev 1)
+```
+
+#### Type 4: Kit Upgrade Entry
+
+Used when `upgrading-context-docs` applies a `context-docs-kit` template upgrade:
+
+```markdown
+## context-docs-kit upgrade 2.1.0 → 2.2.0
+
+- **Changed:** <each step applied, one line each>
+- **Why:** kit template upgrade; no project decision changed
+- **Affects:** <every file touched>
 ```
 
 Every entry carries all parts. **Affects** is the one that gets skipped and
@@ -268,10 +318,13 @@ sentence is about a *decision*, it is banned; if it is about *behaviour*, it is 
 
 | Skill | Writes |
 |---|---|
-| `bootstrapping-context-docs` | `v1/CHECKLIST.md` at the end of the pass; creates the empty `v1/changelog/`, `specs/`, `plans/` and `sdd/` folders (each with a `.gitkeep`) |
+| `bootstrapping-context-docs` | starts `context/PROGRESS/v1/` (`CHECKLIST.md` + `changelog/`, `specs/`, `plans/`, `sdd/`) right after doc-set confirmation; records **why** initial decisions were chosen in `v1/changelog/YYYY-MM-DD.md` and provisional decisions in §4 during the passes; finalizes and gates `v1/CHECKLIST.md` at the end |
 | `aligning-context-docs` | changelog entries, task logs, doc revisions, and 30-day compaction; proposes checklist ticks |
 | `versioning-context-docs` | runs 30-day compaction on `vN/changelog/` before freeze; opens `v(N+1)/CHECKLIST.md` and the empty `v(N+1)/changelog/`, `specs/`, `plans/`, `sdd/` |
 | AI Assistant / Contributor | always logs to today's changelog file when a task or conversation is done, compacting day files older than 30 days; writes specs, plans and SDD ledgers into `v<current>/` |
 
-A first draft is not a revision of anything, so **initial bootstrap logs no changes**
-— `v1/changelog/` starts empty and gets its first day file when the first task or change lands.
+During initial bootstrap, the **why** behind each decision (rationale, rejected
+options, accepted trade-offs) is logged in `v1/changelog/YYYY-MM-DD.md` as each
+doc is approved — keeping `PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md`, `SCHEMA.md`,
+`DESIGN.md`, `RULES.md`, and any optional foundation docs strictly focused on
+what is decided now.

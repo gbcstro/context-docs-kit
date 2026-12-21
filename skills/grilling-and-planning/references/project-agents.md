@@ -23,7 +23,7 @@ section behind it is invented scope.
 
 | Persona | Propose when | Built from |
 |---|---|---|
-| `<domain>-expert` | `PRODUCT.md` §4 has real business rules, calculations or state machines | `PRODUCT.md` §1.4 glossary, §4 rules and edge cases |
+| `<domain>-expert` | `PRODUCT.md` §4 has real business rules, calculations or state machines | `GLOSSARY.md` vocabulary, `PRODUCT.md` §4 rules and edge cases |
 | `<stack>-reviewer` | always, once `RULES.md` exists | `ARCHITECTURE.md` §1, §3; `RULES.md` §3–§7 |
 | `schema-guardian` | `SCHEMA.md` exists | `SCHEMA.md` entities, tenancy, migration rules; `RULES.md` §9 |
 | `design-reviewer` | `DESIGN.md` exists | `DESIGN.md` tokens, components, states, accessibility |

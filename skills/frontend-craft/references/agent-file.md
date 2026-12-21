@@ -32,6 +32,7 @@ doc(s) before working in that area:
 | Doc | Covers |
 |---|---|
 | [`context/PRODUCT.md`](./context/PRODUCT.md) | Product identity, purpose, target users & roles, user journeys, feature specs & business rules, monetization, success metrics |
+| [`context/GLOSSARY.md`](./context/GLOSSARY.md) | Canonical app vocabulary — domain terms, actions, states, roles, metrics, units, aliases to avoid, and abbreviations |
 | [`context/ARCHITECTURE.md`](./context/ARCHITECTURE.md) | Tech stack, libraries, repo architecture, APIs, DB, caching, queues/workers, file storage, webhooks, auth, containers, cloud/IaC, response time targets & scaling |
 | [`context/SCHEMA.md`](./context/SCHEMA.md) | Data model |
 | [`context/DESIGN.md`](./context/DESIGN.md) | Theme colors, typography, layout/spacing, UI components to be built, motion & accessibility |

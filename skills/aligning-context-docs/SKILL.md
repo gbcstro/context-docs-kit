@@ -179,14 +179,15 @@ disagreeing.
 Walk the chain **downhill** from every doc you touched:
 
 ```
-PRODUCT -> ARCHITECTURE -> SCHEMA -> DESIGN -> RULES
+PRODUCT -> GLOSSARY -> ARCHITECTURE -> SCHEMA -> DESIGN -> RULES
 ```
 
 For each downstream doc, ask the specific question, not a general one:
 
 | Changed | Then check |
 |---|---|
-| `PRODUCT.md` feature or field | does `ARCHITECTURE.md` cover any required infra (uploads, webhooks, queues, notifications)? does `SCHEMA.md` still have a home for every field? |
+| `PRODUCT.md` feature, term or field | does `GLOSSARY.md` define any new domain noun/verb/state/role? does `ARCHITECTURE.md` cover any required infra (uploads, webhooks, queues, notifications)? does `SCHEMA.md` still have a home for every field? |
+| `GLOSSARY.md` term, state, role or banned alias | do `ARCHITECTURE.md`, `SCHEMA.md`, `DESIGN.md`, and `RULES.md` use the canonical term and drop rejected aliases? |
 | `ARCHITECTURE.md` store, ORM, migration tool, queues, webhooks or tenancy | does `SCHEMA.md` assume the old store/ORM or omit required outbox/webhook/tenancy tables? does `RULES.md` §9 name the old migration command? |
 | `ARCHITECTURE.md` repo layout, module boundaries, IaC or testing stack | does `RULES.md` §3 describe the old layout, §4 reference moved seams, or §7/§10 reference old test/ops commands? is the tree in §3.2 still the tree on disk? |
 | `SCHEMA.md` entity or column | does `PRODUCT.md` describe a field that no longer exists? |

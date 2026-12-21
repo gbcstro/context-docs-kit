@@ -79,7 +79,7 @@ Structure:
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [GLOSSARY.md](./GLOSSARY.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md)
 
 ## 1. Design Direction & Theme Posture
 ### 1.1 Named Design Direction
@@ -118,8 +118,6 @@ Structure:
 ## 7. Data Visualization          <- only if applicable
 
 ## 8. Out of Scope for v1
-
-## 9. Next Steps
 ```
 
 ### Self-check before returning
@@ -132,7 +130,6 @@ Re-read the file you wrote and confirm:
 - [ ] Every approved answer landed in some section.
 - [ ] Every skeleton section is present, or removed only as the task says; numbering is contiguous after removals.
 - [ ] No bare hex outside the palette ramps; every component lists all interactive states; no screen inventory or wireframe.
-- [ ] Next Steps names the next doc (`RULES.md`).
 
 Write the file with Write, then return this report in this order:
 

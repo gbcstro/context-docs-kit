@@ -267,7 +267,7 @@ Sweep back over the pass: decided, provisionally decided and registered, or desc
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md), [DESIGN.md](./DESIGN.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [GLOSSARY.md](./GLOSSARY.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md), [DESIGN.md](./DESIGN.md)
 
 ## 1. Purpose
 
@@ -317,7 +317,6 @@ and the exact verification commands that must pass.>
 ## 8. Environment & Secrets
 ## 9. Database Migrations
 ## 10. Ops Runbook            <- only if the project has infrastructure
-## 12. Next Steps
 ```
 
 The §1 framing matters: stating that the doc addresses both audiences, and that §2 is for the assistant, is what makes an agent reading it treat §2 as instructions rather than description.
@@ -326,7 +325,7 @@ The §1 framing matters: stating that the doc addresses both audiences, and that
 
 ## Handoff
 
-This is the last doc in the chain. Its `## Next Steps` points at the wiring step, not another doc.
+This is the last doc in the chain — after approval, proceed directly to the wiring step (`references/wiring.md` §3).
 
 Then run `references/wiring.md` §3. This is the doc whose §2 reaches the agent file — as an `@`-import on hosts that support one, or copied verbatim between markers on hosts that do not (`references/hosts.md`). Either way §2 is the part that actually executes. Everything else in the set is discoverable; §2 is unconditional.
 

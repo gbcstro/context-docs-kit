@@ -24,7 +24,7 @@ Read `references/hosts.md`, `references/dependencies.md`, `references/closing-qu
 ## Stage 1 — Explore Project Context
 
 Never ask the user facts the repository already answers:
-1. Read relevant `context/*.md` docs (`PRODUCT.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `DESIGN.md`, `RULES.md`) and `context/MEMORY/`.
+1. Read relevant `context/*.md` (`PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `DESIGN.md`, `RULES.md`) and `context/MEMORY/`.
 2. Check recent session context with `npx context-docs-kit memory resume` when continuing ongoing work.
 3. Inspect the target modules, manifests, and tests directly. Summarize confirmed facts in 2–4 bullets before asking the first question.
 4. **Size the work first:** If the entire fix or feature fits cleanly in one message with no architectural trade-offs, show the proposed change inline and ask for approval — skip the full spec document. If the technical shape is genuinely uncertain, offer a **throwaway spike** (time-boxed prototype on a scratch branch, deleted after learning) before locking a spec.
@@ -37,7 +37,7 @@ Combine open discovery (purpose, constraints, and success criteria) with systema
 
 1. **Dependencies before dependents.** Settle user capability, data ownership, and trust boundaries before picking libraries, schemas, or UI layout.
 2. **One question per turn.** Never dump a 10-question survey. Prefer crisp multiple-choice options when branches are bounded; keep it open-ended when exploring product intent.
-3. **Always bring a recommendation.** State your recommended option, why it fits the repo's constraints, and its main cost/downside.
+3. **Always recommend.** State the recommended option, why it fits repo constraints, and its main cost.
 4. **Play it back every 2–3 turns.** Alternate questions with a concise 200–300 word playback summary that explicitly separates **User-confirmed facts** from **AI proposals / assumptions** so nothing sneaks in unapproved.
 5. **Close unknowns cleanly.** If the user says "not sure yet", never invent a silent default or leave `TBD` — resolve it with the cheapest-to-reverse option per `references/closing-questions.md` and register it in `context/PROGRESS/v<N>/CHECKLIST.md` §4.
 6. **Propose 2–3 approaches with trade-offs.** Before locking the design, present 2–3 genuinely different architectural/UX approaches side by side (pros, cons, complexity, reversibility) and state your recommendation.

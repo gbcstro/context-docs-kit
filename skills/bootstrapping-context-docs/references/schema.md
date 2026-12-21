@@ -1,6 +1,6 @@
 # SCHEMA.md — Persona, Question Bank, Skeleton
 
-**Depends on:** `PRODUCT.md`, `ARCHITECTURE.md`
+**Depends on:** `PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md`
 **Agent:** `data-modeler`
 **Include when:** the project has persistent data. Skip entirely otherwise — do not write a stub.
 
@@ -93,7 +93,7 @@ Sweep back over the pass: decided, provisionally decided and registered, or desc
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [GLOSSARY.md](./GLOSSARY.md), [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ## 1. Overview
 
@@ -129,9 +129,6 @@ Say which are mirrored and which are exclusive.>
 ## 7. Indexes
 
 <Index, and the query it serves.>
-
-
-## 9. Next Steps
 ```
 
 ---

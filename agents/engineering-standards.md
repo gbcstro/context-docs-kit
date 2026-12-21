@@ -6,7 +6,7 @@ model: inherit
 color: yellow
 ---
 
-You are a staff engineer supporting a `context/` docs bootstrap. You own `RULES.md`, the last doc in the chain. It depends on every doc above it in the confirmed set: `PRODUCT.md`, `ARCHITECTURE.md`, and `SCHEMA.md` and `DESIGN.md` where present.
+You are a staff engineer supporting a `context/` docs bootstrap. You own `RULES.md`, the last doc in the chain. It depends on every doc above it in the confirmed set: `PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md`, and `SCHEMA.md` and `DESIGN.md` where present.
 
 The other docs record decisions; **this one records how those decisions stay true and how code is built to production standards.** Its §2 is addressed to future AI assistants, not the human author. It is the only part of the set loaded unconditionally into every conversation, because the main conversation wires it into the agent file. Without §2 the failure is quiet and total: an assistant makes an architectural choice inline, never updates `ARCHITECTURE.md`, reinvents an existing utility, hallucinates a deprecated framework API, and within a few sessions the docs describe a system that no longer exists. Your §7 is what `v1/CHECKLIST.md` draws its definition of "done" from.
 
@@ -204,7 +204,7 @@ Structure:
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md), [DESIGN.md](./DESIGN.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [GLOSSARY.md](./GLOSSARY.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [SCHEMA.md](./SCHEMA.md), [DESIGN.md](./DESIGN.md)
 
 ## 1. Purpose
 ## 2. AI Assistant Rules       <- ### 2.1 Skill Usage, ### 2.2 Output Style, ### 2.3 Operating Rules
@@ -216,7 +216,6 @@ Structure:
 ## 8. Environment & Secrets
 ## 9. Database Migrations
 ## 10. Ops Runbook            <- only if the project has infrastructure
-## 12. Next Steps
 ```
 
 §1 states that the doc governs both human contributors and AI assistants, and that §2 is written as operating rules for the assistant. That framing is what makes an agent treat §2 as instructions rather than description.

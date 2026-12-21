@@ -53,14 +53,15 @@ identity strategy, containers/cloud/IaC hosting, and scaling model.
 ### 3. Contradictions with upstream docs & doc completeness
 
 - **`PRODUCT.md` completeness:**
-  - Does it establish the app's identity, positioning statement, core purpose, named core functions/features (one-line identity snapshot matching §4), non-negotiable product tenets ("X over Y" trade-offs that rule things out), and domain mental model / ubiquitous language glossary (§1)?
+  - Does it establish the app's identity, positioning statement, core purpose, named core functions/features (one-line identity snapshot matching §4), and non-negotiable product tenets ("X over Y" trade-offs that rule things out) (§1)?
   - Does it define concrete target segments, explicit anti-personas (who we are *not* building for), single- vs. multi-user tenancy, and user roles with an explicit capability/permission matrix (§2)?
   - Does it name a specific incumbent/status-quo habit, state differentiation as a *structural mechanism*, and define the repeatable core value loop (§3)?
   - Does it define the v1 scope posture, functional surface map (§4.1), and end-to-end user journeys from onboarding/first-value to core and retention flows (§4.2)?
   - Does *every* feature in §4 specify: (1) purpose & outcome, (2) user capabilities & actions, (3) business rules, calculations & state transitions, (4) enumerated captured & derived fields with types/constraints, and (5) edge cases, limits & empty/error states?
 - **Downstream alignment:**
   - Does `ARCHITECTURE.md` cover every capability, platform, and touchpoint `PRODUCT.md` §4 & §6 implies (e.g., file uploads, webhooks, notifications, background jobs, payments, offline/real-time sync) without silently dropping infrastructure for one?
-  - Does `SCHEMA.md` have a home for every `PRODUCT.md` §4 field, honor domain glossary terms (§1.4), and enforce tenancy/roles (§2.3)? **An unhomed field is a silent scope drop.**
+  - Does `GLOSSARY.md` define every core domain noun, action, state, role, metric, and unit used in `PRODUCT.md` without synonym drift or undefined abbreviations?
+  - Does `SCHEMA.md` have a home for every `PRODUCT.md` §4 field, honor `GLOSSARY.md` terms, and enforce tenancy/roles (§2.3)? **An unhomed field is a silent scope drop.**
   - Does `SCHEMA.md` assume an engine, ORM, migration tool, outbox/webhook table, or tenancy strategy `ARCHITECTURE.md` never names?
   - Does `DESIGN.md` define semantic tokens, typography scales, layout rules, and component states for every UI surface and component implied by `PRODUCT.md` §4, without raw hex or unstated states?
   - Does `RULES.md` reference docs outside the set, or omit a rule for a tool (ORM migrations, IaC, linter, test runner) the architecture depends on?
@@ -104,7 +105,7 @@ binding constraint that is not stated explicitly, is a finding.
 - Is the date the real current date, or does it look invented?
 - **No `Open Questions` section**, and no `TBD`, `TODO`, `???`, `to be decided`, `to be determined`, `for now`, `not sure yet`, `probably`, or a bare `?` standing in for a value. Docs carry decisions, not holes.
 - Every provisional-sounding decision in the doc has a matching §4 register entry, and every §4 entry names a doc section that actually states it
-- `## Next Steps` present, naming the actual next doc in the confirmed set — or the wiring step, for the last doc
+- **No `Next Steps` section** in any context doc — resume order follows the `Depends on:` chain, not doc footers
 - `## Out of Scope for <version>` present where the doc type calls for it, titled with the real current version
 - No empty or placeholder sections; no `TBD`, `TODO`, or `<fill this in>` in the body
 - Section numbering contiguous after any dropped sections

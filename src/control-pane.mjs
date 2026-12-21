@@ -13,7 +13,7 @@ import { spawn } from 'node:child_process';
 import { ensureGitignore, escapeHtml, resolveKitPaths, safeJsonForHtml } from './kit-paths.mjs';
 import { listSessions, readTeamMemory, scanShortcuts } from './memory.mjs';
 
-const FOUNDATION_DOCS = ['PRODUCT.md', 'ARCHITECTURE.md', 'SCHEMA.md', 'DESIGN.md', 'RULES.md'];
+const FOUNDATION_DOCS = ['PRODUCT.md', 'GLOSSARY.md', 'ARCHITECTURE.md', 'SCHEMA.md', 'DESIGN.md', 'RULES.md'];
 
 function readProjectName(root) {
   const pkgPath = path.join(root, 'package.json');

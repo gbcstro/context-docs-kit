@@ -2,7 +2,7 @@
 
 <!-- context-docs-kit:shared — canonical copy lives in shared/references/. Edit there, then `npm run sync`. -->
 
-Every doc in `context/` carries the same header and the same closing sections.
+Every doc in `context/` carries the same header and closes with `## Out of Scope for <current version>` where applicable.
 No exceptions, in any of the three skills.
 
 ```markdown
@@ -16,7 +16,6 @@ No exceptions, in any of the three skills.
 ## 1. Overview
 ...
 ## N. Out of Scope for <current version>
-## N+1. Next Steps
 ```
 
 ## The two version axes
@@ -43,12 +42,11 @@ formatting passes are not revisions and are not logged.
 - **`Depends on:`** encodes the chain. Decisions flow downhill, and docs are written in that order. `PRODUCT.md` depends on nothing.
 - **`Last updated:`** is the real current date. If you do not know today's date, find it — never invent one.
 
-## The closing sections
+## The closing section
 
 - **`## Out of Scope for <version>`** is titled with the current project version, not a hardcoded "v1". Anything deliberately not being built, and anything descoped because it could not be settled, appears here.
-- **`## Next Steps`** names the next doc to write, so the set is resumable by a future session with no memory of this one.
 
-**There is no `## Open Questions` section.** A doc is a set of decisions; every question closes before the doc is drafted. See `references/closing-questions.md` — that rule is load-bearing, and dropping it turns the docs back into a place where holes hide.
+**There is no `## Open Questions` or `## Next Steps` section.** A doc is a set of decisions; every question closes before the doc is drafted (see `references/closing-questions.md`), and handoff order is derived from the `Depends on:` chain and confirmed doc set rather than written into the bottom of each doc.
 
 ## Present tense, always
 
@@ -57,7 +55,7 @@ A doc describes what is decided **now** — never how it got there. No
 reads as if the new decision had always been the decision, and a reader opening
 it cold cannot tell it was ever revised.
 
-The reasons go in `context/PROGRESS/v<current>/changelog/`. That is not a
+The reasons — including why initial bootstrap decisions were chosen and which alternatives were rejected — go in `context/PROGRESS/v<current>/changelog/`. That is not a
 weaker place to put them — it is the *only* place they are findable when someone
 asks "why is it like this", because a doc that argues with its own history buries
 the one fact a reader needs under the account of how it got there.

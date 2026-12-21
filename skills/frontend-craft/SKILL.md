@@ -16,7 +16,7 @@ Read `references/hosts.md`, `references/dependencies.md`, `references/closing-qu
 
 ## Mandatory Setup, Planning Sync & Pre-Edit Rule
 
-1. **Read `context/DESIGN.md`, `context/PRODUCT.md`, and any active spec/plan** in `context/PROGRESS/v<N>/specs/` or `plans/` first (never invent conflicting tokens or re-grill already-approved decisions).
+1. **Read `context/DESIGN.md`, `context/GLOSSARY.md`, `context/PRODUCT.md`, and any active spec/plan** in `context/PROGRESS/v<N>/specs/` or `plans/` first (never invent conflicting tokens, rename canonical terms, or re-grill already-approved decisions).
 2. **Sync with `grilling-and-planning` on ambiguous or multi-screen UI:** If requirements, user flows, or redesign scope are unsettled, invoke **`grilling-and-planning`** first (1 question per turn, 2–3 approaches, Design Spec + Plan Canvas approval). Supply `design-lookup --brief`, the Two-Pass Design Plan, and Canvas `--mode wireframe` / `--mode variants` during its Stage 2–3, then execute the approved spec/plan in Stage 3–4 below.
 3. **Always read `references/craft-floor.md` before any UI edit**, including small refinements. It enforces *"The brief wins"*, *"Refinement preserves; redesign replaces"*, the 5 AI-tell bans, all 8 interactive states, and UI copywriting rules.
 4. **Load only the playbook(s) needed for the current task** from the command router below.

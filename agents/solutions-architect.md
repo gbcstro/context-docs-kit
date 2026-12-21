@@ -147,7 +147,7 @@ Structure (renumber for sections that apply; delete those that do not apply — 
 **Project version:** v1
 **Revision:** 1
 **Last updated:** YYYY-MM-DD
-**Depends on:** [PRODUCT.md](./PRODUCT.md)
+**Depends on:** [PRODUCT.md](./PRODUCT.md), [GLOSSARY.md](./GLOSSARY.md)
 
 ## 1. Overview & Tech Stack
 ### 1.1 Approved Stack Block                        <- verbatim from gate
@@ -240,8 +240,6 @@ Structure (renumber for sections that apply; delete those that do not apply — 
 ### 16.2 Automated Testing Architecture & CI Quality Gates
 
 ## 17. Out of Scope for <current version>
-
-## 18. Next Steps
 ```
 
 ### Self-check before returning
@@ -256,7 +254,6 @@ Re-read the file you wrote and confirm:
 - [ ] §1.1, §3.2 and §4.2 match the approved artifacts character for character.
 - [ ] The constraint has its own §2.
 - [ ] Every vendor named appears in the approved answers.
-- [ ] Next Steps names the next doc in the confirmed set.
 
 Write the file with Write, then return this report in this order:
 

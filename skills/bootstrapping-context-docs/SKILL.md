@@ -37,16 +37,7 @@ Four files, in this strict order — **run the project-folder skill preflight be
 
 ## The Doc Contract
 
-Every doc in the set carries the same header and closing sections. The full contract is in **`references/doc-contract.md`** — read it before drafting anything.
-
-```markdown
-# <Project> — <Doc Title>
-
-**Project version:** v1
-**Revision:** 1
-**Last updated:** YYYY-MM-DD          <- the real current date, never invented
-**Depends on:** [PRODUCT.md](./PRODUCT.md), [ARCHITECTURE.md](./ARCHITECTURE.md)
-```
+Every doc in the set carries the same header and closing sections. Read **`references/doc-contract.md`** before drafting anything — it holds the exact header skeleton, field rules, and closing-section template.
 
 Three things it is worth carrying in your head for the whole pass:
 
@@ -65,13 +56,13 @@ digraph bootstrap {
     "Repo has existing code or docs?" [shape=diamond];
     "Scan and reconcile\n(pre-fill decisions)" [shape=box];
     "Propose doc set, confirm with user" [shape=box];
+    "Start v1 progress\n(context/PROGRESS/v1/)" [shape=box];
     "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)" [shape=box];
     "User approved doc?" [shape=diamond];
     "More docs in set?" [shape=diamond];
     "Wire into agent file" [shape=box];
-    "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria" [shape=box];
+    "Finalize v1/CHECKLIST.md\nchecklist + acceptance criteria" [shape=box];
     "User approved v1 scope?" [shape=diamond];
-    "Create empty v1/ folders" [shape=box];
     "Propose project personas" [shape=box];
     "Final project-folder skill check" [shape=box];
     "Done" [shape=doublecircle];
@@ -84,17 +75,17 @@ digraph bootstrap {
     "Repo has existing code or docs?" -> "Propose doc set, confirm with user" [label="no"];
     "Scan and reconcile\n(pre-fill decisions)" -> "Propose doc set, confirm with user";
     "Resume at first missing doc" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)";
-    "Propose doc set, confirm with user" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)";
+    "Propose doc set, confirm with user" -> "Start v1 progress\n(context/PROGRESS/v1/)";
+    "Start v1 progress\n(context/PROGRESS/v1/)" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)";
     "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)" -> "User approved doc?";
     "User approved doc?" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)" [label="no, revise"];
     "User approved doc?" -> "More docs in set?" [label="yes"];
     "More docs in set?" -> "Run per-doc pass for next doc in dependency order\n(PRODUCT: grilling-and-planning + HTML wireframe Canvas)" [label="yes"];
     "More docs in set?" -> "Wire into agent file" [label="no"];
-    "Wire into agent file" -> "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria";
-    "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria" -> "User approved v1 scope?";
-    "User approved v1 scope?" -> "Draft v1/CHECKLIST.md\nchecklist + acceptance criteria" [label="no, revise"];
-    "User approved v1 scope?" -> "Create empty v1/ folders" [label="yes"];
-    "Create empty v1/ folders" -> "Propose project personas";
+    "Wire into agent file" -> "Finalize v1/CHECKLIST.md\nchecklist + acceptance criteria";
+    "Finalize v1/CHECKLIST.md\nchecklist + acceptance criteria" -> "User approved v1 scope?";
+    "User approved v1 scope?" -> "Finalize v1/CHECKLIST.md\nchecklist + acceptance criteria" [label="no, revise"];
+    "User approved v1 scope?" -> "Propose project personas" [label="yes"];
     "Propose project personas" -> "Final project-folder skill check";
     "Final project-folder skill check" -> "Done";
 }
@@ -107,14 +98,15 @@ Confirm the set with the user before writing anything. Default is adaptive, not 
 | Doc | Include when | Persona |
 |---|---|---|
 | `PRODUCT.md` | always | `product-strategist` |
+| `GLOSSARY.md` | always | `product-strategist` |
 | `ARCHITECTURE.md` | always | `solutions-architect` |
 | `SCHEMA.md` | the project has persistent data | `data-modeler` |
 | `DESIGN.md` | the project has a user interface | `product-designer` |
 | `RULES.md` | always | `engineering-standards` |
 
-Additional docs when the project warrants them — see `references/optional-docs.md`. A CLI tool with no persistence gets three docs, not five with two stubs. Say which you are dropping and why, then let the user correct you.
+Additional docs when the project warrants them — see `references/optional-docs.md`. A CLI tool with no persistence gets four docs, not six with two stubs. Say which you are dropping and why, then let the user correct you.
 
-The pass ends with two more files that are not docs and are not optional: `context/PROGRESS/v1/CHECKLIST.md` and `context/PROGRESS/v1/changelog/`.
+As soon as the doc set is confirmed, start `context/PROGRESS/v1/` (`CHECKLIST.md` with `Status: open` plus empty `changelog/`, `specs/`, `plans/`, and `sdd/` folders holding `.gitkeep`). As each doc is grilled and approved, the **decision itself** goes into the main context file (`PRODUCT.md`, `GLOSSARY.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `DESIGN.md`, `RULES.md`, etc.) in present tense, **why that decision was made** (rationale, rejected alternatives, accepted trade-offs) is logged in `context/PROGRESS/v1/changelog/YYYY-MM-DD.md`, and provisional decisions are registered in `v1/CHECKLIST.md` §4. Always `v1`; there is no path that starts anywhere else.
 
 ## The Per-Doc Pass
 
@@ -136,11 +128,11 @@ Stage 1 reads manifests, layout, migrations, CI, and pre-existing docs, and retu
 
 **`ARCHITECTURE.md` and `RULES.md` add an advise step at the end of stage 1**, on empty repos too. Dispatch the persona in ADVISE mode with the approved upstream docs and the scan report. `solutions-architect` returns the infrastructure and approach this project should follow; `engineering-standards` returns the code organization, principles and workflow. Each recommendation comes with its cost and the trigger to move up a rung. Those recommendations are what you grill with: every question in stage 2 opens with the advised option, its cost, and the runner-up. The user decides; an advised option never reaches the draft unless the user approved it. For `ARCHITECTURE.md`, settle the binding constraint before dispatching: ADVISE without it returns only constraint candidates.
 
-Stage 3 writes the doc from **approved answers only**, with unknowns parked.
+Stage 3 writes the doc from **approved answers only** — stating what is decided in present tense, not why alternatives were rejected.
 
 Stage 4 is adversarial and independent — `references/critic.md`. A persona reviewing its own draft carries the blind spots that produced it. Fix what the critic finds, or park it, before the gate.
 
-Stage 5 is a hard stop. Do not begin the next doc until the user approves this one.
+Stage 5 is a hard stop. Do not begin the next doc until the user approves this one. Once approved, log the **why** behind its key decisions (rationale, rejected alternatives, accepted trade-offs) to today's `context/PROGRESS/v1/changelog/YYYY-MM-DD.md` — keeping the main context file clean of history and decision-justification prose.
 
 ### Passes with extra interactive gates
 
@@ -217,12 +209,11 @@ cheap.
 
 ## Closing the Pass
 
-Not done when the last doc is approved. Four steps remain, in order:
+Not done when the last doc is approved. Three steps remain, in order (`context/PROGRESS/v1/` and its `changelog/`, `specs/`, `plans/`, and `sdd/` folders were already started right after doc-set confirmation):
 
 1. **Wire the agent file** — `references/wiring.md` §3, using the import or the inline block per `references/hosts.md`. An unwired `context/` is inert.
-2. **Draft `context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 checklist in plain product language: product features with **Use case** and **How it works** bullets, very simple one-liners for setup/non-product work, and no file references or `Source:` citations. Gate it with the user like any other doc. Always `v1`; there is no path that starts anywhere else. Full spec in `references/history-discipline.md`.
-3. **Create the rest of `context/PROGRESS/v1/`** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`, and add `.context-kit/` to `.gitignore`. A first draft is not a revision of anything, so there is nothing to log yet. Specs, plans, and SDD ledgers land in these folders from now on (`RULES.md` §2.1).
-4. **Propose project personas** — `references/project-agents.md`. From the approved docs, propose up to five project-specific agents (domain expert, stack reviewer, schema guardian, …), let the user pick, write them to `context/agents/`, render them for each host, and add the Project Agents table to the agent file. The user may decline; then skip it.
+2. **Finalize `context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and complete the v1 checklist in plain product language: product features with **Use case** and **How it works** bullets, very simple one-liners for setup/non-product work, explicit out-of-scope items, and no file references or `Source:` citations. Keep every §4 provisional decision registered during the passes. Confirm `.context-kit/` is in `.gitignore`, and gate the checklist with the user like any other doc. Full spec in `references/history-discipline.md`.
+3. **Propose project personas** — `references/project-agents.md`. From the approved docs, propose up to five project-specific agents (domain expert, stack reviewer, schema guardian, …), let the user pick, write them to `context/agents/`, render them for each host, and add the Project Agents table to the agent file. The user may decline; then skip it.
 
 Then tell the user what happens next: changes inside v1 go through `aligning-context-docs`, and v1 closes only when they say so, through `versioning-context-docs`.
 
@@ -269,12 +260,13 @@ Load only what the current pass needs.
 | `references/doc-contract.md` | before drafting any doc |
 | `references/closing-questions.md` | any time the user cannot answer, and before every gate |
 | `references/product.md` | PRODUCT.md pass |
+| `references/glossary.md` | GLOSSARY.md pass |
 | `references/architecture.md` | ARCHITECTURE.md pass |
 | `references/schema.md` | SCHEMA.md pass |
 | `references/design.md` | DESIGN.md pass |
 | `references/rules.md` | RULES.md pass |
 | `references/ecosystem.md` | mapping the 6-pillar startup/company skill ecosystem & video/media workflow into docs and `AGENTS.md` |
 | `references/critic.md` | stage 4 of every pass |
-| `references/optional-docs.md` | doc-set proposal, if the core five don't fit |
+| `references/optional-docs.md` | doc-set proposal, if the core six don't fit |
 | `references/history-discipline.md` | closing the pass, and any revision to a doc already approved |
 | `references/project-agents.md` | closing the pass, step 4 — project-specific personas |
