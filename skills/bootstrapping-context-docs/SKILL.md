@@ -220,7 +220,7 @@ cheap.
 Not done when the last doc is approved. Four steps remain, in order:
 
 1. **Wire the agent file** — `references/wiring.md` §3, using the import or the inline block per `references/hosts.md`. An unwired `context/` is inert.
-2. **Draft `context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 scope checklist with acceptance criteria. Gate it with the user like any other doc. Always `v1`; there is no path that starts anywhere else. Full spec in `references/history-discipline.md`.
+2. **Draft `context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 checklist in plain product language: product features with **Use case** and **How it works** bullets, very simple one-liners for setup/non-product work, and no file references or `Source:` citations. Gate it with the user like any other doc. Always `v1`; there is no path that starts anywhere else. Full spec in `references/history-discipline.md`.
 3. **Create the rest of `context/PROGRESS/v1/`** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`, and add `.context-kit/` to `.gitignore`. A first draft is not a revision of anything, so there is nothing to log yet. Specs, plans, and SDD ledgers land in these folders from now on (`RULES.md` §2.1).
 4. **Propose project personas** — `references/project-agents.md`. From the approved docs, propose up to five project-specific agents (domain expert, stack reviewer, schema guardian, …), let the user pick, write them to `context/agents/`, render them for each host, and add the Project Agents table to the agent file. The user may decline; then skip it.
 

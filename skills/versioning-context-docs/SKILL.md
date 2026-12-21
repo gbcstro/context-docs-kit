@@ -96,8 +96,8 @@ header. State the position in one line before doing anything:
 ## Step 2 — Scan for drift before closing anything
 
 **Closing a version on drifted docs bakes the drift in permanently.** Once
-`v1/CHECKLIST.md` is frozen, its doc-set table is a claim about history, and a
-wrong claim there is never revisited.
+`v1/CHECKLIST.md` is frozen, its `§1` version goal is a claim about what v1
+delivered, and a wrong claim there is never revisited.
 
 Run the three-way diff from `references/drift-scan.md` — the same scan
 `aligning-context-docs` runs. If it finds anything above MINOR, stop and resolve
@@ -106,15 +106,15 @@ vN: the docs are being corrected to describe what vN actually is, not changed to
 describe vN+1.
 
 If the drift turns out to be large, say so and offer to run the alignment pass
-properly before returning here. A rushed reconciliation inside a closure is how
-a wrong doc-set table gets frozen.
+properly before returning here. A rushed reconciliation inside a closure freezes
+inaccurate product claims.
 
 ## Step 3 — Account for every open item
 
 This is the heart of the skill. Go through the checklist item by item. Each one
 lands in exactly one of three buckets, and the user decides which:
 
-**Met** — every acceptance criterion has evidence. Name the evidence, tick it.
+**Met** — every product behavior has evidence verified in the real app. Name the evidence in chat (and `v<N>/changelog/`), not inside `CHECKLIST.md`, and propose the tick.
 
 > "Streak display" — AC 1 satisfied by `src/core/streak.ts:22` and
 > `test/streak.test.ts`; AC 2 (resets on a missed day) satisfied by
@@ -224,14 +224,16 @@ Two docs are worth checking specifically:
 **`context/PROGRESS/v<N+1>/CHECKLIST.md`** — same structure as v1, per
 `references/history-discipline.md`, with two additions:
 
-- **Carried items come first**, marked, with their original criteria and where they came from:
+- **Carried items come first**, marked, with their original use case and how-it-works behaviors (no file references or `Source:` lines):
   ```markdown
   - [ ] **Offline sync** *(carried from v1)*
-    - AC: an entry created offline appears on a second device within 30s of reconnect
-    - AC: two devices editing the same entry resolve by last-write-wins, and the loser is recorded in `sync_conflicts`
-    - Source: PRODUCT.md §4.4, ARCHITECTURE.md §6
+    - **Use case:** A user adds or updates items offline and sees the same data on their other device after reconnecting.
+    - **How it works:**
+      - An item created offline appears on a second device within 30s of reconnecting.
+      - When two devices edit the same item, the latest edit wins and the replaced version is saved so nothing is silently lost.
   ```
-- **§1's doc-set table** reflects the revisions as they stand now.
+- **§1's version goal** states what the new version delivers in one or two plain sentences (no filenames or revision table).
+- **Non-product work** (scaffolding, setup, builds, deployment) goes under `### Setup & foundation` as one simple plain line per item.
 
 Gate it with the user like any other doc.
 
@@ -260,7 +262,7 @@ Then report the whole transition in one block:
 | "The §4 register is just notes, I'll carry it across" | Every entry is settled, carried, or dropped, with the same accounting a checklist item gets. |
 | "This new scope is fuzzy, I'll add it as an open question" | Then it is not scope yet. Close it as a provisional decision or leave it out of the version. |
 | "I'll fix the drift after closing" | Closing freezes a claim about what vN was. Fix drift first. |
-| "The docs are fine, skip the scan" | The scan is what makes the frozen doc-set table true. |
+| "The docs are fine, skip the scan" | The scan is what keeps the frozen checklist true to what shipped. |
 | "Bumping the version is a revision" | It is not. `Revision` stays; nothing is logged for a bump alone. |
 | "I'll note in the doc that v1 used to work differently" | Never. Present tense, always. The account of v1 lives in `v1/CHECKLIST.md`'s closing summary. |
 | "I'll correct the v1 checklist while I'm in there" | A closed version is frozen. Corrections go in the current version's docs. |

@@ -8,9 +8,9 @@ For each doc in the set, hold three sources against each other:
 - **the code** — what exists (evidence)
 - **`v<N>/CHECKLIST.md`** — what this version committed to (scope)
 
-Read the doc, then read the code the table points at, then read the checklist
-items whose `Source:` pointer names that doc. A finding is any place two of the
-three disagree.
+Read the doc, then read the code the table points at, then read the matching
+product feature items in `v<N>/CHECKLIST.md`. A finding is any place two of
+the three disagree.
 
 **Do not scan everything at once.** Go doc by doc in dependency order, the same
 way the docs were written. A `SCHEMA.md` finding often dissolves once you have
@@ -34,7 +34,7 @@ new kit changes and applies it in one pass.
 
 | Read | Compare against |
 |---|---|
-| `README.md`, package metadata, landing copy | §1 product identity, positioning, core purpose, and domain glossary |
+| `README.md`, package metadata, landing copy | §1 product identity, positioning, core purpose, named core functions/features, and domain glossary |
 | auth middleware, RBAC guards, organization/tenancy scoping | §2.3 user roles & capability matrix |
 | the app's routes, navigation surfaces, screens, CLI verbs | §4.1 functional surface map — does every key surface exist? |
 | onboarding routes, first-run screens, core workflows | §4.2 end-to-end user journeys — does the actual user path match? |
@@ -171,12 +171,12 @@ show the user, or park the principle.
 
 | Read | Compare against |
 |---|---|
-| each item's acceptance criteria | the code and tests that would satisfy them |
-| each item's `Source:` pointer | does that doc section still say what the item claims? |
-| the docs' current state | does §1's doc-set table still list the right revisions? |
+| `§1` version goal | does it still match what this version is delivering? |
+| each product feature's **Use case** and **How it works** bullets | the approved docs and the real app/code that deliver them |
+| each `### Setup & foundation` one-liner | whether the simple setup outcome actually works |
 | unticked items | is anything already done? |
 | ticked items | is anything **no longer** true — a regression, or a feature removed? |
-| `§4` provisional decisions | is each still the decision in force in the doc it names? has the code settled one — or quietly departed from one? |
+| `§4` provisional decisions | is each still the decision in force in the matching doc? has the code settled one — or quietly departed from one? |
 
 **A ticked item that has regressed is the most damaging state in the file**,
 because it is the one nobody re-checks. If evidence for a ticked criterion has
@@ -200,8 +200,8 @@ ticked criterion that has regressed; a delete behaviour mismatch.
 enforcement path that has disappeared; an architecture artifact that no longer
 matches disk; a worked example that no longer compiles.
 
-**MINOR** — stale wording; an unticked item that is met; numbering; a doc-set
-table with outdated revisions; a §4 entry whose question is settled in practice
+**MINOR** — stale wording; an unticked item that is met; numbering; a `§1` goal
+line that drifted slightly; a §4 entry whose question is settled in practice
 but not yet retired.
 
 Any `Open Questions` section, `TBD`, or `to be decided` surviving in a doc is

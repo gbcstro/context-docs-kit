@@ -53,7 +53,7 @@ Flag every consequential decision whose cost is absent. Consequential means expe
 Read the upstream docs and compare directly:
 
 - **`PRODUCT.md` completeness:**
-  - Does it establish identity, positioning statement, core purpose, non-negotiable tenets ("X over Y" trade-offs that rule things out), and a domain glossary (§1)?
+  - Does it establish identity, positioning statement, core purpose, named core functions/features (one-line identity snapshot matching §4), non-negotiable tenets ("X over Y" trade-offs that rule things out), and a domain glossary (§1)?
   - Does it define concrete target segments, explicit anti-personas, single- vs. multi-user tenancy, and roles with an explicit capability/permission matrix (§2)?
   - Does it name a specific incumbent or status-quo habit, state differentiation as a *structural mechanism*, and define the repeatable core value loop (§3)?
   - Does it define v1 scope posture, the functional surface map (§4.1), and end-to-end journeys from onboarding/first value to core and retention flows (§4.2)?

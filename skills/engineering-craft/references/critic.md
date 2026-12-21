@@ -53,7 +53,7 @@ identity strategy, containers/cloud/IaC hosting, and scaling model.
 ### 3. Contradictions with upstream docs & doc completeness
 
 - **`PRODUCT.md` completeness:**
-  - Does it establish the app's identity, positioning statement, core purpose, non-negotiable product tenets ("X over Y" trade-offs that rule things out), and domain mental model / ubiquitous language glossary (§1)?
+  - Does it establish the app's identity, positioning statement, core purpose, named core functions/features (one-line identity snapshot matching §4), non-negotiable product tenets ("X over Y" trade-offs that rule things out), and domain mental model / ubiquitous language glossary (§1)?
   - Does it define concrete target segments, explicit anti-personas (who we are *not* building for), single- vs. multi-user tenancy, and user roles with an explicit capability/permission matrix (§2)?
   - Does it name a specific incumbent/status-quo habit, state differentiation as a *structural mechanism*, and define the repeatable core value loop (§3)?
   - Does it define the v1 scope posture, functional surface map (§4.1), and end-to-end user journeys from onboarding/first-value to core and retention flows (§4.2)?

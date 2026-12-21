@@ -111,7 +111,7 @@ Structure:
 
 Quality bar:
 
-- **§1.1 & §1.2** give a crisp positioning statement, core purpose, and central thesis — not just a category label.
+- **§1.1 & §1.2** give a crisp positioning statement, core purpose, named core functions/features (one-line identity snapshot matching §4), and central thesis — not just a category label.
 - **§1.3** tenets are "X over Y" trade-offs with concrete behavioral consequences that rule things out.
 - **§1.4** defines the core domain nouns and verbs of the project's ubiquitous language.
 - **§2.2 & §2.3** give anti-personas, tenancy posture, and a clear role and capability/permission matrix.

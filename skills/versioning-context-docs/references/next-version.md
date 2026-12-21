@@ -62,12 +62,14 @@ scope you are about to agree.
 
 ### 4. What is in, one item at a time?
 
-For each candidate, get to a **shippable slice** with **acceptance criteria**,
-the same altitude as v1's checklist. If the user cannot say what would prove it
-works, it is not ready to be scope. Either close it — the cheapest-to-reverse
-version of the item, with acceptance criteria that match — or leave it out of the
-version entirely. It does not go in as a fuzzy item to be firmed up later; those
-are the items that never close.
+For each product feature, capture a **use case** and observable **how it works**
+behaviors — no file names or code tasks. If the user cannot say how a user
+would use it and verify it works, it is not ready to be scope. Either close it
+(the cheapest-to-reverse version of the item) or leave it out of the version
+entirely. Non-product setup or code-foundation items stay as one very simple
+line. Never add test items (unit, integration, or E2E tests) to the checklist —
+tests verify items before ticking. Nothing goes in as a fuzzy item to be firmed
+up later; those are the items that never close.
 
 Apply the pros/cons discipline to anything consequential. A new version is where
 vendors get chosen, and a vendor recorded without confirmation poisons the docs

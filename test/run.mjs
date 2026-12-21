@@ -1271,5 +1271,27 @@ test('syncSkills tracks added/updated/removed skills, flags unrouted custom skil
   fs.rmSync(repo, { recursive: true, force: true });
 });
 
+test('vN/CHECKLIST.md template focuses on product use cases with simple setup lines and no file citations', () => {
+  const history = fs.readFileSync(path.join(ROOT, 'shared', 'references', 'history-discipline.md'), 'utf8');
+  const templateStart = history.indexOf('# <Project> — v1');
+  const templateEnd = history.indexOf('```', templateStart);
+  assert.ok(templateStart > 0 && templateEnd > templateStart, 'missing v1 checklist template');
+  const template = history.slice(templateStart, templateEnd);
+
+  assert.match(template, /### Product features/);
+  assert.match(template, /### Setup & foundation/);
+  assert.match(template, /\*\*Use case:\*\*/);
+  assert.match(template, /\*\*How it works:\*\*/);
+  assert.doesNotMatch(template, /Source:/);
+  assert.doesNotMatch(template, /\b(PRODUCT|ARCHITECTURE|SCHEMA|DESIGN|RULES)\.md\b/);
+  assert.doesNotMatch(template, /Recorded in:/);
+  assert.match(history, /No test items in the checklist\./);
+  assert.match(history, /E2E tests/);
+  assert.match(
+    fs.readFileSync(path.join(ROOT, 'skills', 'bootstrapping-context-docs', 'references', 'wiring.md'), 'utf8'),
+    /Adding test items\./,
+  );
+});
+
 console.log(`\n${passed} passed, ${failed} failed\n`);
 process.exit(failed ? 1 : 0);

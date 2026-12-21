@@ -106,20 +106,17 @@ Each of these is **in force** — the docs state them as decisions and the code 
 built against them. They are listed here because new information could change
 them.
 
-- **Pricing** — *in force:* v1 is free, no billing code, no price in the schema.
+- **Pricing** — *in force:* v1 is free with no paid plans or checkout.
   *Settled by:* real usage data from the first cohort.
-  *Reversal cost:* a billing integration and one migration. Nothing to undo.
-  *Recorded in:* PRODUCT.md §5.
+  *Reversal cost:* adding billing and moving existing users onto plans. Nothing to undo.
 
-- **Target frequency shape** — *in force:* an integer count per week.
-  *Settled by:* watching whether anyone asks for specific weekdays.
-  *Reversal cost:* a column type change plus a data migration; the weekday
-  variant also needs a second UI surface v1 does not have.
-  *Recorded in:* SCHEMA.md §3.1, DESIGN.md §5.
+- **Target frequency shape** — *in force:* a number of times per week.
+  *Settled by:* watching whether users ask for specific weekdays.
+  *Reversal cost:* updating how frequency is stored plus adding a weekday picker screen.
 ```
 
-Every entry names where the decision lives, so a reader can go straight from the
-register to the doc that states it.
+Keep entries in plain product language without filenames, doc citations, or
+implementation jargon — the checklist stays readable for anyone reviewing scope.
 
 An entry leaves the register in exactly one way: the question gets settled, the
 doc is updated through the In-Version Change Protocol, and the entry is deleted

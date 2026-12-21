@@ -46,9 +46,9 @@ Three rules govern the whole folder:
 ## `vN/CHECKLIST.md` — the version's scope and checklist
 
 One file per project version. `v1/CHECKLIST.md` is written at the end of the first
-bootstrap pass, after the agent file is wired. It is **not** a snapshot of what
-happened; it is the scope the version is committed to, with the acceptance
-criteria that decide when it is met.
+bootstrap pass, after the agent file is wired. It is a **product-facing view** of
+what the version delivers and how a user uses it — **never** a list of files,
+doc citations, tables, routes, or code tasks.
 
 It is a **living file** for the whole life of the version: boxes get ticked as
 work lands. It is frozen only when the user closes the version.
@@ -60,62 +60,70 @@ work lands. It is frozen only when the user closes the version.
 **Opened:** 2026-03-14
 **Last updated:** 2026-03-14
 
-## 1. Doc set at v1
+## 1. What v1 is for
 
-| Doc | Revision | What it currently says |
-|---|---|---|
-| PRODUCT.md | 1 | Habit tracker for solo users; streaks and a daily view; free, no accounts |
-| ARCHITECTURE.md | 1 | Expo + SQLite, local-first, no backend in v1 |
-| SCHEMA.md | 1 | Four entities: habit, entry, streak_cache, setting |
-| RULES.md | 1 | Functional core / imperative shell; unit tests on the core only |
+A solo user can create habits, check them off each day, and see their current
+streak without signing up or needing an internet connection.
 
-## 2. v1 scope checklist
+## 2. v1 checklist
 
-- [ ] **Habit CRUD**
-  - AC: a habit can be created with a name and a target frequency
-  - AC: editing a habit does not alter its historical entries
-  - AC: archiving hides it from the today view and keeps its history
-  - Source: PRODUCT.md §4.1, SCHEMA.md §3.1
+### Product features
+
+- [ ] **Habit management**
+  - **Use case:** A user adds the habits they want to track, updates them as routines change, and hides ones they stop doing without losing past progress.
+  - **How it works:**
+    - Creating a habit asks for a name and a target frequency.
+    - Editing a habit leaves earlier check-ins untouched.
+    - Archiving removes the habit from the daily view while keeping its history.
+
 - [ ] **Daily check-in**
-  - AC: tapping a habit on the today view records an entry dated today
-  - AC: tapping again the same day removes it, and no duplicate entry can exist
-  - Source: PRODUCT.md §4.2, SCHEMA.md §3.2
+  - **Use case:** A user marks a habit done for the day in one tap, or undoes it if they tapped by mistake.
+  - **How it works:**
+    - Tapping a habit on the daily view records today's check-in.
+    - Tapping it again the same day removes that check-in, so duplicates cannot happen.
+
 - [ ] **Streak display**
-  - AC: the streak shown equals consecutive days meeting the target, computed from entries
-  - AC: a missed day resets it to zero on the next render, with no manual reset
-  - Source: PRODUCT.md §4.3, ARCHITECTURE.md §5
+  - **Use case:** A user sees at a glance how consistently they are hitting each habit's goal.
+  - **How it works:**
+    - Shows consecutive days meeting the habit's target.
+    - Resets to zero automatically after a missed day with no manual action.
+
+### Setup & foundation
+
+- [ ] **App setup** — project runs locally and builds cleanly.
+- [ ] **Local storage** — habits and check-ins persist across app restarts.
 
 ## 3. Explicitly out of v1
 
-- Cloud sync and multi-device — deferred until the local model is proven
-- Accounts and auth — nothing to sync yet
-- Reminders and notifications — needs a push story the local-first design has not paid for
+- Cloud sync and multi-device — deferred until the local experience is proven
+- Accounts and sign-in — nothing to sync yet
+- Reminders and notifications — deferred for a later version
 
 ## 4. Provisional decisions
 
-Each is **in force** — the docs state it as a decision and the code is built
-against it. Listed here because new information could change it.
+Each is **in force** — the product is built against it. Listed here because new
+information could change it.
 
-- **Target frequency shape** — *in force:* an integer count per week.
-  *Settled by:* whether anyone asks for specific weekdays once people are using it.
-  *Reversal cost:* a column type change plus a data migration; the weekday variant
-  also needs a second UI surface v1 does not have.
-  *Recorded in:* SCHEMA.md §3.1.
+- **Target frequency shape** — *in force:* a number of times per week.
+  *Settled by:* whether users ask for specific weekdays once they use it.
+  *Reversal cost:* updating how frequency is stored plus adding a weekday picker screen.
 
 ## 5. Exit criteria
 
-v1 is done when every box in §2 is checked with evidence, every §4 entry is
-settled or explicitly carried, and the user says v1 is done. Nothing here closes
-on its own.
+v1 is done when every box in §2 is checked and verified, every §4 entry is
+settled or explicitly carried forward, and the user says v1 is done. Nothing
+here closes on its own.
 ```
 
 ### Rules for `vN/CHECKLIST.md`
 
-- **Derived from the docs, never invented.** Every checklist item traces to a section of an approved doc, and that pointer is written down. An item with no source is a feature nobody agreed to.
-- **Acceptance criteria are observable.** "Auth works" is not a criterion. "A user can register, verify by email, sign in, and the session survives an app restart" is four. Write what you would check, not what you would hope.
-- **High-level, not a task list.** Items are shippable slices — the thing a user can do when it is done. Ten to twenty for a normal v1. If you are writing "add a column to the habits table", you have dropped an altitude too far.
-- **A box is ticked with evidence** — the file, test, or route that satisfies the criterion — and only ever by proposing the tick to the user first.
-- **§4 is the only place unsettled things live.** The docs themselves carry no open questions — every one is closed before its doc is approved, per `references/closing-questions.md`.
+- **Derived from the approved docs, never invented.** Read the approved docs before writing items so nothing unagreed slips in — but do **not** put doc filenames, section pointers (`Source: ...`), code paths, tables, columns, or routes inside `CHECKLIST.md`.
+- **Product features explain the use case and how it works.** Put user-facing features under `### Product features` with a plain **Use case** (why and how the user uses it) and **How it works** bullets (observable behaviors that show how it should be built and verified).
+- **Non-product work stays very simple.** App scaffolding, setup, builds, deployment, or code-only plumbing go under `### Setup & foundation` as one short plain line (`- [ ] **<Name>** — <simple outcome>.`). Skip use-case blocks and technical steps for these.
+- **No test items in the checklist.** Never add unit tests, integration tests, E2E tests, test suites, or coverage goals as checklist items (neither under `### Product features` nor under `### Setup & foundation`). Tests are how you verify work before ticking a box — never items on the checklist itself.
+- **High-level, not a task list.** Ten to twenty items for a normal v1. If you are writing "add a column to the habits table" or naming files, you have dropped too low.
+- **Verify before ticking — keep file evidence out of the checklist.** Verify every behavior against the real app (and live browser for web UI), propose the tick with file/test proof in chat (and record files in `v<N>/changelog/`), then tick the box in `CHECKLIST.md` without cluttering it with paths.
+- **§4 is the only place unsettled things live.** The docs themselves carry no open questions — every one is closed before its doc is approved, per `references/closing-questions.md`. Describe §4 entries in plain product terms too.
 - **Only the user closes a version.** However complete it looks, the skill states the status and waits.
 - **Never start at anything but v1.** On a first bootstrap, the file is `v1/CHECKLIST.md`, even if the project has shipped before. What shipped before was not tracked here.
 

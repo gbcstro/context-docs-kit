@@ -330,4 +330,4 @@ This is the last doc in the chain. Its `## Next Steps` points at the wiring step
 
 Then run `references/wiring.md` §3. This is the doc whose §2 reaches the agent file — as an `@`-import on hosts that support one, or copied verbatim between markers on hosts that do not (`references/hosts.md`). Either way §2 is the part that actually executes. Everything else in the set is discoverable; §2 is unconditional.
 
-`v1/CHECKLIST.md` comes after the wiring, and it needs one thing from here: the testing posture, because "done" in an acceptance criterion means whatever §7 says it means.
+`v1/CHECKLIST.md` comes after the wiring. §7's testing posture governs how work is **verified before ticking** (reported in chat and `v1/changelog/`) — never add unit, integration, or E2E test items to `CHECKLIST.md` itself.

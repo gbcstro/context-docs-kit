@@ -107,14 +107,20 @@ table lists only docs that exist), and the binding constraint from
 
 The last two files, in this order. Full spec in `references/history-discipline.md`.
 
-**`context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 scope: the shippable slices, each with acceptance criteria and a pointer to the doc section it came from, all unchecked. Then the explicit out-of-scope list, the §4 register of provisional decisions, and the exit criteria.
+**`context/PROGRESS/v1/CHECKLIST.md`** — read every approved doc and derive the v1 scope in plain product language, with **no file paths, no doc citations (`Source:`), and no code jargon**:
+
+- Under `### Product features`, list each user-facing feature with a **Use case** (why and how the user uses it) and **How it works** bullets (observable behaviors showing how it should be built and used), all unchecked.
+- Under `### Setup & foundation`, keep non-product work (app scaffolding, setup, storage, builds, deployment) to one very simple plain line each (`- [ ] **<Name>** — <simple outcome>.`).
+- Then add the explicit out-of-scope list (`§3`), the provisional decisions register (`§4`, plain product terms), and exit criteria (`§5`).
 
 This is a gate like any other doc. Present it, take corrections, and get approval. It is the file that decides when v1 is done, so a checklist the user has not agreed to is worse than none.
 
-Two failure modes to avoid:
+Four failure modes to avoid:
 
-- **Inventing items.** Every checklist item traces to an approved doc section, and the pointer is written down. An item with no source is scope nobody agreed to.
-- **Dropping altitude.** Items are shippable slices, not tasks. "Habit CRUD" with three acceptance criteria, not "add a column to the habits table".
+- **Inventing items.** Check every item against the approved docs before writing it — an unagreed feature does not belong here.
+- **Listing files or code tasks.** Never put filenames, doc section pointers, table/column names, or route paths inside `CHECKLIST.md`. Focus on the product feature, its use case, and how a user uses it.
+- **Over-explaining non-product work.** Scaffolding, build setup, or code-only plumbing gets one short plain line, not a use-case block.
+- **Adding test items.** Never put unit tests, integration tests, E2E tests, or test suites in `CHECKLIST.md` — tests verify checklist items before ticking, they are not checklist items themselves.
 
 **`context/PROGRESS/v1/` folders** — `changelog/`, `specs/`, `plans/` and `sdd/`, each holding only a `.gitkeep`. Add `.superpowers/` to `.gitignore`. A first draft is not a revision of anything, so initial bootstrap logs nothing yet. From now on every completed task, conversation and in-version change is logged to `changelog/YYYY-MM-DD.md`, day files older than 30 days roll up into `YYYY-MM.md`, and superpowers specs, plans and finished SDD ledgers go to `specs/`, `plans/` and `sdd/` (`references/history-discipline.md`).
 

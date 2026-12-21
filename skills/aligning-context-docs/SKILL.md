@@ -201,11 +201,13 @@ back until the walk is done.
 
 ## Step 6 — Checklist ticks, with evidence
 
-Every tick is **proposed, never silent**, and every tick names what satisfies it:
+Every tick is **proposed, never silent**, and every tick names what satisfies it
+in **chat** (and in `v<N>/changelog/YYYY-MM-DD.md` when logged) — keep
+`v<N>/CHECKLIST.md` itself clean and free of file paths:
 
 > `v1/CHECKLIST.md` item "Daily check-in":
->   AC "tapping a habit records an entry dated today" — `src/db/entries.ts:34`, `test/entries.test.ts:12`
->   AC "tapping again removes it, no duplicate can exist" — unique index in `src/db/schema.ts:41`, `test/entries.test.ts:28`
+>   "Tapping a habit on the daily view records today's check-in" — `src/db/entries.ts:34`, `test/entries.test.ts:12`
+>   "Tapping it again the same day removes that check-in" — unique index in `src/db/schema.ts:41`, `test/entries.test.ts:28`
 >   Both met. Tick it?
 
 An acceptance criterion with no evidence is not met, however finished the feature
