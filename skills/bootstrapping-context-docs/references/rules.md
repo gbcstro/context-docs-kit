@@ -57,9 +57,9 @@ Invoke the matching skill from `.agents/skills/` **before** acting:
 
 **Skill sync & reload ("sync skills" / "look at the skills again").** When asked to sync, update, refresh, or re-read skills, run `npx context-docs-kit sync-skills` (add `--pull` to fetch upstream updates, or `--all` to re-read every skill), read the returned `SKILL.md` paths in `.agents/skills/` directly from disk so the active session adopts edits immediately, and run `upgrading-context-docs` if `RULES.md` §2.1 or the kit stamp fell behind.
 
-**Every work artifact lives in `context/`.** All planning, execution, memory, and change records for the current version go under `context/PROGRESS/v<current>/` (and `context/MEMORY/` for cross-session team memory). This overrides every skill's default location:
+**Every work artifact lives in `context/`.** All planning, execution, memory, and change records for the current version go under `context/PROGRESS/v<current>/` (and `context/MEMORY/` for cross-session team memory). Use these `context/` paths instead of each skill's default output path:
 
-| Artifact | Path | Overrides |
+| Artifact | Path | Replaces default |
 |---|---|---|
 | Design / spec (`grilling-and-planning`, `doc-coauthoring`) | `context/PROGRESS/v<current>/specs/YYYY-MM-DD-<topic>-design.md` | `docs/superpowers/specs/` |
 | Implementation plan (`grilling-and-planning`) | `context/PROGRESS/v<current>/plans/YYYY-MM-DD-<feature>.md` | `docs/superpowers/plans/` |
@@ -80,7 +80,7 @@ AI chat output uses `comms-and-prose` Part A (`caveman` mode): terse, no filler,
 <the eleven rules below, adapted>
 ```
 
-§2.1 names companion skills that `npx skills add` does not install. `references/dependencies.md` already installed any that were missing into `.agents/skills/`, or found them loaded from a plugin or global install; keep every row regardless. The table is the project's rule, not a statement about one machine.
+§2.1 names companion skills that `npx skills add` does not install. `references/dependencies.md` checks for them in `.agents/skills/` and asks the user before installing any missing ones; keep every row regardless. The table is the project's rule, not a statement about one machine.
 
 §2.3 — eleven rules earn their place. Adapt the wording; keep the substance:
 

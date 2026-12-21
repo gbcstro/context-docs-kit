@@ -34,7 +34,7 @@ missing project copy into `<repo>/.agents/skills/`. The project copy is the
 point: it is committed with the repo, pinned in `skills-lock.json`, and reaches
 every teammate, host, and CI run regardless of global setup.
 
-Check silently. Do not narrate the file-existence checks.
+Report any missing skills clearly before installing anything.
 
 ---
 
@@ -86,19 +86,21 @@ before relying on it — never assume a global install covers it.
 
 ---
 
-## 3. Install Missing Skills Automatically — Project Scope Only
+## 3. Install Missing Skills — Project Scope Only (Ask First)
 
 If every skill in Tiers 1–2 already exists in `<repo>/.agents/skills/`, say
-nothing and continue (install Tier 3 skills when the project uses marketing/video
+nothing and continue (offer Tier 3 skills when the project uses marketing/video
 workflows or on request).
 
-Otherwise install every missing Tier 1–2 skill **now, in Tier order (Tier 1 → Tier 2)**,
-into the project folder, without asking. Run each command **from the repo root**,
-separately:
+Otherwise, **list the missing Tier 1–2 skills and their exact upstream sources/commands, and ask the user for confirmation before installing any of them** — especially third-party repositories in Tiers 2 and 3. Never install external repositories silently or automatically.
+
+After the user approves, run each approved command **from the repo root**, separately:
 
 ```bash
-npx skills add <source> [--skill <name>] -a <agent> -y
+npx skills add <source> [--skill <name>] -a <agent>
 ```
+
+- **Confirm every third-party source.** Only run commands the user approved (do not pass `-y` to bypass confirmation prompts unless the user explicitly asked for non-interactive install).
 
 - **Project scope, ALWAYS.** **NEVER pass `-g` or `--global` or `--scope=global`.**
   The skills CLI writes the one real copy to `<repo>/.agents/skills/<name>/` and
@@ -131,10 +133,10 @@ the pass; it does not block it.
 - **Commit `.agents/skills/` and `skills-lock.json`** with the docs, unless the
   repo ignores them. A teammate restores them with
   `npx skills experimental_install`.
-- **Check again at the end of the pass**, before the closing summary. Install
-  anything still missing in `<repo>/.agents/skills/` the same way. A bootstrap,
-  align, version, or upgrade run never ends with a core or Tier 2 companion skill
-  absent from `<repo>/.agents/skills/` without saying why.
+- **Check again at the end of the pass**, before the closing summary. Report any
+  still-missing core or Tier 2 companion skill in `<repo>/.agents/skills/` and
+  offer the project-scope install command. A bootstrap, align, version, or upgrade
+  run should never finish with a missing dependency left unmentioned.
 
 The companions stay listed in `RULES.md` §2.1 either way. That table tells the
 next assistant which skill to reach for in `.agents/skills/`.

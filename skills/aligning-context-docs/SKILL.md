@@ -38,7 +38,7 @@ one at a time.
 1. **`references/hosts.md`** — which host, whether you have subagents, and whether the agent file supports `@file` imports. The last one matters here: if RULES §2 changes, you refresh it in the agent file, and the two forms are different.
 2. **`references/history-discipline.md`** — the In-Version Change Protocol. It is the procedure this whole skill executes.
 3. **`references/doc-contract.md`** — the header, and how to migrate a legacy one.
-4. **`references/dependencies.md`** — the project-folder-only skill preflight. Check that all core `context-docs-kit` skills and every skill used by this plugin/package exist in `<repo>/.agents/skills/` (never counting global or plugin copies), and install any that are missing into the project folder before starting. Check again before the closing summary.
+4. **`references/dependencies.md`** — the project-folder-only skill preflight. Check that all core `context-docs-kit` skills and every skill used by this plugin/package exist in `<repo>/.agents/skills/` (never counting global or plugin copies), report any that are missing, and ask the user for confirmation before installing them into the project folder. Check again before the closing summary.
 
 ## Flow
 

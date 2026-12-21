@@ -82,8 +82,8 @@ Whenever a user asks to generate a video, reel, teaser, or animated walkthrough 
 External skills are **never frozen as static copies** inside `context-docs-kit`. Each one installs live from its upstream repository into the project, with the command in the tables above:
 
 ```bash
-# Install one skill into this repo (.agents/skills, symlinked to each host)
-npx skills add <source> [--skill <name>] -a <claude-code|codex|gemini-cli|antigravity> -y
+# Install one skill into this repo (.agents/skills, symlinked to each host) after user confirmation
+npx skills add <source> [--skill <name>] -a <claude-code|codex|gemini-cli|antigravity>
 
 # Keep every skill installed this way at its latest upstream version
 npx skills update
