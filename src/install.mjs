@@ -76,19 +76,27 @@ function linksTo(dest, src) {
 }
 
 /**
+ * Project links get committed, so they must not name this machine's path.
+ * Windows is exempt: a junction's target is always absolute.
+ */
+function needsRelativeLink(dest, relative) {
+  return relative && process.platform !== 'win32' && path.isAbsolute(fs.readlinkSync(dest));
+}
+
+/**
  * Decide what happens to one destination, without touching disk.
  *
  * "ours" means the manifest at this root already claims the entry, so replacing
  * it is safe. Anything else present is the user's and needs --force.
  */
-function classify({ src, dest, name, kind, claimed, link, force, content }) {
+function classify({ src, dest, name, kind, claimed, link, relative = false, force, content }) {
   const exists = fs.existsSync(dest) || isLink(dest);
-  const item = { name, kind, src, dest, content };
+  const item = { name, kind, src, dest, content, relative };
 
   if (!exists) return { ...item, action: link ? 'link' : 'create' };
 
   if (link) {
-    if (linksTo(dest, src)) return { ...item, action: 'current' };
+    if (linksTo(dest, src) && !needsRelativeLink(dest, relative)) return { ...item, action: 'current' };
     if (!claimed && !isLink(dest) && !force) return { ...item, action: 'blocked' };
     return { ...item, action: 'relink' };
   }
@@ -158,6 +166,7 @@ export function planInstall(targetNames, opts = {}) {
         kind: 'skill',
         claimed: claimedSkills.has(name),
         link: viaStore || link,
+        relative: viaStore && project,
         force,
       }),
     );
@@ -197,11 +206,15 @@ function copyDir(src, dest) {
   fs.cpSync(src, dest, { recursive: true });
 }
 
-function makeLink(src, dest) {
+function makeLink(src, dest, { relative = false } = {}) {
   if (fs.existsSync(dest) || isLink(dest)) fs.rmSync(dest, { recursive: true, force: true });
   fs.mkdirSync(path.dirname(dest), { recursive: true });
+  // Resolved from the real directories, so a symlinked host folder still works.
+  const target = relative && process.platform !== 'win32'
+    ? path.relative(fs.realpathSync(path.dirname(dest)), fs.realpathSync(src))
+    : src;
   // A junction on Windows: no admin rights or developer mode needed.
-  fs.symlinkSync(src, dest, 'junction');
+  fs.symlinkSync(target, dest, 'junction');
 }
 
 /**
@@ -222,7 +235,7 @@ export function applyInstall(plan) {
 
       if (item.action !== 'current') {
         fs.mkdirSync(path.dirname(item.dest), { recursive: true });
-        if (item.kind === 'skill' && linkMode) makeLink(item.src, item.dest);
+        if (item.kind === 'skill' && linkMode) makeLink(item.src, item.dest, { relative: item.relative });
         else if (item.kind === 'skill') copyDir(item.src, item.dest);
         else fs.writeFileSync(item.dest, item.content);
       }

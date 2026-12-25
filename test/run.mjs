@@ -260,6 +260,47 @@ test('a copied install migrates to links on the next default install', () => {
   fs.rmSync(home, { recursive: true, force: true });
 });
 
+test('project links are relative, so they survive cloning or moving the repo', () => {
+  if (process.platform === 'win32') return; // junctions are always absolute
+  const base = tmpHome();
+  const cwd = path.join(base, 'repo');
+  const moved = path.join(base, 'moved');
+  const skill = shippedSkills()[0];
+  const hosts = [['.claude', 'skills'], ['.gemini', 'skills']];
+  applyInstall(planInstall(['claude', 'gemini'], { project: true, cwd }));
+
+  fs.renameSync(cwd, moved);
+  for (const host of hosts) {
+    const link = path.join(moved, ...host, skill);
+    assert.equal(fs.readlinkSync(link), path.join('..', '..', '.agents', 'skills', skill));
+    assert.ok(fs.existsSync(path.join(link, 'SKILL.md')), `${link} is broken after the move`);
+  }
+  const again = planInstall(['claude', 'gemini'], { project: true, cwd: moved });
+  assert.ok(again.flatMap((g) => g.items).every((i) => i.action === 'current'), 'reinstall should be a no-op');
+  fs.rmSync(base, { recursive: true, force: true });
+});
+
+test('reinstalling a project replaces absolute links from older versions', () => {
+  if (process.platform === 'win32') return;
+  const cwd = tmpHome();
+  const skill = shippedSkills()[0];
+  const link = path.join(cwd, '.claude', 'skills', skill);
+  applyInstall(planInstall(['claude'], { project: true, cwd }));
+
+  // One that still works here, and one left broken by a clone.
+  for (const target of [path.join(cwd, '.agents', 'skills', skill), path.join(cwd, 'gone', skill)]) {
+    fs.rmSync(link);
+    fs.symlinkSync(target, link);
+    const plan = planInstall(['claude'], { project: true, cwd });
+    const item = plan.find((g) => g.targets.includes('claude')).items.find((i) => i.name === skill);
+    assert.equal(item.action, 'relink');
+    applyInstall(plan);
+    assert.ok(!path.isAbsolute(fs.readlinkSync(link)));
+    assert.ok(fs.existsSync(path.join(link, 'SKILL.md')));
+  }
+  fs.rmSync(cwd, { recursive: true, force: true });
+});
+
 test('--link symlinks the skill back to the package', () => {
   const home = tmpHome();
   applyInstall(planInstall(['claude'], { home, link: true }), { link: true });
