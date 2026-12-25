@@ -143,7 +143,7 @@ Planning, TDD/debugging/review, frontend craft, terse/humanized prose, unified m
 <details>
 <summary>Where the files go</summary>
 
-Every skill is stored **once**, in `.agents/skills` (`~/.agents/skills` for a user install, `<repo>/.agents/skills` with `--project`). That is the same shared location the `skills` CLI uses, and Codex reads it directly. Every other assistant's skills folder gets a link to it (a junction on Windows, so no admin rights are needed), so installing for four assistants costs the disk space of one.
+Every skill is stored **once**, in `.agents/skills` (`~/.agents/skills` for a user install, `<repo>/.agents/skills` with `--project`). That is the same shared location the `skills` CLI uses, and Codex reads it directly. Every other assistant's skills folder gets a link to it (a junction on Windows, so no admin rights are needed), so installing for four assistants costs the disk space of one. With `--project` on macOS and Linux the links are relative, so they keep working when you commit them and someone else clones the repo. Junctions on Windows are always absolute, so commit a project install from macOS or Linux, or use `--copy`.
 
 | Host | Skills (user install) | Skills (`--project`) | Persona agents (copied) |
 |---|---|---|---|
